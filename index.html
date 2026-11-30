@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e0c12">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="manifest" href="sitio.webmanifest">
+<title>¿Qué vemos hoy?</title>
+<style>
+  /* Idea: un videoclub de barrio. Carteles en Bahnschrift angosta, notas del
+     empleado escritas a mano (Ink Free) y stickers de colores sobre la sala a oscuras. */
+  :root {
+    --sala: #0e0c12;
+    --panel: #19151f;
+    --panel-2: #231d2b;
+    --linea: #2f2839;
+    --papel: #f6efe2;
+    --gris: #a29bad;
+    --tinta: #15110c;
+    --mostaza: #ffd23f;
+    --tomate: #ff5a3c;
+    --menta: #3ddbb0;
+    --cielo: #5ab8ff;
+    --chicle: #ff8fc7;
+    --cartel: "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+    --mano: "Ink Free", "Segoe Print", cursive;
+    --texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --rebote: cubic-bezier(.2, 1.4, .35, 1);
+    --ancho: 2300px;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-color: #3a3246 var(--sala); }
+  body { margin: 0; background: var(--sala); color: var(--papel); font: 15px/1.45 var(--texto); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--mostaza); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .ancho { max-width: var(--ancho); margin: 0 auto; padding: 0 clamp(16px, 3vw, 60px); }
+  .cartel { font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+
+  /* ---------- Portada */
+  .hero { overflow: hidden; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 30px; padding-top: 34px; padding-bottom: 44px; min-height: min(56vh, 620px); }
+  .arriba { display: flex; justify-content: flex-end; gap: 18px; padding-top: 18px; font-size: 14px; }
+  .arriba a, .arriba button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--gris); text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; }
+  .arriba a:hover, .arriba button:hover { color: var(--papel); text-decoration-color: var(--mostaza); }
+  .saludo { font: 700 clamp(20px, 1.5vw, 28px)/1 var(--mano); color: var(--menta); margin: 0 0 10px; transform: rotate(-2deg); transform-origin: left; }
+  h1 { margin: 0; font-size: clamp(64px, 7.4vw, 150px); line-height: .88; }
+  h1 .hoy { display: inline-block; background: var(--mostaza); color: var(--tinta); padding: 0 .12em; border-radius: .08em; transform: rotate(-3deg); animation: pega .7s var(--rebote) .15s both; }
+  @keyframes pega { from { transform: rotate(14deg) scale(1.9); opacity: 0; } }
+  .resumen { margin: 22px 0 0; font-size: clamp(15px, 1.05vw, 19px); color: var(--gris); }
+  .resumen b { color: var(--papel); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hero-acciones { display: flex; align-items: center; gap: 26px; margin-top: 30px; flex-wrap: wrap; }
+  .dato { font: 700 clamp(17px, 1.15vw, 22px)/1.2 var(--mano); color: var(--gris); margin: 30px 0 0; transform: rotate(-1deg); transform-origin: left; }
+
+  .random {
+    border: 0; cursor: pointer; background: var(--mostaza); color: var(--tinta);
+    display: inline-flex; align-items: center; gap: 12px; border-radius: 14px;
+    font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase;
+    height: 46px; padding: 0 20px; font-size: 20px;
+    box-shadow: 4px 4px 0 var(--tomate);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .random.grande { height: 84px; padding: 0 38px; font-size: 40px; border-radius: 20px; box-shadow: 7px 7px 0 var(--tomate); }
+  .random:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tomate); }
+  .random.grande:hover { box-shadow: 10px 10px 0 var(--tomate); }
+  .random:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--tomate); }
+  .random:disabled { opacity: .45; cursor: not-allowed; }
+  .random svg { width: 1.15em; height: 1.15em; transition: rotate .35s var(--rebote); }
+  .random:hover svg { rotate: -18deg; }
+
+  /* La entrada de cine: el botón grande de la portada */
+  .ticket { border: 0; padding: 0; background: none; cursor: pointer; rotate: -2deg; filter: drop-shadow(7px 7px 0 var(--tomate)); transition: rotate .25s var(--rebote), translate .15s, filter .15s; animation: tiembla 6s 2s infinite; }
+  .ticket:hover { rotate: 1deg; translate: -3px -3px; filter: drop-shadow(11px 11px 0 var(--tomate)); animation: none; }
+  .ticket:active { translate: 4px 4px; filter: drop-shadow(2px 2px 0 var(--tomate)); }
+  @keyframes tiembla { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-3deg); } 96% { transform: rotate(2.5deg); } }
+  .ticket-cuerpo {
+    --corte: calc(100% - 132px);
+    display: flex; align-items: stretch; height: 96px; background: var(--mostaza); color: var(--tinta); border-radius: 12px;
+    -webkit-mask: radial-gradient(circle 12px at var(--corte) 0, #0000 96%, #000) top / 100% 51% no-repeat,
+                  radial-gradient(circle 12px at var(--corte) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle 12px at var(--corte) 0, #0000 96%, #000) top / 100% 51% no-repeat,
+                  radial-gradient(circle 12px at var(--corte) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
+  }
+  .ticket-nombre { display: flex; align-items: center; padding: 0 34px 0 38px; font-size: 58px; line-height: 1; }
+  .ticket-talon { width: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 3px dashed var(--tinta); font: 700 17px/1 var(--mano); }
+  .ticket-talon b { font-family: var(--cartel); font-stretch: 75%; font-size: 30px; text-transform: uppercase; }
+
+  .sticker { border: 0; cursor: pointer; color: var(--tinta); background: var(--fondo); border-radius: 12px; height: 54px; padding: 0 20px; font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase; font-size: 24px; rotate: var(--giro); box-shadow: 4px 4px 0 var(--sombra); transition: rotate .25s var(--rebote), translate .15s, box-shadow .15s; }
+  .sticker:hover { rotate: 0deg; translate: -2px -2px; box-shadow: 7px 7px 0 var(--sombra); }
+  .sticker:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--sombra); }
+  .otras { display: flex; gap: 18px; flex-wrap: wrap; }
+  .sticker small { display: block; font: 700 13px/1 var(--mano); text-transform: none; margin-top: 1px; }
+
+  /* Abanico de pósters */
+  .abanico { position: relative; height: clamp(260px, 24vw, 430px); }
+  .carta {
+    position: absolute; top: 50%; left: calc(6% + var(--n) * 17%); width: clamp(130px, 11.5vw, 250px);
+    translate: 0 -50%; rotate: var(--r); border-radius: 10px; overflow: hidden; text-decoration: none;
+    box-shadow: 0 18px 40px -18px #000; z-index: var(--z);
+    animation: reparte .7s var(--rebote) calc(.25s + var(--n) * 80ms) both, flota 6s ease-in-out calc(1.2s + var(--n) * .5s) infinite alternate;
+    transition: rotate .25s var(--rebote), scale .25s var(--rebote), box-shadow .2s;
+  }
+  .carta:hover, .carta:focus-visible { rotate: 0deg; scale: 1.1; z-index: 9; box-shadow: 8px 8px 0 var(--color); }
+  @keyframes reparte { from { opacity: 0; translate: 60vw -50%; rotate: 40deg; } }
+  @keyframes flota { to { transform: translateY(-10px); } }
+
+  /* ---------- Barra fija */
+  .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
+  .barra .ancho { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .pestanas { position: relative; display: flex; background: var(--panel); border-radius: 14px; padding: 4px; }
+  .pildora { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; background: var(--papel); border-radius: 10px; transition: transform .35s var(--rebote), width .35s var(--rebote); }
+  .pestanas button { position: relative; border: 0; background: none; cursor: pointer; padding: 6px 18px; color: var(--gris); font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase; font-size: 20px; transition: color .2s; }
+  .pestanas button small { font: 400 13px var(--texto); margin-left: 7px; font-variant-numeric: tabular-nums; }
+  .pestanas button:hover { color: var(--papel); }
+  .pestanas button[aria-selected="true"] { color: var(--tinta); }
+  .campo { height: 42px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--linea); background: var(--panel); transition: border-color .15s; }
+  .campo:hover { border-color: #463c55; }
+  .campo:focus-visible { outline: 0; border-color: var(--mostaza); }
+  input.campo { flex: 1 1 220px; min-width: 180px; max-width: 400px; }
+  input.campo::placeholder { color: var(--gris); }
+  select.campo { cursor: pointer; padding-right: 8px; }
+  .interruptor { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--gris); user-select: none; }
+  .interruptor input { accent-color: var(--tomate); width: 17px; height: 17px; }
+  .empuje { flex: 1 1 0; }
+  .like { color: var(--tomate); }
+
+  /* ---------- Estantes */
+  main { padding: 30px 0 80px; min-height: 60vh; }
+  .grilla { display: grid; gap: 26px 18px; grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); }
+  .tarjeta { text-decoration: none; display: block; min-width: 0; animation: entra .5s var(--rebote) calc(var(--i) * 16ms) both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(26px) scale(.9) rotate(var(--giro)); } }
+  .poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 8px; background: var(--panel-2); transition: transform .22s var(--rebote), box-shadow .18s; }
+  .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tapa { position: absolute; inset: 0; background: var(--color); color: var(--tinta); padding: 10% 9%; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .tapa b { font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase; font-size: clamp(15px, 1.5em, 30px); line-height: .98; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .tapa i { font: 700 1.05em/1 var(--mano); align-self: flex-end; rotate: -6deg; }
+  .tarjeta:hover .poster, .tarjeta:focus-visible .poster { transform: translate(-4px, -6px) rotate(var(--giro)); box-shadow: 7px 7px 0 var(--color); }
+  .tarjeta .titulo { margin-top: 10px; font-weight: 600; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tarjeta .meta { color: var(--gris); font-size: 13px; margin-top: 2px; display: flex; gap: 8px; align-items: center; }
+  .estrellas { color: var(--mostaza); letter-spacing: 1px; white-space: nowrap; }
+
+  /* ---------- Diario */
+  .diario { max-width: 1000px; }
+  .mes { margin: 34px 0 10px; font-size: 26px; color: var(--cielo); }
+  .mes:first-child { margin-top: 0; }
+  .entrada { display: grid; grid-template-columns: 46px 46px 1fr auto; align-items: center; gap: 16px; padding: 8px 12px; border-radius: 12px; text-decoration: none; transition: background .15s, transform .2s var(--rebote); }
+  .entrada:hover { background: var(--panel); transform: translateX(6px); }
+  .entrada .dia { font-size: 30px; color: var(--gris); text-align: right; font-variant-numeric: tabular-nums; }
+  .entrada .poster { border-radius: 4px; }
+  .entrada .tapa > * { display: none; }
+  .entrada .t { font-weight: 600; }
+  .entrada .t small { color: var(--gris); font-weight: 400; margin-left: 8px; }
+  .entrada .der { display: flex; gap: 12px; align-items: center; }
+  .otra-vez { font: 700 15px/1 var(--mano); color: var(--tinta); background: var(--menta); padding: 4px 8px; border-radius: 6px; rotate: -3deg; }
+
+  .aviso { margin: 0 0 24px; padding: 16px 20px; border-radius: 14px; background: var(--panel); border: 2px dashed var(--mostaza); max-width: 860px; }
+  .aviso b { display: block; margin-bottom: 4px; }
+  .aviso ol { margin: 8px 0 0; padding-left: 20px; color: var(--gris); }
+  .aviso a { color: var(--mostaza); }
+  .vacio { font: 700 26px/1.2 var(--mano); color: var(--gris); padding: 70px 0; text-align: center; }
+  #centinela { height: 1px; }
+  footer { color: var(--gris); font-size: 13px; padding: 0 0 50px; }
+  footer .ok { color: var(--menta); }
+  footer .mal { color: var(--mostaza); }
+
+  /* ---------- Ventanas */
+  dialog { border: 0; border-radius: 22px; padding: 0; background: var(--panel); color: var(--papel); box-shadow: 12px 12px 0 var(--tomate); max-width: min(1080px, calc(100vw - 40px)); }
+  dialog[open] { animation: abre .4s var(--rebote); }
+  @keyframes abre { from { opacity: 0; transform: scale(.86) rotate(-2deg); } }
+  dialog::backdrop { background: rgba(8, 6, 10, .86); }
+  .cerrar { position: absolute; z-index: 3; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--panel-2); cursor: pointer; font-size: 22px; line-height: 1; transition: rotate .3s var(--rebote), background .15s; }
+  .cerrar:hover { rotate: 90deg; background: var(--tomate); color: var(--tinta); }
+  #dlg-random { overflow: hidden; width: min(1080px, calc(100vw - 40px)); }
+  #dlg-random { width: min(1180px, calc(100vw - 40px)); max-width: none; }
+  .elegida { position: relative; display: grid; grid-template-columns: min(400px, 38vw, calc((100vh - 260px) * 2 / 3)) minmax(0, 1fr); }
+  .ganas { grid-column: 1 / -1; padding: 16px 22px 20px; border-top: 2px solid var(--linea); background: var(--sala); }
+  .ganas-titulo { display: block; font: 700 19px/1 var(--mano); color: var(--gris); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 2px solid var(--linea); background: var(--panel); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: 14px; font-weight: 600; transition: border-color .15s, background .15s, color .15s, translate .15s; }
+  .chip small { color: var(--gris); font-weight: 400; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: var(--papel); translate: 0 -2px; }
+  .chip[aria-pressed="true"] { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
+  .chip[aria-pressed="true"] small { color: inherit; }
+  .chip.afuera { border-style: dashed; border-color: var(--cielo); }
+  .chip.rara { border-style: dashed; border-color: var(--chicle); }
+  .chip.afuera[aria-pressed="true"] { background: var(--cielo); border-color: var(--cielo); }
+  .chip.rara[aria-pressed="true"] { background: var(--chicle); border-color: var(--chicle); }
+  .ficha { margin-top: 10px; font-size: 15px; color: var(--papel); }
+  .ficha .estrellas { margin-left: 4px; }
+  .sinopsis { margin: 14px 0 0; color: var(--gris); font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .ventana { aspect-ratio: 2 / 3; overflow: hidden; background: var(--sala); }
+  .tira { display: flex; flex-direction: column; will-change: transform; }
+  .tira .poster { flex: 0 0 auto; width: 100%; border-radius: 0; }
+  .tira .tapa b { font-size: clamp(22px, 2.6vw, 46px); }
+  .tira .tapa i { font-size: 24px; }
+  .elegida .texto { padding: 54px 46px 42px; display: flex; flex-direction: column; min-width: 0; }
+  .antetitulo { font: 700 clamp(22px, 1.7vw, 30px)/1 var(--mano); color: var(--menta); rotate: -2deg; transform-origin: left; }
+  .elegida h2 { margin: 14px 0 6px; font-size: clamp(36px, 3.6vw, 66px); line-height: .94; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .elegida .anio { color: var(--mostaza); font-size: 34px; }
+  .elegida .entre { color: var(--gris); font-size: 14px; margin-top: 20px; }
+  .elegida .acciones { margin-top: auto; padding-top: 34px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  .elegida .acciones .random { height: 58px; font-size: 26px; padding: 0 26px; }
+  .enlace { display: inline-flex; align-items: center; height: 58px; padding: 0 22px; border-radius: 14px; border: 2px solid var(--linea); text-decoration: none; font-weight: 600; transition: border-color .15s, transform .15s; }
+  .enlace:hover { border-color: var(--papel); transform: translateY(-2px); }
+  .girando .oculto { visibility: hidden; }
+  .revelada .oculto { animation: salta .5s var(--rebote) both; }
+  .revelada .oculto:nth-of-type(2) { animation-delay: 60ms; }
+  .revelada .oculto:nth-of-type(3) { animation-delay: 120ms; }
+  @keyframes salta { from { opacity: 0; transform: translateY(22px) scale(.92); } }
+  .confeti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+  .confeti span { position: absolute; left: 0; top: 0; }
+
+  .ayuda { padding: 38px 42px; max-width: 640px; }
+  .ayuda h2 { margin: 0 0 16px; font-size: 44px; line-height: .95; }
+  .ayuda h3 { margin: 22px 0 6px; font: 700 21px/1.1 var(--mano); color: var(--menta); }
+  .ayuda p { margin: 0 0 6px; color: var(--gris); }
+  .ayuda ol { padding-left: 20px; margin: 6px 0; color: var(--gris); }
+  .ayuda li + li { margin-top: 5px; }
+  .ayuda b { color: var(--papel); }
+  .ayuda code { background: var(--panel-2); color: var(--papel); padding: 2px 7px; border-radius: 6px; font-size: 13px; }
+  .ayuda a { color: var(--mostaza); }
+
+  @media (max-width: 1100px) {
+    .hero-in { grid-template-columns: 1fr; min-height: 0; }
+    .abanico { display: none; }
+  }
+  /* ---------- Celular */
+  @media (max-width: 700px) {
+    .ancho { padding: 0 14px; }
+    .hero-in { padding-top: 18px; padding-bottom: 26px; }
+    h1 { font-size: clamp(52px, 17vw, 84px); }
+    .resumen { margin-top: 16px; font-size: 14px; }
+    .hero-acciones { gap: 20px; margin-top: 24px; }
+    .ticket-cuerpo { height: 80px; --corte: calc(100% - 104px); }
+    .ticket-nombre { font-size: 46px; padding: 0 22px 0 26px; }
+    .ticket-talon { width: 104px; font-size: 15px; }
+    .ticket-talon b { font-size: 24px; }
+    .sticker { height: 50px; font-size: 21px; padding: 0 16px; }
+    .dato { margin-top: 22px; font-size: 16px; }
+
+    .barra { position: static; }
+    .barra .ancho { gap: 8px; }
+    .pestanas { width: 100%; }
+    .pestanas button { flex: 1; padding: 7px 4px; font-size: 18px; }
+    .pestanas button small { font-size: 12px; margin-left: 4px; }
+    input.campo { flex: 1 1 100%; max-width: none; }
+    select.campo { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+    .interruptor { flex: 1 1 100%; padding: 4px 2px; }
+    .empuje { display: none; }
+    /* El Random de la barra pasa a ser un botón flotante, a mano del pulgar. */
+    #random { position: fixed; right: 14px; bottom: 16px; z-index: 6; height: 54px; font-size: 22px; padding: 0 20px; }
+
+    main { padding: 18px 0 100px; }
+    .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+    .tarjeta .titulo { font-size: 12.5px; margin-top: 7px; }
+    .tarjeta .meta { font-size: 11.5px; gap: 5px; flex-wrap: wrap; }
+    .estrellas { letter-spacing: 0; }
+    .tapa b { font-size: 14px; }
+    .mes { font-size: 22px; }
+    .entrada { grid-template-columns: 30px 38px 1fr auto; gap: 10px; padding: 7px 4px; }
+    .entrada .dia { font-size: 22px; }
+    .entrada .t { font-size: 14px; }
+    .entrada .t small { display: block; margin-left: 0; }
+    .otra-vez { display: none; }
+
+    dialog { box-shadow: 6px 6px 0 var(--tomate); max-width: calc(100vw - 22px); border-radius: 18px; }
+    #dlg-random { width: calc(100vw - 22px); max-height: calc(100dvh - 22px); overflow: hidden auto; }
+    .elegida { grid-template-columns: minmax(0, 1fr); }
+    .ventana { width: min(54vw, 32dvh); margin: 18px auto 0; border-radius: 10px; }
+    .elegida .texto { padding: 14px 18px 18px; }
+    .antetitulo { font-size: 20px; padding-right: 40px; }
+    .elegida h2 { font-size: 34px; margin-top: 8px; }
+    .elegida .anio { font-size: 24px; }
+    .ficha, .sinopsis { font-size: 14px; }
+    .sinopsis { -webkit-line-clamp: 4; margin-top: 10px; }
+    .elegida .entre { margin-top: 12px; font-size: 13px; }
+    .elegida .acciones { padding-top: 18px; gap: 12px; flex-wrap: nowrap; }
+    .elegida .acciones .random { height: 52px; font-size: 21px; padding: 0 12px; flex: 1 1 0; justify-content: center; white-space: nowrap; }
+    .enlace { height: 52px; padding: 0 12px; font-size: 13px; white-space: nowrap; flex: 0 0 auto; }
+    .ganas { padding: 12px 0 14px 14px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; padding: 2px 14px 6px 0; scrollbar-width: none; }
+    .chip { white-space: nowrap; flex: 0 0 auto; padding: 7px 13px; }
+    .ayuda { padding: 30px 20px 22px; }
+    .ayuda h2 { font-size: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="ancho arriba">
+    <button id="abrir-ayuda" type="button">¿Cómo actualizo?</button>
+    <a id="perfil" target="_blank" rel="noopener">Mi Letterboxd ↗</a>
+  </div>
+  <div class="ancho hero-in">
+    <div>
+      <p class="saludo" id="saludo"></p>
+      <h1 class="cartel">¿Qué vemos <span class="hoy">hoy</span>?</h1>
+      <p class="resumen" id="resumen"></p>
+      <div class="hero-acciones">
+        <button class="ticket" id="random-hero" type="button" aria-label="Random: elegir una película de mi lista">
+          <span class="ticket-cuerpo">
+            <span class="ticket-nombre cartel">Random</span>
+            <span class="ticket-talon">vale por<b>1 peli</b></span>
+          </span>
+        </button>
+        <div class="otras">
+          <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden>Sorprendeme<small>con algo de afuera</small></button>
+          <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden>Algo bizarro<small>bajo tu responsabilidad</small></button>
+        </div>
+      </div>
+      <p class="dato" id="dato"></p>
+    </div>
+    <div class="abanico" id="abanico"></div>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="ancho">
+    <div class="pestanas" role="tablist" aria-label="Secciones">
+      <span class="pildora" aria-hidden="true"></span>
+      <button role="tab" data-vista="watchlist" aria-selected="true">Por ver<small></small></button>
+      <button role="tab" data-vista="vistas" aria-selected="false">Vistas<small></small></button>
+      <button role="tab" data-vista="diario" aria-selected="false">Diario<small></small></button>
+    </div>
+    <input class="campo" id="buscar" type="search" placeholder="Buscá por título o año" aria-label="Buscar por título o año" autocomplete="off">
+    <select class="campo" id="genero" aria-label="Género"></select>
+    <select class="campo" id="decada" aria-label="Década"></select>
+    <select class="campo" id="nota" aria-label="Mi nota">
+      <option value="">Cualquier nota</option>
+      <option value="5">★★★★★</option>
+      <option value="4">★★★★ o más</option>
+      <option value="3">★★★ o más</option>
+      <option value="-2.5">★★½ o menos</option>
+      <option value="0">Sin nota</option>
+    </select>
+    <label class="interruptor" id="likes-caja"><input type="checkbox" id="likes"> Solo con <span class="like">♥</span></label>
+    <select class="campo" id="orden" aria-label="Ordenar"></select>
+    <span class="empuje"></span>
+    <button class="random" id="random" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="M15 6.5v11" stroke-dasharray="1.5 3"/></svg>
+      Random
+    </button>
+  </div>
+</div>
+
+<main>
+  <div class="ancho">
+    <div class="aviso" id="aviso" hidden></div>
+    <div id="lista"></div>
+    <div id="centinela"></div>
+  </div>
+</main>
+
+<footer><div class="ancho" id="pie"></div></footer>
+
+<dialog id="dlg-random" aria-labelledby="r-titulo">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <div class="elegida" id="r-caja">
+    <div class="ventana"><div class="tira" id="r-tira"></div></div>
+    <div class="texto">
+      <div class="antetitulo" id="r-ante"></div>
+      <h2 class="cartel oculto" id="r-titulo"></h2>
+      <div class="anio cartel oculto" id="r-anio"></div>
+      <div class="ficha oculto" id="r-ficha"></div>
+      <p class="sinopsis oculto" id="r-sinopsis" hidden></p>
+      <div class="entre oculto" id="r-entre"></div>
+      <div class="acciones">
+        <button class="random" id="r-otra" type="button">Tirar de nuevo</button>
+        <a class="enlace" id="r-link" target="_blank" rel="noopener">Ver en Letterboxd ↗</a>
+      </div>
+    </div>
+    <div class="ganas">
+      <span class="ganas-titulo">¿De qué tenés ganas?</span>
+      <div class="chips" id="r-chips"></div>
+    </div>
+    <div class="confeti" id="confeti" aria-hidden="true"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-ayuda" aria-labelledby="a-titulo">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <div class="ayuda">
+    <h2 class="cartel" id="a-titulo">Cómo se actualiza</h2>
+    <p>Sola, todos los días a las 19. Si la compu estaba apagada a esa hora, lo hace apenas la prendés. Trae toda tu lista de pendientes y las últimas 50 que viste.</p>
+    <p>¿Agregaste algo recién y lo querés ver ya? Doble clic en <code>Actualizar.bat</code>, que está en <b>Documentos › Mis Peliculas Letterboxd</b>. Tarda un minuto y medio.</p>
+    <p>Con cada actualización también cambian las de <b>Sorprendeme</b> y <b>Algo bizarro</b>, así no te salen siempre las mismas.</p>
+    <h3>¿Faltan pósters?</h3>
+    <p>Se completan con una clave gratis de TMDB. Es una sola vez:</p>
+    <ol>
+      <li>Hacete una cuenta en <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a> y confirmá el mail.</li>
+      <li>Entrá a <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>, pedí una clave de uso personal y copiá la <b>API Key</b>.</li>
+      <li>Abrí <code>Actualizar.bat</code>, pegá la clave cuando te la pida y apretá Enter.</li>
+    </ol>
+    <h3>¿Pasaste mucho tiempo sin actualizar?</h3>
+    <p>Si viste más de 50 películas desde la última vez, bajá de nuevo tus datos en <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com/settings/data</a> (botón <b>Export Your Data</b>), dejá el ZIP en <code>Z:\Downloads</code> sin abrirlo y corré <code>Actualizar.bat</code>.</p>
+  </div>
+</dialog>
+
+<script src="datos.js" charset="utf-8"></script>
+<script src="app.js" charset="utf-8"></script>
+</body>
+</html>
