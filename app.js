@@ -50,11 +50,14 @@
     return 'https://letterboxd.com/search/films/' + encodeURIComponent(p.t) + '/';
   }
   // Cada caja lleva una tapa de color con el título; si hay póster, va encima.
-  function llenarPoster(caja, p, w, h, ansioso) {
+  function ponerTapa(caja, p) {
     const tapa = el('div', 'tapa');
     tapa.append(el('b', '', p.t), el('i', '', p.y ?? ''));
     caja.style.setProperty('--color', COLORES[semilla(p.t) % COLORES.length]);
     caja.replaceChildren(tapa);
+  }
+  function llenarPoster(caja, p, w, h, ansioso) {
+    ponerTapa(caja, p);
     const info = posterInfo(p);
     if (!info) return;
     const img = new Image();
@@ -299,7 +302,6 @@
     $('random').disabled = !actuales.length;
     dibujarAviso();
     masTarjetas();
-    bolsas.lista = [];
   }
 
   function dibujarAviso() {
@@ -336,23 +338,42 @@
     if (usaTmdb) pie.append(' Algunos pósters vienen de TMDB; esta página usa la API de TMDB pero no está avalada ni certificada por TMDB.');
   }
 
-  // ---------- Random: una ruleta de pósters que frena en la elegida
-  // Tres pozos: mi lista (con el género y los filtros puestos) y dos de afuera, que trae TMDB.
-  const dlg = $('dlg-random'), caja = $('r-caja'), tira = $('r-tira');
+  // ---------- Random: una cinta de película que se agarra, se tira y frena sola
+  // La película que sale es la que queda bajo el puntero cuando la cinta se detiene:
+  // depende de cómo quedó mezclada y de la fuerza con que la tiraste.
+  const dlg = $('dlg-random'), caja = $('r-caja'), cinta = $('r-cinta'), puntero = $('r-puntero');
   const SORPRESAS = D.sorpresas || {};
   const FRASES = {
     lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'La suerte dice'],
     buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta'],
     bizarras: ['Después no digas que no avisé', 'La rareza del día', 'Esto existe'],
   };
-  const bolsas = { lista: [], buenas: [], bizarras: [] };
+  const NCELDAS = 13, MITAD = 6;
+  const TAM_CINTA = devicePixelRatio > 1.2 ? [460, 690] : [230, 345];
+  const huecos = [];
+  for (let j = 0; j < NCELDAS; j++) {
+    const e = el('div', 'celda');
+    $('r-celdas').append(e);
+    huecos.push({ el: e, i: null, img: false });
+  }
   let modo = 'lista';
+  let mezcla = [];       // el pozo, mezclado
+  let pozoTotal = 0;
+  let pos = 0;          // qué celda está bajo el puntero (con decimales mientras se mueve)
+  let paso = 216;       // ancho de una celda más la separación, en px
   let elegida = null;
-  let giro = null;
+  let giro = null;      // la corrida en curso
+  let arrastre = null;  // el agarre en curso
+  let pista = null;     // el meneo que invita a agarrarla
+  let celdaTic = 0, ultimoTic = 0;
+
+  const peli = i => mezcla[((i % mezcla.length) + mezcla.length) % mezcla.length];
+  const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
+  const limitar = (x, a, b) => Math.max(a, Math.min(b, x));
 
   for (const [id, m] of [['sorpresa-buena', 'buenas'], ['sorpresa-bizarra', 'bizarras']]) {
     $(id).hidden = !(SORPRESAS[m] || []).length;
-    $(id).addEventListener('click', () => tirar(m));
+    $(id).addEventListener('click', () => preparar(m));
   }
 
   function dibujarChips() {
@@ -366,27 +387,76 @@
     };
     const nodos = [chip('Toda mi lista', VISTAS.watchlist.datos.length, modo === 'lista' && !genero.value, '', () => elegirGenero(''))];
     for (const [g, n] of GENEROS_LISTA) nodos.push(chip(GENEROS[g], n, modo === 'lista' && genero.value === g, '', () => elegirGenero(g)));
-    if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => tirar('buenas')));
-    if ((SORPRESAS.bizarras || []).length) nodos.push(chip('Algo bizarro', null, modo === 'bizarras', 'rara', () => tirar('bizarras')));
+    if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => preparar('buenas')));
+    if ((SORPRESAS.bizarras || []).length) nodos.push(chip('Algo bizarro', null, modo === 'bizarras', 'rara', () => preparar('bizarras')));
     $('r-chips').replaceChildren(...nodos);
   }
   function elegirGenero(g) {
     if (vista !== 'watchlist') { vista = 'watchlist'; llenarDecadas(); llenarOrden(); }
     genero.value = g;
     dibujar();
-    tirar('lista');
+    preparar('lista');
+  }
+
+  function medir() {
+    const cs = getComputedStyle(cinta);
+    paso = (parseFloat(cs.getPropertyValue('--pw')) || 200) + (parseFloat(cs.getPropertyValue('--hueco')) || 16);
+  }
+  function imagenCinta(h, p) {
+    const info = posterInfo(p);
+    if (!info) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.alt = '';
+    img.draggable = false;
+    img.onerror = () => img.remove();
+    img.src = posterUrl(info, TAM_CINTA[0], TAM_CINTA[1]);
+    h.el.append(img);
+  }
+  // Acomoda las celdas según `pos`. Cuando la cinta va rápido se ven solo las tapas de color;
+  // los pósters aparecen cuando afloja (lento = true).
+  function pintar(lento) {
+    const c = Math.round(pos);
+    for (let j = 0; j < NCELDAS; j++) {
+      const i = c - MITAD + j;
+      const h = hueco(i);
+      if (h.i !== i) { h.i = i; h.img = false; h.el.classList.remove('gano'); ponerTapa(h.el, peli(i)); }
+      if (lento && !h.img) { h.img = true; imagenCinta(h, peli(i)); }
+      const d = i - pos;
+      h.el.style.transform = 'translateX(' + (d * paso).toFixed(1) + 'px) scale(' + (1 - Math.min(1, Math.abs(d)) * 0.12).toFixed(3) + ')';
+      h.el.style.opacity = (1 - Math.min(1, Math.abs(d) / 4) * 0.55).toFixed(2);
+    }
+    cinta.style.setProperty('--corre', (-((pos * paso) % 34)).toFixed(1) + 'px');
+    const ct = Math.floor(pos + 0.5);
+    if (ct !== celdaTic) { tic(ct > celdaTic ? 1 : -1); celdaTic = ct; }
+  }
+  // El puntero se sacude cada vez que pasa una película, como la lengüeta de una ruleta.
+  function tic(dir) {
+    const ahora = performance.now();
+    if (quieto || ahora - ultimoTic < 45) return;
+    ultimoTic = ahora;
+    puntero.animate([{ transform: 'rotate(' + (dir * -26) + 'deg)' }, { transform: 'rotate(0deg)' }], { duration: 170, easing: 'ease-out' });
+  }
+  function pararPista() { if (pista) { pista.cancel(); pista = null; } }
+  function frenar() {
+    pararPista();
+    if (!giro) return false;
+    cancelAnimationFrame(giro.raf); clearTimeout(giro.reloj);
+    giro = null;
+    return true;
   }
 
   function confeti() {
     const cont = $('confeti');
-    const v = document.querySelector('.ventana').getBoundingClientRect(), c = caja.getBoundingClientRect();
+    const v = cinta.getBoundingClientRect(), c = caja.getBoundingClientRect();
     const x0 = v.left - c.left + v.width / 2, y0 = v.top - c.top + v.height / 2;
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 36; i++) {
       const s = el('span');
       const lado = 8 + azar(10);
       s.style.cssText = 'width:' + lado + 'px;height:' + (azar(2) ? lado : lado / 2.5) + 'px;background:' + COLORES[azar(5)] + ';border-radius:' + (azar(3) ? 2 : 50) + 'px';
       cont.append(s);
-      const ang = Math.random() * Math.PI * 2, dist = 180 + Math.random() * 420;
+      const ang = Math.random() * Math.PI * 2, dist = 160 + Math.random() * 460;
       const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 120;
       s.animate([
         { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotate(0deg)', opacity: 1 },
@@ -394,18 +464,83 @@
       ], { duration: 900 + azar(700), easing: 'cubic-bezier(.15,.6,.4,1)' }).onfinish = () => s.remove();
     }
   }
-  function revelar() {
-    giro = null;
-    caja.classList.remove('girando');
-    caja.classList.add('revelada');
+
+  // Deja escritos los datos de la película (quedan ocultos hasta que la cinta frena).
+  function anunciar(p) {
+    elegida = p;
+    $('r-titulo').textContent = p.t;
+    $('r-anio').textContent = p.y ?? '';
+    $('r-link').href = enlace(p);
+    const ficha = $('r-ficha');
+    ficha.replaceChildren(nombresGenero(p));
+    if (p.n) {
+      if (ficha.textContent) ficha.append(' · ');
+      ficha.append(el('span', 'estrellas', '★'), ' ' + p.n.toFixed(1).replace('.', ',') + ' en TMDB');
+    }
+    $('r-sinopsis').textContent = p.o || '';
+    $('r-sinopsis').hidden = !p.o;
+    const total = VISTAS.watchlist.datos.length;
+    const soloGenero = genero.value && !decada.value && !buscar.value.trim();
+    $('r-entre').textContent =
+      modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
+      : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rareza asegurada; la calidad, veremos.'
+      : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
+      : soloGenero ? 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
+      : 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' que filtraste.';
+  }
+  function aterrizar() {
+    frenar();
+    pos = Math.round(pos);
+    pintar(true);
+    const h = hueco(pos);
+    h.el.classList.add('gano');
+    caja.className = 'elegida revelada';
     $('r-ante').textContent = FRASES[modo][azar(FRASES[modo].length)];
+    $('r-link').hidden = false;
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
     if (quieto) return;
-    document.querySelector('.ventana').animate([{ transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' });
+    h.el.animate([{ scale: '1.18' }, { scale: '1' }], { duration: 440, easing: 'cubic-bezier(.2,1.6,.4,1)' });
     confeti();
   }
+  // Lleva la cinta hasta `destino` en T milisegundos, frenando de a poco.
+  function correrHasta(destino, T) {
+    frenar();
+    anunciar(peli(destino));
+    for (const h of huecos) h.el.classList.remove('gano');
+    caja.className = 'elegida girando';
+    $('r-ante').textContent = 'Girando…';
+    for (let k = -3; k <= 3; k++) {   // deja listos los pósters de la zona donde va a frenar
+      const info = posterInfo(peli(destino + k));
+      if (info) { const pre = new Image(); pre.referrerPolicy = 'no-referrer'; pre.src = posterUrl(info, TAM_CINTA[0], TAM_CINTA[1]); }
+    }
+    if (quieto || T <= 0) { pos = destino; aterrizar(); return; }
+    const g = giro = { x0: pos, d: destino - pos, t0: performance.now(), T };
+    const cuadro = ahora => {
+      if (giro !== g) return;
+      const t = limitar((ahora - g.t0) / g.T, 0, 1);
+      const antes = pos;
+      pos = g.x0 + g.d * (1 - Math.pow(1 - t, 4));
+      pintar(Math.abs(pos - antes) < 0.16);
+      if (t < 1) g.raf = requestAnimationFrame(cuadro); else aterrizar();
+    };
+    g.raf = requestAnimationFrame(cuadro);
+    // Si el navegador frena la animación (pestaña en segundo plano), igual termina.
+    g.reloj = setTimeout(() => { if (giro === g) { pos = destino; aterrizar(); } }, T + 350);
+  }
+  // Tira la cinta con velocidad v (px por milisegundo; positiva = corre hacia la izquierda).
+  // Arranca a esa velocidad y va frenando: cuanto más fuerte el tirón, más lejos llega.
+  function lanzar(v) {
+    if (!mezcla.length) return;
+    const T = limitar(1100 + 430 * Math.abs(v), 1300, 4400);
+    let destino = Math.round(pos + (v * T / 4) / paso);
+    if (destino === Math.round(pos)) destino += v < 0 ? -1 : 1;
+    correrHasta(destino, T);
+  }
+  const tirarPorMi = () => lanzar((3.4 + Math.random() * 4.2) * (Math.random() < 0.5 ? -1 : 1));
+
   function nadaQueMostrar() {
-    tira.replaceChildren();
-    tira.style.transform = '';
+    mezcla = [];
+    cinta.hidden = true;
     $('r-ante').textContent = 'Uy';
     $('r-titulo').textContent = 'No hay ninguna así';
     $('r-anio').textContent = '';
@@ -414,84 +549,100 @@
     $('r-entre').textContent = 'Con esa combinación no quedó nada en tu lista. Probá con otra categoría.';
     $('r-link').hidden = true;
     $('r-otra').hidden = true;
-    caja.classList.remove('girando');
-    caja.classList.add('revelada');
+    caja.className = 'elegida revelada';
     if (!dlg.open) dlg.showModal();
   }
-  function tirar(nuevoModo) {
+  // Abre el Random con la cinta mezclada y quieta, esperando que la tiren.
+  function preparar(nuevoModo) {
     if (typeof nuevoModo === 'string') modo = nuevoModo;
     if (modo === 'lista' && vista !== 'watchlist') { vista = 'watchlist'; llenarDecadas(); llenarOrden(); dibujar(); }
+    frenar();
     const pozo = modo === 'lista' ? actuales : (SORPRESAS[modo] || []);
-    if (giro) { giro.onfinish = null; giro.cancel(); giro = null; }
     dibujarChips();
+    elegida = null;
+    $('r-link').hidden = true;
     if (!pozo.length) { nadaQueMostrar(); return; }
-
-    let bolsa = bolsas[modo];
-    if (!bolsa.length) {
-      bolsa = bolsas[modo] = pozo.slice();
-      for (let i = bolsa.length - 1; i > 0; i--) {
-        const j = azar(i + 1);
-        [bolsa[i], bolsa[j]] = [bolsa[j], bolsa[i]];
-      }
-      if (bolsa.length > 1 && bolsa[bolsa.length - 1] === elegida) bolsa.unshift(bolsa.pop());
+    mezcla = pozo.slice();
+    pozoTotal = mezcla.length;
+    for (let i = mezcla.length - 1; i > 0; i--) {
+      const j = azar(i + 1);
+      [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]];
     }
-    elegida = bolsa.pop();
-
-    $('r-titulo').textContent = elegida.t;
-    $('r-anio').textContent = elegida.y ?? '';
-    $('r-link').href = enlace(elegida);
-    $('r-link').hidden = false;
+    pos = 0; celdaTic = 0;
+    for (const h of huecos) { h.i = null; h.el.classList.remove('gano'); }
+    cinta.hidden = false;
     $('r-otra').hidden = false;
-    const ficha = $('r-ficha');
-    ficha.replaceChildren(nombresGenero(elegida));
-    if (elegida.n) {
-      if (ficha.textContent) ficha.append(' · ');
-      ficha.append(el('span', 'estrellas', '★'), ' ' + elegida.n.toFixed(1).replace('.', ',') + ' en TMDB');
-    }
-    $('r-sinopsis').textContent = elegida.o || '';
-    $('r-sinopsis').hidden = !elegida.o;
-    const total = VISTAS.watchlist.datos.length;
-    const soloGenero = genero.value && !decada.value && !buscar.value.trim();
-    $('r-entre').textContent =
-      modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
-      : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rareza asegurada; la calidad, veremos.'
-      : pozo.length === total ? 'Salió entre las ' + nf.format(total) + ' que tenés pendientes.'
-      : soloGenero ? 'Salió entre las ' + nf.format(pozo.length) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
-      : 'Salió entre las ' + nf.format(pozo.length) + ' que filtraste.';
-
-    // La tira: unas cuantas de relleno y, al final, la elegida.
-    const relleno = quieto ? 0 : Math.min(9, pozo.length - 1);
-    const celdas = [];
-    for (let i = 0; i < relleno; i++) {
-      const c = el('div', 'poster');
-      llenarPoster(c, pozo[azar(pozo.length)], 230, 345, true);
-      celdas.push(c);
-    }
-    const ultima = el('div', 'poster');
-    llenarPoster(ultima, elegida, 460, 690, true);
-    celdas.push(ultima);
-    tira.replaceChildren(...celdas);
-
-    caja.classList.remove('revelada');
+    caja.className = 'elegida espera';
     if (!dlg.open) dlg.showModal();
-    $('r-otra').focus();
-    if (!relleno) { tira.style.transform = ''; revelar(); return; }
-    caja.classList.add('girando');
-    $('r-ante').textContent = 'Mezclando…';
-    giro = tira.animate(
-      [{ transform: 'translateY(0)' }, { transform: 'translateY(-' + (relleno * 100 / (relleno + 1)) + '%)' }],
-      { duration: 1500, easing: 'cubic-bezier(.12,.72,.14,1)', fill: 'forwards' });
-    // Si el navegador frena la animación (pestaña en segundo plano), igual se revela.
-    const este = giro;
-    const fin = () => { if (giro !== este) return; try { este.finish(); } catch (e) { /* ya terminó */ } revelar(); };
-    giro.onfinish = fin;
-    setTimeout(fin, 1750);
+    medir();
+    pintar(true);
+    $('r-otra').focus({ preventScroll: true });
+    invitar();
   }
-  $('random').addEventListener('click', () => tirar('lista'));
-  $('random-hero').addEventListener('click', () => tirar('lista'));
-  $('r-otra').addEventListener('click', () => tirar());
-  dlg.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R') tirar(); });
-  dlg.addEventListener('close', () => { if (giro) { giro.onfinish = null; giro.cancel(); giro = null; } });
+  // Un meneo cada tanto, para que se note que la cinta se puede agarrar.
+  function invitar() {
+    pararPista();
+    if (quieto) return;
+    pista = $('r-celdas').animate(
+      [{ transform: 'translateX(0)', offset: 0 }, { transform: 'translateX(-34px)', offset: 0.07 }, { transform: 'translateX(18px)', offset: 0.15 },
+       { transform: 'translateX(0)', offset: 0.22 }, { transform: 'translateX(0)', offset: 1 }],
+      { duration: 3600, delay: 500, iterations: Infinity, easing: 'ease-in-out' });
+  }
+
+  // Agarrar y tirar, con mouse o con el dedo.
+  cinta.addEventListener('pointerdown', e => {
+    if (e.button || !mezcla.length) return;
+    const giraba = frenar();
+    try { cinta.setPointerCapture(e.pointerId); } catch (err) { /* sin captura igual funciona */ }
+    cinta.classList.add('agarrada');
+    arrastre = { id: e.pointerId, x: e.clientX, pos0: pos, muestras: [[e.timeStamp, e.clientX]], movido: 0, giraba, clase: caja.className };
+  });
+  cinta.addEventListener('pointermove', e => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const a = arrastre;
+    a.movido = Math.max(a.movido, Math.abs(e.clientX - a.x));
+    a.muestras.push([e.timeStamp, e.clientX]);
+    if (a.muestras.length > 8) a.muestras.shift();
+    if (a.movido < 6) return;
+    if (!caja.classList.contains('girando')) {
+      for (const h of huecos) h.el.classList.remove('gano');
+      caja.className = 'elegida girando';
+      $('r-ante').textContent = 'Soltala…';
+    }
+    pos = a.pos0 - (e.clientX - a.x) / paso;
+    pintar(true);
+  });
+  const soltar = e => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const a = arrastre;
+    arrastre = null;
+    cinta.classList.remove('agarrada');
+    if (a.movido < 6) {                       // fue un toque, no un tirón
+      if (a.giraba) correrHasta(Math.round(pos), 260);
+      else if (!elegida) invitar();
+      return;
+    }
+    const fin = a.muestras[a.muestras.length - 1];
+    const ini = a.muestras.find(m => fin[0] - m[0] <= 90) || fin;
+    const dt = fin[0] - ini[0];
+    const v = limitar(dt > 0 ? -(fin[1] - ini[1]) / dt * 1.7 : 0, -8, 8);
+    if (Math.abs(v) < 0.25) correrHasta(Math.round(pos), 260);   // la soltaste despacio: queda la más cercana
+    else lanzar(v);
+  };
+  cinta.addEventListener('pointerup', soltar);
+  cinta.addEventListener('pointercancel', soltar);
+
+  $('random').addEventListener('click', () => preparar('lista'));
+  $('random-hero').addEventListener('click', () => preparar('lista'));
+  $('r-otra').addEventListener('click', tirarPorMi);
+  dlg.addEventListener('keydown', e => {
+    if (!mezcla.length || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'r' || e.key === 'R') tirarPorMi();
+    else if (e.key === 'ArrowRight') correrHasta(Math.round(pos) + 1, 240);
+    else if (e.key === 'ArrowLeft') correrHasta(Math.round(pos) - 1, 240);
+  });
+  dlg.addEventListener('close', () => { frenar(); arrastre = null; });
+  addEventListener('resize', () => { if (dlg.open && mezcla.length) { medir(); pintar(true); } });
 
   // ---------- eventos
   for (const d of document.querySelectorAll('dialog')) {
