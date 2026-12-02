@@ -27,6 +27,17 @@
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const COLORES = ['var(--mostaza)', 'var(--tomate)', 'var(--menta)', 'var(--cielo)', 'var(--chicle)', 'var(--papel)'];
   const semilla = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const dura = m => !m ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+  const enumerar = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+  // Lo que se recuerda entre visitas (de a uno o de a dos, y los nombres) queda solo en este aparato.
+  const guardado = {
+    leer(k, def) { try { const v = JSON.parse(localStorage.getItem('pelis.' + k)); return v ?? def; } catch (e) { return def; } },
+    poner(k, v) { try { localStorage.setItem('pelis.' + k, JSON.stringify(v)); } catch (e) { /* sin memoria igual funciona */ } },
+  };
+  // Dónde está cada película (plataformas con abono o gratis en Argentina).
+  const PLATS = D.plataformas || [];
+  const enDonde = p => (p.w || []).map(i => PLATS[i]).filter(Boolean);
+  const trailer = p => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.t + (p.y ? ' ' + p.y : '') + ' trailer');
 
   function posterInfo(p) {
     if (p.p) return [p.p, p.v];
@@ -159,6 +170,15 @@
 
   // ---------- filtros
   const buscar = $('buscar'), genero = $('genero'), decada = $('decada'), nota = $('nota'), likes = $('likes'), orden = $('orden');
+  const duracion = $('duracion'), plataforma = $('plataforma');
+  const plats = new Set();   // plataformas elegidas (posiciones en PLATS); vacío = da igual dónde esté
+  // Duración y plataforma: valen para mi lista y también para las sorpresas.
+  function pasaExtras(p) {
+    const d = duracion.value;
+    if (d === 'larga' ? !(p.m > 120) : d && !(p.m && p.m <= +d)) return false;
+    if (plats.size && !(p.w || []).some(i => plats.has(i))) return false;
+    return true;
+  }
 
   function filtrar(v, q) {
     const palabras = norm(q).split(/\s+/).filter(Boolean);
@@ -171,6 +191,7 @@
       if (dec != null && !(p.y >= dec && p.y < dec + 10)) return false;
       if (soloLikes && !p.l) return false;
       if (gen != null && !(p.g || []).includes(gen)) return false;
+      if (v === 'watchlist' && !pasaExtras(p)) return false;
       if (n !== '') {
         const x = +n;
         if (x === 0) { if (p.r) return false; }
@@ -205,6 +226,20 @@
   })();
   const nombresGenero = p => (p.g || []).map(g => GENEROS[g]).filter(Boolean).slice(0, 3).join(', ');
   genero.replaceChildren(new Option('Todos los géneros', ''), ...GENEROS_LISTA.map(([g]) => new Option(GENEROS[g], g)));
+  // Plataformas con al menos tres películas de mi lista, de la que más tiene a la que menos.
+  const PLATS_LISTA = (() => {
+    const cuenta = {};
+    for (const p of D.watchlist) for (const i of p.w || []) if (PLATS[i]) cuenta[i] = (cuenta[i] || 0) + 1;
+    return Object.entries(cuenta).map(([i, n]) => [+i, n]).filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]);
+  })();
+  const HAY_DURACION = D.watchlist.some(p => p.m);
+  function llenarPlataformas() {
+    plataforma.replaceChildren(new Option('Esté donde esté', ''),
+      ...(plats.size > 1 ? [new Option('En varias plataformas', '*')] : []),
+      ...PLATS_LISTA.map(([i]) => new Option('En ' + PLATS[i], i)));
+    plataforma.value = !plats.size ? '' : plats.size === 1 ? String([...plats][0]) : '*';
+  }
+  llenarPlataformas();
 
   function llenarDecadas() {
     const previo = decada.value;
@@ -238,6 +273,7 @@
     a.append(caja, el('div', 'titulo', p.t));
     const meta = el('div', 'meta');
     if (p.y) meta.append(el('span', '', p.y));
+    if (p.m) meta.append(el('span', '', dura(p.m)));
     if (p.r) meta.append(el('span', 'estrellas', estrellas(p.r)));
     if (p.l) meta.append(el('span', 'like', '♥'));
     a.append(meta);
@@ -290,7 +326,14 @@
     moverPildora();
     nota.hidden = vista === 'watchlist';
     genero.hidden = vista !== 'watchlist' || !GENEROS_LISTA.length;
+    duracion.hidden = vista !== 'watchlist' || !HAY_DURACION;
+    plataforma.hidden = vista !== 'watchlist' || !PLATS_LISTA.length;
     $('likes-caja').hidden = vista !== 'vistas';
+    {
+      const enUso = [decada.value, vista === 'watchlist' ? genero.value : '', vista === 'watchlist' ? duracion.value : '',
+        vista === 'watchlist' && plats.size ? '1' : '', vista !== 'watchlist' ? nota.value : '', vista === 'vistas' && likes.checked ? '1' : ''].filter(Boolean).length;
+      $('ver-filtros').textContent = 'Filtros' + (enUso ? ' (' + enUso + ')' : '');
+    }
     $('random').hidden = vista !== 'watchlist';
 
     actuales = ordenar(filtrar(vista, q), VISTAS[vista].orden);
@@ -336,6 +379,7 @@
     pie.append(' Pósters y datos de Letterboxd.');
     const usaTmdb = D.watchlist.some(p => p.tp) || Object.values(D.posters).some(v => typeof v === 'string');
     if (usaTmdb) pie.append(' Algunos pósters vienen de TMDB; esta página usa la API de TMDB pero no está avalada ni certificada por TMDB.');
+    if (PLATS.length) pie.append(' En qué plataforma está cada una: datos de JustWatch para Argentina, pueden estar atrasados unos días.');
   }
 
   // ---------- Random: una cinta de película que se agarra, se tira y frena sola
@@ -347,7 +391,14 @@
     lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'La suerte dice'],
     buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta'],
     bizarras: ['Después no digas que no avisé', 'La rareza del día', 'Esto existe'],
+    estrenos: ['Recién salida', 'De las nuevas', 'Todavía calentita'],
   };
+  // De a dos: tira uno, tira el otro y al final se quedan con una (o decide la suerte).
+  const duo = { activo: !!guardado.leer('duo', false), nombres: guardado.leer('nombres', null), turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null };
+  const nom = i => (duo.nombres && duo.nombres[i]) || '';
+  const laDe = i => nom(i) ? 'la de ' + nom(i) : i ? 'la del segundo tiro' : 'la del primer tiro';
+  const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const finalistas = [...document.querySelectorAll('.finalista')];
   const NCELDAS = 13, MITAD = 6;
   const TAM_CINTA = devicePixelRatio > 1.2 ? [460, 690] : [230, 345];
   const huecos = [];
@@ -371,12 +422,13 @@
   const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
   const limitar = (x, a, b) => Math.max(a, Math.min(b, x));
 
-  for (const [id, m] of [['sorpresa-buena', 'buenas'], ['sorpresa-bizarra', 'bizarras']]) {
+  for (const [id, m] of [['sorpresa-buena', 'buenas'], ['sorpresa-bizarra', 'bizarras'], ['sorpresa-estrenos', 'estrenos']]) {
     $(id).hidden = !(SORPRESAS[m] || []).length;
     $(id).addEventListener('click', () => preparar(m));
   }
 
   function dibujarChips() {
+    const corrida = [...document.querySelectorAll('#r-chips, #r-extras .grupo')].map(e => e.scrollLeft);
     const chip = (texto, n, activo, cls, alClic) => {
       const b = el('button', 'chip' + (cls ? ' ' + cls : ''), texto);
       b.type = 'button';
@@ -387,9 +439,30 @@
     };
     const nodos = [chip('Toda mi lista', VISTAS.watchlist.datos.length, modo === 'lista' && !genero.value, '', () => elegirGenero(''))];
     for (const [g, n] of GENEROS_LISTA) nodos.push(chip(GENEROS[g], n, modo === 'lista' && genero.value === g, '', () => elegirGenero(g)));
+    if ((SORPRESAS.estrenos || []).length) nodos.push(chip('Estrenos', null, modo === 'estrenos', 'nueva', () => preparar('estrenos')));
     if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => preparar('buenas')));
     if ((SORPRESAS.bizarras || []).length) nodos.push(chip('Algo bizarro', null, modo === 'bizarras', 'rara', () => preparar('bizarras')));
     $('r-chips').replaceChildren(...nodos);
+
+    // Segunda fila: cuánto dura y dónde está. Se combinan con lo de arriba.
+    const grupo = (rotulo, chips) => { const g = el('div', 'grupo'); g.append(el('span', 'rotulo', rotulo), ...chips); return g; };
+    const extras = [];
+    if (HAY_DURACION) {
+      extras.push(grupo('Que dure', [['90', 'Hasta 1 h 30'], ['120', 'Hasta 2 h'], ['larga', 'Más de 2 h']].map(([v, t]) =>
+        chip(t, null, duracion.value === v, '', () => { duracion.value = duracion.value === v ? '' : v; cambiarExtras(); }))));
+    }
+    if (PLATS_LISTA.length) {
+      extras.push(grupo('Que esté en', PLATS_LISTA.slice(0, 9).map(([i]) =>
+        chip(PLATS[i], null, plats.has(i), '', () => { if (!plats.delete(i)) plats.add(i); cambiarExtras(); }))));
+    }
+    $('r-extras').replaceChildren(...extras);
+    // En el celu las filas se deslizan de costado: que no vuelvan al principio al tocar un chip.
+    document.querySelectorAll('#r-chips, #r-extras .grupo').forEach((e, k) => { e.scrollLeft = corrida[k] || 0; });
+  }
+  function cambiarExtras() {
+    llenarPlataformas();
+    dibujar();
+    if (dlg.open) preparar();
   }
   function elegirGenero(g) {
     if (vista !== 'watchlist') { vista = 'watchlist'; llenarDecadas(); llenarOrden(); }
@@ -447,9 +520,9 @@
     return true;
   }
 
-  function confeti() {
+  function confeti(desde) {
     const cont = $('confeti');
-    const v = cinta.getBoundingClientRect(), c = caja.getBoundingClientRect();
+    const v = (desde || cinta).getBoundingClientRect(), c = caja.getBoundingClientRect();
     const x0 = v.left - c.left + v.width / 2, y0 = v.top - c.top + v.height / 2;
     for (let i = 0; i < 36; i++) {
       const s = el('span');
@@ -469,21 +542,29 @@
   function anunciar(p) {
     elegida = p;
     $('r-titulo').textContent = p.t;
-    $('r-anio').textContent = p.y ?? '';
     $('r-link').href = enlace(p);
+    $('r-trailer').href = trailer(p);
     const ficha = $('r-ficha');
-    ficha.replaceChildren(nombresGenero(p));
-    if (p.n) {
-      if (ficha.textContent) ficha.append(' · ');
-      ficha.append(el('span', 'estrellas', '★'), ' ' + p.n.toFixed(1).replace('.', ',') + ' en TMDB');
-    }
+    ficha.replaceChildren();
+    const sumar = (...cosas) => { if (ficha.childNodes.length) ficha.append(' · '); ficha.append(...cosas); };
+    if (p.y) sumar(el('span', 'anio', p.y));
+    if (nombresGenero(p)) sumar(nombresGenero(p));
+    if (p.m) sumar(dura(p.m) + (p.m < 60 ? '' : p.m % 60 ? ' min' : ''));
+    if (p.n) sumar(el('span', 'estrellas', '★'), ' ' + p.n.toFixed(1).replace('.', ',') + ' en TMDB');
+    const sitios = enDonde(p);
+    const donde = $('r-donde');
+    donde.hidden = !PLATS.length || (!sitios.length && !p.id);
+    donde.className = 'donde oculto' + (sitios.length ? '' : ' no');
+    donde.textContent = sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No figura en ninguna plataforma con abono.';
     $('r-sinopsis').textContent = p.o || '';
     $('r-sinopsis').hidden = !p.o;
     const total = VISTAS.watchlist.datos.length;
-    const soloGenero = genero.value && !decada.value && !buscar.value.trim();
+    const soloGenero = genero.value && !decada.value && !buscar.value.trim() && !duracion.value && !plats.size;
+    const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
     $('r-entre').textContent =
       modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
       : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rareza asegurada; la calidad, veremos.'
+      : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
       : soloGenero ? 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
       : 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' que filtraste.';
@@ -495,8 +576,18 @@
     const h = hueco(pos);
     h.el.classList.add('gano');
     caja.className = 'elegida revelada';
-    $('r-ante').textContent = FRASES[modo][azar(FRASES[modo].length)];
-    $('r-link').hidden = false;
+    $('r-link').hidden = $('r-trailer').hidden = false;
+    if (duo.activo) {
+      // Queda anotada como la candidata de quien tiró, y la cinta se traba hasta el turno siguiente.
+      duo.finalistas[duo.turno] = elegida;
+      duo.trabada = true;
+      $('r-ante').textContent = mayus(laDe(duo.turno));
+      $('r-otra').textContent = duo.turno ? 'Al desempate' : nom(1) ? 'Le toca a ' + nom(1) : 'Segundo tiro';
+      cinta.classList.add('trabada');
+    } else {
+      $('r-ante').textContent = FRASES[modo][azar(FRASES[modo].length)];
+      $('r-otra').textContent = 'Tirar otra vez';
+    }
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
     if (quieto) return;
     h.el.animate([{ scale: '1.18' }, { scale: '1' }], { duration: 440, easing: 'cubic-bezier(.2,1.6,.4,1)' });
@@ -505,6 +596,7 @@
   // Lleva la cinta hasta `destino` en T milisegundos, frenando de a poco.
   function correrHasta(destino, T) {
     frenar();
+    if (duo.activo && duo.nombres == null) tomarNombres();   // tiraron sin tocar "Listo": valen los nombres escritos
     anunciar(peli(destino));
     for (const h of huecos) h.el.classList.remove('gano');
     caja.className = 'elegida girando';
@@ -543,42 +635,170 @@
     cinta.hidden = true;
     $('r-ante').textContent = 'Uy';
     $('r-titulo').textContent = 'No hay ninguna así';
-    $('r-anio').textContent = '';
     $('r-ficha').replaceChildren();
+    $('r-donde').hidden = true;
     $('r-sinopsis').hidden = true;
-    $('r-entre').textContent = 'Con esa combinación no quedó nada en tu lista. Probá con otra categoría.';
-    $('r-link').hidden = true;
+    $('r-entre').textContent = 'Con esa combinación no quedó nada. Probá sacando algún filtro.';
     $('r-otra').hidden = true;
     caja.className = 'elegida revelada';
     if (!dlg.open) dlg.showModal();
+  }
+  // Mezcla el pozo y deja la cinta quieta en el principio.
+  function mezclar(pozo) {
+    mezcla = pozo.slice();
+    for (let i = mezcla.length - 1; i > 0; i--) {
+      const j = azar(i + 1);
+      [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]];
+    }
+    pos = 0; celdaTic = 0;
+    elegida = null;
+    for (const h of huecos) { h.i = null; h.el.classList.remove('gano'); }
+    cinta.classList.remove('trabada');
+    cinta.hidden = false;
+    $('r-final').hidden = true;
+    $('r-otra').hidden = false;
+    $('r-otra').textContent = 'Tirar por mí';
+    $('r-link').hidden = $('r-trailer').hidden = $('r-nuevo').hidden = true;
+    caja.className = 'elegida espera';
+    escribirPista();
+  }
+  function escribirPista() {
+    let t = 'Agarrá la cinta y tirala', s = 'Para cualquier lado, con la fuerza que quieras. Donde frene, esa es.';
+    if (duo.activo && duo.fase === 'final') {
+      t = '¿Con cuál se quedan?';
+      s = 'Toquen la que quieran. Si no hay acuerdo, que decida la suerte.';
+    } else if (duo.activo && duo.turno === 0) {
+      t = nom(0) ? 'Tira ' + nom(0) : 'Primer tiro';
+      s = 'Agarrá la cinta y tirala. Después tira ' + (nom(1) || 'la otra persona') + ' y al final se quedan con una de las dos.';
+    } else if (duo.activo) {
+      t = nom(1) ? 'Ahora tira ' + nom(1) : 'Segundo tiro';
+      s = mayus(laDe(0)) + ' es ' + duo.finalistas[0].t + '. Falta la tuya.';
+    }
+    $('r-pista-t').textContent = t;
+    $('r-pista-s').textContent = s;
+    const pedir = duo.activo && duo.nombres == null && duo.fase === 'tiros' && duo.turno === 0;
+    $('r-nombres').hidden = !pedir;
+    $('r-pista').hidden = pedir;
   }
   // Abre el Random con la cinta mezclada y quieta, esperando que la tiren.
   function preparar(nuevoModo) {
     if (typeof nuevoModo === 'string') modo = nuevoModo;
     if (modo === 'lista' && vista !== 'watchlist') { vista = 'watchlist'; llenarDecadas(); llenarOrden(); dibujar(); }
     frenar();
-    const pozo = modo === 'lista' ? actuales : (SORPRESAS[modo] || []);
+    clearTimeout(duo.sorteo);
+    Object.assign(duo, { turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null });
+    const pozo = modo === 'lista' ? actuales : (SORPRESAS[modo] || []).filter(pasaExtras);
     dibujarChips();
+    pintarModo();
     elegida = null;
-    $('r-link').hidden = true;
+    $('r-link').hidden = $('r-trailer').hidden = $('r-nuevo').hidden = true;
+    $('r-final').hidden = true;
+    $('r-nombres').hidden = true;
     if (!pozo.length) { nadaQueMostrar(); return; }
-    mezcla = pozo.slice();
-    pozoTotal = mezcla.length;
-    for (let i = mezcla.length - 1; i > 0; i--) {
-      const j = azar(i + 1);
-      [mezcla[i], mezcla[j]] = [mezcla[j], mezcla[i]];
-    }
-    pos = 0; celdaTic = 0;
-    for (const h of huecos) { h.i = null; h.el.classList.remove('gano'); }
-    cinta.hidden = false;
-    $('r-otra').hidden = false;
-    caja.className = 'elegida espera';
+    pozoTotal = pozo.length;
+    mezclar(pozo);
     if (!dlg.open) dlg.showModal();
     medir();
     pintar(true);
-    $('r-otra').focus({ preventScroll: true });
+    ($('r-nombres').hidden ? $('r-otra') : $('n-0')).focus({ preventScroll: true });
     invitar();
   }
+
+  // ---------- De a dos
+  function pintarModo() {
+    $('m-uno').setAttribute('aria-pressed', !duo.activo);
+    $('m-dos').setAttribute('aria-pressed', duo.activo);
+    $('m-nombres').hidden = !duo.activo;
+    $('r-ganas').textContent = duo.activo ? '¿De qué tienen ganas?' : '¿De qué tenés ganas?';
+    $('talon').textContent = duo.activo ? '2 tiros' : '1 peli';
+  }
+  function cambiarModo(dos) {
+    duo.activo = dos;
+    guardado.poner('duo', dos);
+    preparar();
+  }
+  $('m-uno').addEventListener('click', () => cambiarModo(false));
+  $('m-dos').addEventListener('click', () => cambiarModo(true));
+  $('m-nombres').addEventListener('click', () => {
+    $('n-0').value = nom(0); $('n-1').value = nom(1);
+    duo.nombres = null;
+    preparar();
+  });
+  function tomarNombres() {
+    duo.nombres = [$('n-0').value.trim(), $('n-1').value.trim()];
+    guardado.poner('nombres', duo.nombres);
+    escribirPista();
+  }
+  $('r-nombres').addEventListener('submit', e => {
+    e.preventDefault();
+    tomarNombres();
+    $('r-otra').focus({ preventScroll: true });
+  });
+  function segundoTurno() {
+    duo.turno = 1; duo.trabada = false;
+    const resto = mezcla.filter(p => p !== duo.finalistas[0]);
+    mezclar(resto.length ? resto : mezcla);
+    pintar(true);
+    invitar();
+  }
+  function irALaFinal() {
+    frenar();
+    duo.fase = 'final';
+    cinta.hidden = true;
+    $('r-final').hidden = false;
+    finalistas.forEach((b, n) => {
+      const p = duo.finalistas[n];
+      b.className = 'finalista';
+      b.querySelector('.de').textContent = mayus(laDe(n));
+      b.setAttribute('aria-label', mayus(laDe(n)) + ': ' + p.t);
+      llenarPoster(b.querySelector('.poster'), p, 230, 345, true);
+    });
+    caja.className = 'elegida desempate';
+    escribirPista();
+    $('r-otra').textContent = 'Que decida la suerte';
+    $('r-link').hidden = $('r-trailer').hidden = true;
+    $('r-nuevo').hidden = false;
+  }
+  // La suerte: la luz salta de una a la otra, cada vez más lento, hasta quedarse en una.
+  function sortear() {
+    if (duo.sorteo) return;
+    const gana = azar(2);
+    if (quieto) { coronar(gana, true); return; }
+    const saltos = 11 + 2 * azar(3) + gana;   // impar termina en la primera, par en la segunda
+    let k = 0;
+    const salto = () => {
+      finalistas.forEach((b, n) => b.classList.toggle('luz', n === k % 2));
+      k++;
+      duo.sorteo = k < saltos ? setTimeout(salto, 70 + 18 * k) : setTimeout(() => coronar(gana, true), 420);
+    };
+    salto();
+  }
+  function coronar(n, porSuerte) {
+    clearTimeout(duo.sorteo);
+    duo.sorteo = null;
+    duo.fase = 'ganadora';
+    finalistas.forEach((b, k) => { b.className = 'finalista ' + (k === n ? 'gano' : 'perdio'); });
+    anunciar(duo.finalistas[n]);
+    caja.className = 'elegida revelada';
+    $('r-ante').textContent = (porSuerte ? 'La suerte eligió ' : 'Se quedan con ') + laDe(n);
+    $('r-entre').textContent = duo.finalistas[1 - n].t + ' queda para otra noche.';
+    $('r-otra').textContent = 'Jugar otra vez';
+    $('r-nuevo').hidden = true;
+    $('r-link').hidden = $('r-trailer').hidden = false;
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
+    if (!quieto) confeti(finalistas[n]);
+  }
+  finalistas.forEach((b, n) => b.addEventListener('click', () => { if (!duo.sorteo && duo.fase !== 'tiros') coronar(n, false); }));
+  $('r-nuevo').addEventListener('click', () => preparar());
+  // El botón amarillo hace lo que toca en cada momento.
+  function botonPrincipal() {
+    if (!duo.activo || !duo.trabada && duo.fase === 'tiros') tirarPorMi();
+    else if (duo.fase === 'ganadora') preparar();
+    else if (duo.fase === 'final') sortear();
+    else if (duo.turno === 0) segundoTurno();
+    else irALaFinal();
+  }
+  const cintaLibre = () => mezcla.length && !(duo.activo && (duo.trabada || duo.fase !== 'tiros'));
   // Un meneo cada tanto, para que se note que la cinta se puede agarrar.
   function invitar() {
     pararPista();
@@ -591,7 +811,7 @@
 
   // Agarrar y tirar, con mouse o con el dedo.
   cinta.addEventListener('pointerdown', e => {
-    if (e.button || !mezcla.length) return;
+    if (e.button || !cintaLibre()) return;
     const giraba = frenar();
     try { cinta.setPointerCapture(e.pointerId); } catch (err) { /* sin captura igual funciona */ }
     cinta.classList.add('agarrada');
@@ -634,14 +854,15 @@
 
   $('random').addEventListener('click', () => preparar('lista'));
   $('random-hero').addEventListener('click', () => preparar('lista'));
-  $('r-otra').addEventListener('click', tirarPorMi);
+  $('r-otra').addEventListener('click', botonPrincipal);
   dlg.addEventListener('keydown', e => {
-    if (!mezcla.length || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!cintaLibre() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input')) return;
     if (e.key === 'r' || e.key === 'R') tirarPorMi();
     else if (e.key === 'ArrowRight') correrHasta(Math.round(pos) + 1, 240);
     else if (e.key === 'ArrowLeft') correrHasta(Math.round(pos) - 1, 240);
   });
-  dlg.addEventListener('close', () => { frenar(); arrastre = null; });
+  dlg.addEventListener('close', () => { frenar(); arrastre = null; clearTimeout(duo.sorteo); duo.sorteo = null; });
+  pintarModo();
   addEventListener('resize', () => { if (dlg.open && mezcla.length) { medir(); pintar(true); } });
 
   // ---------- eventos
@@ -663,6 +884,18 @@
   let espera;
   buscar.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(dibujar, 120); });
   decada.addEventListener('change', dibujar);
+  duracion.addEventListener('change', dibujar);
+  plataforma.addEventListener('change', () => {
+    if (plataforma.value === '*') return;
+    plats.clear();
+    if (plataforma.value !== '') plats.add(+plataforma.value);
+    llenarPlataformas();
+    dibujar();
+  });
+  $('ver-filtros').addEventListener('click', () => {
+    const abierta = document.querySelector('.barra').classList.toggle('abierta');
+    $('ver-filtros').setAttribute('aria-expanded', abierta);
+  });
   genero.addEventListener('change', dibujar);
   nota.addEventListener('change', dibujar);
   likes.addEventListener('change', dibujar);
