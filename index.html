@@ -300,7 +300,8 @@
   .arriba a:not(.logo), .arriba button { font: inherit; text-transform: inherit; color: var(--cielo); text-decoration-color: currentColor; }
   .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: var(--chicle); }
   .cartel { font-weight: 400; font-stretch: normal; letter-spacing: .02em; }
-  h1.wordart { position: relative; display: inline-block; font-size: clamp(56px, 6.4vw, 140px); line-height: .98; }
+  h1.wordart { position: relative; display: inline-block; font-size: clamp(56px, 5.5vw, 126px); line-height: 1.02; }
+  .junto { white-space: nowrap; }   /* "HOY" y el signo de pregunta nunca se separan */
   .wa { background: linear-gradient(180deg, #fff 0%, var(--menta) 35%, var(--cielo) 62%, var(--chicle) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 12px rgba(57, 255, 20, .5)); animation: brilla 3s steps(6) infinite; }
   @keyframes brilla { 50% { filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 20px rgba(0, 240, 255, .75)); } }
@@ -310,7 +311,7 @@
   .chispa:nth-child(2) { right: -.12em; top: 30%; animation-delay: .5s; }
   .chispa:nth-child(3) { left: 42%; bottom: -.08em; animation-delay: 1s; }
   @keyframes chispa { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
-  .lema { margin: 14px 0 0; font: 13px var(--texto); color: var(--menta); text-shadow: 0 0 6px var(--menta); text-transform: lowercase; }
+  .lema { text-wrap: balance; margin: 14px 0 0; font: 13px var(--texto); color: var(--menta); text-shadow: 0 0 6px var(--menta); text-transform: lowercase; }
   .lema em { font-style: normal; color: var(--chicle); text-shadow: 0 0 6px var(--chicle); }
   .saludo { color: var(--mostaza); }
   .resumen { font-family: var(--mono); }
@@ -465,7 +466,7 @@
   <div class="ancho hero-in">
     <div>
       <p class="saludo" id="saludo"></p>
-      <h1 class="cartel wordart"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><span class="wa">¿Qué vemos</span> <span class="hoy">hoy</span><span class="wa">?</span></h1>
+      <h1 class="cartel wordart"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><span class="wa">¿Qué vemos</span> <span class="junto"><span class="hoy">hoy</span><span class="wa">?</span></span></h1>
       <p class="lema">~*~ el videoclub de nano's internet ~ <em>abierto las 24 hs</em> ~ buenos aires → tu sillón ~*~</p>
       <p class="resumen" id="resumen"></p>
       <div class="hero-acciones">
