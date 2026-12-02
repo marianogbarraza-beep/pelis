@@ -177,10 +177,10 @@
   #dlg-random { overflow: hidden; width: min(1080px, calc(100vw - 40px)); }
   #dlg-random { width: min(1180px, calc(100vw - 40px)); max-width: none; }
   .elegida { position: relative; display: grid; grid-template-columns: min(400px, 38vw, calc((100vh - 260px) * 2 / 3)) minmax(0, 1fr); }
-  .ganas { grid-column: 1 / -1; padding: 16px 22px 20px; border-top: 2px solid var(--linea); background: var(--sala); }
-  .ganas-titulo { display: block; font: 700 19px/1 var(--mano); color: var(--gris); margin-bottom: 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 2px solid var(--linea); background: var(--panel); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: 14px; font-weight: 600; transition: border-color .15s, background .15s, color .15s, translate .15s; }
+  .ganas { grid-column: 1 / -1; padding: 12px 22px 14px; border-top: 2px solid var(--linea); background: var(--sala); }
+  .ganas-titulo { display: block; font: 700 19px/1 var(--mano); color: var(--gris); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .chip { border: 2px solid var(--linea); background: var(--panel); border-radius: 999px; padding: 4px 13px; cursor: pointer; font-size: 14px; font-weight: 600; transition: border-color .15s, background .15s, color .15s, translate .15s; }
   .chip small { color: var(--gris); font-weight: 400; margin-left: 5px; font-variant-numeric: tabular-nums; }
   .chip:hover { border-color: var(--papel); translate: 0 -2px; }
   .chip[aria-pressed="true"] { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
@@ -195,7 +195,6 @@
   .elegida .texto { padding: 54px 46px 42px; display: flex; flex-direction: column; min-width: 0; }
   .antetitulo { font: 700 clamp(22px, 1.7vw, 30px)/1 var(--mano); color: var(--menta); rotate: -2deg; transform-origin: left; }
   .elegida h2 { margin: 14px 0 6px; font-size: clamp(36px, 3.6vw, 66px); line-height: .94; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .elegida .anio { color: var(--mostaza); font-size: 34px; }
   .elegida .entre { color: var(--gris); font-size: 14px; margin-top: 20px; }
   .elegida .acciones { margin-top: auto; padding-top: 34px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
   .elegida .acciones .random { height: 58px; font-size: 26px; padding: 0 26px; }
@@ -225,13 +224,14 @@
   }
   /* ---------- La cinta del Random: se agarra, se tira y frena sola */
   #dlg-random { width: min(1240px, calc(100vw - 40px)); }
-  .elegida { display: block; }
+  #dlg-random { max-height: calc(100dvh - 30px); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #3a3246 transparent; }
+  .elegida { display: block; --pw: 200px; --hueco: 16px; --banda: 28px; }
   .cinta {
-    --pw: 200px; --hueco: 16px; --banda: 28px;
     position: relative; height: calc(var(--pw) * 1.5 + var(--banda) * 2 + 24px); overflow: hidden;
     background: #060508; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
   }
   .cinta.agarrada { cursor: grabbing; }
+  .cinta.trabada { cursor: default; }
   /* Las perforaciones de la película, que corren con la cinta */
   .cinta::before, .cinta::after {
     content: ""; position: absolute; left: 0; right: 0; height: 12px; z-index: 1;
@@ -250,19 +250,58 @@
   .orilla.izq { left: 0; background: linear-gradient(90deg, #060508, transparent); }
   .orilla.der { right: 0; background: linear-gradient(270deg, #060508, transparent); }
 
-  .elegida .texto { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 44px; align-items: end; padding: 24px 40px 28px; min-height: 232px; }
+  .elegida .texto { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px 44px; align-items: end; padding: 20px 40px 22px; min-height: 250px; }
   .elegida .info { min-width: 0; align-self: start; }
-  .elegida h2 { margin: 8px 0 2px; font-size: clamp(34px, 3vw, 56px); -webkit-line-clamp: 2; }
-  .elegida .anio { font-size: 30px; }
-  .elegida .sinopsis { -webkit-line-clamp: 3; margin-top: 10px; max-width: 70ch; }
+  .elegida h2 { margin: 8px 0 6px; font-size: clamp(34px, 3vw, 56px); -webkit-line-clamp: 2; }
+  .ficha .anio { color: var(--mostaza); font-weight: 700; }
+  .donde { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--menta); }
+  .donde.no { color: var(--gris); font-weight: 400; }
+  .elegida .sinopsis { -webkit-line-clamp: 2; margin-top: 8px; max-width: 80ch; }
   .elegida .entre { margin-top: 12px; }
-  .elegida .acciones { margin: 0; padding: 0; flex-direction: column; align-items: stretch; gap: 14px; }
-  .elegida .acciones .random { justify-content: center; }
-  .elegida .acciones .enlace { justify-content: center; }
+  .elegida .acciones { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .elegida .acciones .random { grid-column: 1 / -1; justify-content: center; padding: 0 12px; white-space: nowrap; font-size: 24px; }
+  .elegida .acciones .enlace { justify-content: center; padding: 0 8px; height: 50px; font-size: 14px; white-space: nowrap; }
+  .elegida .acciones #r-nuevo { grid-column: 1 / -1; }
+  button.enlace { background: none; cursor: pointer; }
   .pista { margin: 4px 0 0; font: 700 clamp(26px, 2.3vw, 40px)/1.12 var(--mano); color: var(--papel); }
   .pista small { display: block; margin-top: 10px; font-size: .56em; color: var(--gris); }
-  .elegida:not(.espera) .pista { display: none; }
-  .espera .oculto, .espera .antetitulo { display: none; }
+  .elegida:not(.espera):not(.desempate) .pista { display: none; }
+  .espera .oculto, .espera .antetitulo, .desempate .oculto, .desempate .antetitulo { display: none; }
+
+  /* De a uno o de a dos */
+  .modo { position: absolute; z-index: 3; top: 14px; left: 14px; display: flex; gap: 2px; background: var(--panel-2); border-radius: 999px; padding: 3px; }
+  .modo button { border: 0; background: none; cursor: pointer; border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600; color: var(--gris); transition: color .15s, background .15s; }
+  .modo button:hover { color: var(--papel); }
+  .modo button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+  .modo #m-nombres { text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; font-weight: 400; }
+  .nombres { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 560px; }
+  .nombres p { flex: 1 1 100%; margin: 4px 0 2px; font: 700 clamp(26px, 2.3vw, 40px)/1.12 var(--mano); }
+  .nombres input.campo { flex: 1 1 130px; min-width: 0; max-width: 190px; }
+  .nombres small { flex: 1 1 100%; color: var(--gris); font-size: 13px; }
+
+  /* La final: una de cada uno, frente a frente */
+  .final { height: calc(var(--pw) * 1.5 + var(--banda) * 2 + 24px); display: flex; align-items: center; justify-content: center; gap: clamp(14px, 5vw, 80px); background: #060508; }
+  .finalista { position: relative; border: 0; padding: 0; background: none; cursor: pointer; width: var(--pw); transition: scale .25s var(--rebote), opacity .3s, filter .3s; }
+  .finalista .poster { display: block; }
+  .finalista .de { position: absolute; z-index: 2; bottom: -13px; left: -12px; max-width: 120%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--menta); color: var(--tinta); font: 700 17px/1 var(--mano); padding: 6px 10px; border-radius: 6px; rotate: -4deg; }
+  .finalista[data-n="1"] .de { background: var(--chicle); left: auto; right: -12px; rotate: 4deg; }
+  .finalista:hover { scale: 1.04; }
+  .finalista.luz { scale: 1.07; }
+  .finalista.luz .poster, .finalista.gano .poster { box-shadow: 0 0 0 4px var(--mostaza), 9px 9px 0 4px var(--tomate); }
+  .finalista.perdio { opacity: .32; filter: grayscale(1); scale: .88; }
+  .versus { font-size: clamp(34px, 4vw, 64px); color: var(--mostaza); rotate: -6deg; }
+
+  /* Segunda fila de ganas: cuánto dura y dónde está */
+  .extras { display: flex; flex-wrap: wrap; gap: 6px 30px; margin-top: 8px; }
+  .extras:empty { display: none; }
+  .grupo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rotulo { font: 700 17px/1 var(--mano); color: var(--gris); margin-right: 2px; white-space: nowrap; }
+  .chip.nueva { border-style: dashed; border-color: var(--menta); }
+  .chip.nueva[aria-pressed="true"] { background: var(--menta); border-color: var(--menta); }
+
+  /* En la compu los filtros van sueltos en la barra; en el celu se guardan detrás de un botón */
+  .filtros { display: contents; }
+  #ver-filtros { display: none; cursor: pointer; }
 
   /* ---------- Celular */
   @media (max-width: 700px) {
@@ -283,8 +322,12 @@
     .pestanas { width: 100%; }
     .pestanas button { flex: 1; padding: 7px 4px; font-size: 18px; }
     .pestanas button small { font-size: 12px; margin-left: 4px; }
-    input.campo { flex: 1 1 100%; max-width: none; }
-    select.campo { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+    #buscar { flex: 1 1 0; min-width: 0; max-width: none; }
+    #ver-filtros { display: block; flex: 0 0 auto; font-weight: 600; }
+    #ver-filtros[aria-expanded="true"] { border-color: var(--papel); }
+    .filtros { display: none; flex: 1 1 100%; flex-wrap: wrap; gap: 8px; }
+    .barra.abierta .filtros { display: flex; }
+    select.campo { flex: 1 1 40%; min-width: 0; padding: 0 8px; }
     .interruptor { flex: 1 1 100%; padding: 4px 2px; }
     .empuje { display: none; }
     /* El Random de la barra pasa a ser un botón flotante, a mano del pulgar. */
@@ -305,23 +348,27 @@
 
     dialog { box-shadow: 6px 6px 0 var(--tomate); max-width: calc(100vw - 22px); border-radius: 18px; }
     #dlg-random { width: calc(100vw - 22px); max-height: calc(100dvh - 22px); overflow: hidden auto; }
-    .cinta { --pw: 132px; --hueco: 10px; --banda: 20px; }
+    .elegida { --pw: 132px; --hueco: 10px; --banda: 20px; }
     .puntero { width: 30px; height: 26px; margin-left: -15px; }
-    .elegida .texto { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; }
-    .elegida .acciones { flex-direction: row; }
-    .pista { font-size: 25px; }
-    .elegida .texto { padding: 14px 18px 18px; }
-    .antetitulo { font-size: 20px; padding-right: 40px; }
+    .modo { position: static; width: fit-content; margin: 11px 60px 11px 12px; }
+    .modo button { padding: 7px 12px; }
+    .cerrar { top: 9px; right: 10px; }
+    .elegida .texto { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; padding: 14px 18px 18px; }
+    .pista, .nombres p { font-size: 25px; }
+    .antetitulo { font-size: 20px; }
     .elegida h2 { font-size: 34px; margin-top: 8px; }
-    .elegida .anio { font-size: 24px; }
-    .ficha, .sinopsis { font-size: 14px; }
+    .ficha, .sinopsis, .donde { font-size: 14px; }
     .sinopsis { -webkit-line-clamp: 4; margin-top: 10px; }
     .elegida .entre { margin-top: 12px; font-size: 13px; }
-    .elegida .acciones { padding-top: 18px; gap: 12px; flex-wrap: nowrap; }
-    .elegida .acciones .random { height: 52px; font-size: 21px; padding: 0 12px; flex: 1 1 0; justify-content: center; white-space: nowrap; }
-    .enlace { height: 52px; padding: 0 12px; font-size: 13px; white-space: nowrap; flex: 0 0 auto; }
+    .elegida .acciones { padding-top: 4px; gap: 10px; }
+    .elegida .acciones .random { height: 52px; font-size: 21px; }
+    .elegida .acciones .enlace { height: 46px; font-size: 13px; }
+    .finalista .de { font-size: 15px; bottom: -11px; left: -8px; }
+    .finalista[data-n="1"] .de { right: -8px; }
     .ganas { padding: 12px 0 14px 14px; }
-    .chips { flex-wrap: nowrap; overflow-x: auto; padding: 2px 14px 6px 0; scrollbar-width: none; }
+    .chips, .grupo { flex-wrap: nowrap; overflow-x: auto; padding: 2px 14px 6px 0; scrollbar-width: none; }
+    .extras { display: block; margin-top: 4px; }
+    .grupo + .grupo { margin-top: 4px; }
     .chip { white-space: nowrap; flex: 0 0 auto; padding: 7px 13px; }
     .ayuda { padding: 30px 20px 22px; }
     .ayuda h2 { font-size: 34px; }
@@ -347,12 +394,13 @@
         <button class="ticket" id="random-hero" type="button" aria-label="Random: elegir una película de mi lista">
           <span class="ticket-cuerpo">
             <span class="ticket-nombre cartel">Random</span>
-            <span class="ticket-talon">vale por<b>1 peli</b></span>
+            <span class="ticket-talon">vale por<b id="talon">1 peli</b></span>
           </span>
         </button>
         <div class="otras">
           <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden>Sorprendeme<small>con algo de afuera</small></button>
           <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden>Algo bizarro<small>bajo tu responsabilidad</small></button>
+          <button class="sticker" id="sorpresa-estrenos" type="button" style="--fondo: var(--menta); --sombra: var(--tomate); --giro: 1.5deg" hidden>Estrenos<small>lo que salió hace poco</small></button>
         </div>
       </div>
       <p class="dato" id="dato"></p>
@@ -370,18 +418,28 @@
       <button role="tab" data-vista="diario" aria-selected="false">Diario<small></small></button>
     </div>
     <input class="campo" id="buscar" type="search" placeholder="Buscá por título o año" aria-label="Buscar por título o año" autocomplete="off">
-    <select class="campo" id="genero" aria-label="Género"></select>
-    <select class="campo" id="decada" aria-label="Década"></select>
-    <select class="campo" id="nota" aria-label="Mi nota">
-      <option value="">Cualquier nota</option>
-      <option value="5">★★★★★</option>
-      <option value="4">★★★★ o más</option>
-      <option value="3">★★★ o más</option>
-      <option value="-2.5">★★½ o menos</option>
-      <option value="0">Sin nota</option>
-    </select>
-    <label class="interruptor" id="likes-caja"><input type="checkbox" id="likes"> Solo con <span class="like">♥</span></label>
-    <select class="campo" id="orden" aria-label="Ordenar"></select>
+    <button class="campo" id="ver-filtros" type="button" aria-expanded="false" aria-controls="filtros">Filtros</button>
+    <div class="filtros" id="filtros">
+      <select class="campo" id="genero" aria-label="Género"></select>
+      <select class="campo" id="duracion" aria-label="Duración">
+        <option value="">Dure lo que dure</option>
+        <option value="90">Hasta 1 h 30</option>
+        <option value="120">Hasta 2 h</option>
+        <option value="larga">Más de 2 h</option>
+      </select>
+      <select class="campo" id="plataforma" aria-label="Dónde verla"></select>
+      <select class="campo" id="decada" aria-label="Década"></select>
+      <select class="campo" id="nota" aria-label="Mi nota">
+        <option value="">Cualquier nota</option>
+        <option value="5">★★★★★</option>
+        <option value="4">★★★★ o más</option>
+        <option value="3">★★★ o más</option>
+        <option value="-2.5">★★½ o menos</option>
+        <option value="0">Sin nota</option>
+      </select>
+      <label class="interruptor" id="likes-caja"><input type="checkbox" id="likes"> Solo con <span class="like">♥</span></label>
+      <select class="campo" id="orden" aria-label="Ordenar"></select>
+    </div>
     <span class="empuje"></span>
     <button class="random" id="random" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="M15 6.5v11" stroke-dasharray="1.5 3"/></svg>
@@ -403,29 +461,49 @@
 <dialog id="dlg-random" aria-labelledby="r-titulo">
   <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
   <div class="elegida espera" id="r-caja">
+    <div class="modo" role="group" aria-label="Cuántos eligen">
+      <button type="button" id="m-uno" aria-pressed="true">De a uno</button>
+      <button type="button" id="m-dos" aria-pressed="false">De a dos</button>
+      <button type="button" id="m-nombres" hidden>Nombres</button>
+    </div>
     <div class="cinta" id="r-cinta">
       <div class="puntero" id="r-puntero"></div>
       <div class="celdas" id="r-celdas"></div>
       <div class="orilla izq"></div><div class="orilla der"></div>
     </div>
+    <div class="final" id="r-final" hidden>
+      <button class="finalista" type="button" data-n="0"><span class="de"></span><span class="poster"></span></button>
+      <span class="versus cartel" aria-hidden="true">vs</span>
+      <button class="finalista" type="button" data-n="1"><span class="de"></span><span class="poster"></span></button>
+    </div>
     <div class="texto">
       <div class="info">
-        <p class="pista">Agarrá la cinta y tirala<small>Para cualquier lado, con la fuerza que quieras. Donde frene, esa es.</small></p>
+        <p class="pista" id="r-pista"><span id="r-pista-t"></span><small id="r-pista-s"></small></p>
+        <form class="nombres" id="r-nombres" hidden>
+          <p>¿Quiénes juegan?</p>
+          <input class="campo" id="n-0" type="text" maxlength="14" placeholder="Un nombre" aria-label="Nombre de quien tira primero" autocomplete="off">
+          <input class="campo" id="n-1" type="text" maxlength="14" placeholder="El otro" aria-label="Nombre de quien tira después" autocomplete="off">
+          <button class="random" type="submit">Listo</button>
+          <small>Quedan guardados solo en este aparato.</small>
+        </form>
         <div class="antetitulo" id="r-ante"></div>
         <h2 class="cartel oculto" id="r-titulo"></h2>
-        <div class="anio cartel oculto" id="r-anio"></div>
         <div class="ficha oculto" id="r-ficha"></div>
+        <div class="donde oculto" id="r-donde" hidden></div>
         <p class="sinopsis oculto" id="r-sinopsis" hidden></p>
         <div class="entre oculto" id="r-entre"></div>
       </div>
       <div class="acciones">
         <button class="random" id="r-otra" type="button">Tirar por mí</button>
-        <a class="enlace" id="r-link" target="_blank" rel="noopener" hidden>Ver en Letterboxd ↗</a>
+        <button class="enlace" id="r-nuevo" type="button" hidden>Ninguna, de nuevo</button>
+        <a class="enlace" id="r-link" target="_blank" rel="noopener" hidden>Letterboxd ↗</a>
+        <a class="enlace" id="r-trailer" target="_blank" rel="noopener" hidden>Tráiler ↗</a>
       </div>
     </div>
     <div class="ganas">
-      <span class="ganas-titulo">¿De qué tenés ganas?</span>
+      <span class="ganas-titulo" id="r-ganas">¿De qué tenés ganas?</span>
       <div class="chips" id="r-chips"></div>
+      <div class="extras" id="r-extras"></div>
     </div>
     <div class="confeti" id="confeti" aria-hidden="true"></div>
   </div>
@@ -437,7 +515,8 @@
     <h2 class="cartel" id="a-titulo">Cómo se actualiza</h2>
     <p>Sola, todos los días a las 19. Si la compu estaba apagada a esa hora, lo hace apenas la prendés. Trae toda tu lista de pendientes y las últimas 50 que viste.</p>
     <p>¿Agregaste algo recién y lo querés ver ya? Doble clic en <code>Actualizar.bat</code>, que está en <b>Documentos › Mis Peliculas Letterboxd</b>. Tarda un minuto y medio.</p>
-    <p>Con cada actualización también cambian las de <b>Sorprendeme</b> y <b>Algo bizarro</b>, así no te salen siempre las mismas.</p>
+    <p>Con cada actualización también cambian las de <b>Sorprendeme</b> y <b>Algo bizarro</b>, así no te salen siempre las mismas, y entran a <b>Estrenos</b> las que van saliendo.</p>
+    <p>La duración y la plataforma de cada película se revisan una vez por semana.</p>
     <h3>¿Faltan pósters?</h3>
     <p>Se completan con una clave gratis de TMDB. Es una sola vez:</p>
     <ol>
