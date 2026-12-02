@@ -111,6 +111,22 @@
   // ---------- portada
   const nombre = D.nombre || D.usuario;
   $('perfil').href = 'https://letterboxd.com/' + encodeURIComponent(D.usuario) + '/';
+  // Marca de la casa: logo, contador como los de visitas, la hora de Buenos Aires y la marquesina.
+  const apodo = norm(nombre).replace(/[^a-z0-9]+/g, '') || 'nano';
+  $('logo').replaceChildren(apodo + '://videoclub ', el('small', '', 'est. on earth'));
+  $('logo').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
+  $('contador').textContent = String(D.watchlist.length).padStart(6, '0');
+  {
+    const hora = () => {
+      try { $('reloj').textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }); }
+      catch (e) { $('reloj').textContent = new Date().toTimeString().slice(0, 5); }
+    };
+    hora(); setInterval(hora, 20000);
+    const frases = ['pasen al videoclub de ' + nombre.toLowerCase(), nf.format(D.watchlist.length) + ' pelis esperando turno', 'ningún póster fue maltratado',
+      'se ve mejor a oscuras', 'no hace falta rebobinar', 'prohibido spoilear', 'puede causar exceso de pochoclo', 'una sucursal de nano\'s internet',
+      'buenos aires → tu sillón', 'best viewed at 1024×768 (mentira, en el celu también anda)'];
+    for (let vuelta = 0; vuelta < 2; vuelta++) for (const f of frases) $('tira').append(el('span', '', '★ ' + f));
+  }
   {
     const h = new Date().getHours();
     $('saludo').textContent = (h < 6 ? '¿Trasnochando, ' + nombre + '?' : h < 13 ? 'Buen día, ' + nombre + '.' : h < 20 ? 'Buenas, ' + nombre + '.' : 'Buenas noches, ' + nombre + '.');
@@ -333,14 +349,24 @@
       const enUso = [decada.value, vista === 'watchlist' ? genero.value : '', vista === 'watchlist' ? duracion.value : '',
         vista === 'watchlist' && plats.size ? '1' : '', vista !== 'watchlist' ? nota.value : '', vista === 'vistas' && likes.checked ? '1' : ''].filter(Boolean).length;
       $('ver-filtros').textContent = 'Filtros' + (enUso ? ' (' + enUso + ')' : '');
+      $('limpiar').hidden = !enUso && !q.trim();
     }
     $('random').hidden = vista !== 'watchlist';
 
     actuales = ordenar(filtrar(vista, q), VISTAS[vista].orden);
     mostradas = 0; ultimoMes = '';
+    {
+      const total = VISTAS[vista].datos.length;
+      const carpeta = { watchlist: 'por_ver', vistas: 'vistas', diario: 'diario' }[vista];
+      $('indice').replaceChildren('// c:\\' + apodo + '\\pelis\\' + carpeta + '\\ · ',
+        el('b', '', actuales.length === total ? nf.format(total) : nf.format(actuales.length) + ' de ' + nf.format(total)),
+        vista === 'diario' ? ' entradas' : ' archivos');
+    }
     lista.replaceChildren(el('div', vista === 'diario' ? 'diario' : 'grilla'));
     if (!actuales.length) {
-      lista.replaceChildren(el('p', 'vacio', VISTAS[vista].datos.length ? 'Con eso no encontré nada. Probá con otra palabra.' : 'Acá todavía no hay nada.'));
+      const nada = el('p', 'vacio');
+      nada.append(el('b', '', 'error 404: peli not found'), VISTAS[vista].datos.length ? 'Con eso no encontré nada. Probá con otra palabra o sacá algún filtro.' : 'Acá todavía no hay nada.');
+      lista.replaceChildren(nada);
     }
     $('random').disabled = !actuales.length;
     dibujarAviso();
@@ -378,8 +404,8 @@
     }
     pie.append(' Pósters y datos de Letterboxd.');
     const usaTmdb = D.watchlist.some(p => p.tp) || Object.values(D.posters).some(v => typeof v === 'string');
-    if (usaTmdb) pie.append(' Algunos pósters vienen de TMDB; esta página usa la API de TMDB pero no está avalada ni certificada por TMDB.');
-    if (PLATS.length) pie.append(' En qué plataforma está cada una: datos de JustWatch para Argentina, pueden estar atrasados unos días.');
+    if (usaTmdb) pie.append(' Algunos pósters y fichas vienen de TMDB. Esta página usa la API de TMDB pero no está avalada ni certificada por TMDB.');
+    if (PLATS.length) pie.append(' Lo de las plataformas sale de JustWatch para Argentina y puede venir atrasado unos días.');
   }
 
   // ---------- Random: una cinta de película que se agarra, se tira y frena sola
@@ -388,9 +414,9 @@
   const dlg = $('dlg-random'), caja = $('r-caja'), cinta = $('r-cinta'), puntero = $('r-puntero');
   const SORPRESAS = D.sorpresas || {};
   const FRASES = {
-    lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'La suerte dice'],
+    lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'No se discute'],
     buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta'],
-    bizarras: ['Después no digas que no avisé', 'La rareza del día', 'Esto existe'],
+    bizarras: ['Después no digas que no avisé', 'Mirá lo que encontré', 'Esto existe'],
     estrenos: ['Recién salida', 'De las nuevas', 'Todavía calentita'],
   };
   // De a dos: tira uno, tira el otro y al final se quedan con una (o decide la suerte).
@@ -555,7 +581,7 @@
     const donde = $('r-donde');
     donde.hidden = !PLATS.length || (!sitios.length && !p.id);
     donde.className = 'donde oculto' + (sitios.length ? '' : ' no');
-    donde.textContent = sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No figura en ninguna plataforma con abono.';
+    donde.textContent = sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No la encontré en ninguna plataforma.';
     $('r-sinopsis').textContent = p.o || '';
     $('r-sinopsis').hidden = !p.o;
     const total = VISTAS.watchlist.datos.length;
@@ -563,7 +589,7 @@
     const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
     $('r-entre').textContent =
       modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
-      : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rareza asegurada; la calidad, veremos.'
+      : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rara es seguro. Buena, no prometo nada.'
       : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
       : soloGenero ? 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
@@ -889,6 +915,13 @@
     if (plataforma.value === '*') return;
     plats.clear();
     if (plataforma.value !== '') plats.add(+plataforma.value);
+    llenarPlataformas();
+    dibujar();
+  });
+  $('limpiar').addEventListener('click', () => {
+    buscar.value = genero.value = decada.value = duracion.value = nota.value = '';
+    likes.checked = false;
+    plats.clear();
     llenarPlataformas();
     dibujar();
   });
