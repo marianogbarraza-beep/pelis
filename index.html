@@ -284,6 +284,16 @@
   .modo button::first-letter { text-decoration: underline; }
   .modo button:hover, .modo button[aria-pressed="true"] { background: var(--navy); color: #fff; }
 
+  /* Íconos pixelados: van pegados al texto y toman su color */
+  .ico { width: 1.15em; height: 1.15em; flex: 0 0 auto; fill: currentColor; shape-rendering: crispEdges; vertical-align: -.2em; margin-right: .45em; }
+  .random .ico, .enlace .ico, .wbar .ico { margin-right: 0; }
+  .enlace { gap: 8px; }
+  .sticker .ico { width: .8em; height: .8em; vertical-align: -.06em; margin-right: .35em; }
+  .pestanas .ico { width: .8em; height: .8em; vertical-align: -.05em; margin-right: .35em; }
+  .chip .ico { width: 1em; height: 1em; margin-right: .4em; }
+  .rotulo .ico, .donde .ico { margin-right: .4em; }
+  .campo.con-icono { background-repeat: no-repeat; background-position: 11px 50%; background-size: 16px 16px; padding-left: 36px; }
+
   /* ---------- Marca: nano's internet */
   .hero { background-image:
       radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 90px 140px, #fff 50%, transparent 51%),
@@ -389,8 +399,9 @@
     .barra { position: static; }
     .barra .ancho { gap: 8px; }
     .pestanas { width: 100%; }
-    .pestanas button { flex: 1; padding: 7px 4px; font-size: 18px; }
-    .pestanas button small { font-size: 12px; margin-left: 4px; }
+    .pestanas button { flex: 1; padding: 7px 4px; font-size: 18px; white-space: nowrap; }
+    .pestanas button small { display: block; font-size: 12px; margin: 1px 0 0; }
+    .campo.con-icono { background-position: 9px 50%; background-size: 14px 14px; padding-left: 29px; font-size: 13px; }
     #buscar { flex: 1 1 0; min-width: 0; max-width: none; }
     #ver-filtros { display: block; flex: 0 0 auto; font-weight: 600; }
     #ver-filtros[aria-expanded="true"] { border-color: var(--papel); }
@@ -453,14 +464,39 @@
 </head>
 <body>
 
+<!-- Íconos pixelados de 16×16, como los de nano's internet. Toman el color del texto que tienen al lado. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-uno" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="4"/><rect x="4" y="7" width="8" height="2"/><rect x="3" y="9" width="10" height="5"/></symbol>
+  <symbol id="i-dos" viewBox="0 0 16 16"><rect x="2" y="3" width="4" height="4"/><rect x="1" y="8" width="6" height="6"/><rect x="10" y="3" width="4" height="4"/><rect x="9" y="8" width="6" height="6"/></symbol>
+  <symbol id="i-lapiz" viewBox="0 0 16 16"><rect x="11" y="1" width="3" height="3"/><rect x="9" y="3" width="3" height="3"/><rect x="7" y="5" width="3" height="3"/><rect x="5" y="7" width="3" height="3"/><rect x="3" y="9" width="3" height="3"/><rect x="2" y="12" width="2" height="2"/></symbol>
+  <symbol id="i-regalo" viewBox="0 0 16 16"><rect x="4" y="1" width="3" height="3"/><rect x="9" y="1" width="3" height="3"/><rect x="1" y="4" width="6" height="3"/><rect x="9" y="4" width="6" height="3"/><rect x="2" y="8" width="5" height="6"/><rect x="9" y="8" width="5" height="6"/></symbol>
+  <symbol id="i-ovni" viewBox="0 0 16 16"><rect x="5" y="1" width="6" height="1"/><rect x="4" y="2" width="8" height="2"/><rect x="3" y="4" width="10" height="1"/><rect x="3" y="5" width="2" height="3"/><rect x="7" y="5" width="2" height="3"/><rect x="11" y="5" width="2" height="3"/><rect x="3" y="8" width="10" height="1"/><rect x="4" y="9" width="8" height="2"/><rect x="5" y="11" width="6" height="2"/><rect x="6" y="13" width="4" height="1"/></symbol>
+  <symbol id="i-claqueta" viewBox="0 0 16 16"><rect x="1" y="2" width="3" height="3"/><rect x="5" y="2" width="3" height="3"/><rect x="9" y="2" width="3" height="3"/><rect x="13" y="2" width="2" height="3"/><rect x="1" y="6" width="14" height="8"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 16 16"><rect x="5" y="1" width="6" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="1" y="5" width="2" height="6"/><rect x="13" y="5" width="2" height="6"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="5" y="13" width="6" height="2"/><rect x="7" y="4" width="2" height="5"/><rect x="9" y="7" width="2" height="2"/></symbol>
+  <symbol id="i-tilde" viewBox="0 0 16 16"><rect x="1" y="7" width="2" height="3"/><rect x="3" y="9" width="2" height="3"/><rect x="5" y="11" width="2" height="3"/><rect x="7" y="9" width="2" height="3"/><rect x="9" y="7" width="2" height="3"/><rect x="11" y="5" width="2" height="3"/><rect x="13" y="3" width="2" height="3"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 16 16"><rect x="4" y="1" width="2" height="3"/><rect x="10" y="1" width="2" height="3"/><rect x="2" y="3" width="12" height="3"/><rect x="2" y="6" width="2" height="8"/><rect x="12" y="6" width="2" height="8"/><rect x="2" y="12" width="12" height="2"/><rect x="5" y="8" width="2" height="2"/><rect x="9" y="8" width="2" height="2"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 16 16"><rect x="4" y="1" width="5" height="2"/><rect x="2" y="3" width="2" height="5"/><rect x="9" y="3" width="2" height="5"/><rect x="4" y="8" width="5" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="12" y="11" width="2" height="2"/><rect x="13" y="13" width="2" height="2"/></symbol>
+  <symbol id="i-embudo" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="3" y="4" width="10" height="2"/><rect x="5" y="6" width="6" height="2"/><rect x="7" y="8" width="2" height="6"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 16 16"><rect x="1" y="4" width="9" height="8"/><rect x="11" y="4" width="4" height="2"/><rect x="11" y="7" width="4" height="2"/><rect x="11" y="10" width="4" height="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><rect x="4" y="2" width="2" height="12"/><rect x="6" y="3" width="2" height="10"/><rect x="8" y="5" width="2" height="6"/><rect x="10" y="6" width="2" height="4"/><rect x="12" y="7" width="1" height="2"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 16 16"><rect x="2" y="4" width="5" height="2"/><rect x="2" y="4" width="2" height="10"/><rect x="2" y="12" width="10" height="2"/><rect x="10" y="9" width="2" height="5"/><rect x="9" y="2" width="5" height="2"/><rect x="12" y="2" width="2" height="5"/><rect x="10" y="4" width="2" height="2"/><rect x="8" y="6" width="2" height="2"/><rect x="6" y="8" width="2" height="2"/></symbol>
+  <symbol id="i-flechas" viewBox="0 0 16 16"><rect x="1" y="7" width="14" height="2"/><rect x="3" y="5" width="2" height="6"/><rect x="5" y="3" width="1" height="10"/><rect x="11" y="5" width="2" height="6"/><rect x="10" y="3" width="1" height="10"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="14"/><rect x="1" y="7" width="14" height="2"/><rect x="5" y="5" width="6" height="6"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="4" width="2" height="6"/><rect x="13" y="4" width="2" height="6"/><rect x="1" y="10" width="14" height="2"/><rect x="7" y="12" width="2" height="1"/><rect x="4" y="13" width="8" height="1"/><rect x="5" y="6" width="2" height="2"/></symbol>
+  <symbol id="i-disquete" viewBox="0 0 16 16"><rect x="2" y="2" width="2" height="12"/><rect x="12" y="2" width="2" height="12"/><rect x="4" y="2" width="5" height="5"/><rect x="11" y="2" width="1" height="5"/><rect x="9" y="2" width="2" height="1"/><rect x="9" y="6" width="2" height="1"/><rect x="4" y="7" width="8" height="2"/><rect x="4" y="13" width="8" height="1"/></symbol>
+  <symbol id="i-pelicula" viewBox="0 0 16 16"><rect x="2" y="1" width="3" height="2"/><rect x="2" y="5" width="3" height="2"/><rect x="2" y="9" width="3" height="2"/><rect x="2" y="13" width="3" height="2"/><rect x="11" y="1" width="3" height="2"/><rect x="11" y="5" width="3" height="2"/><rect x="11" y="9" width="3" height="2"/><rect x="11" y="13" width="3" height="2"/><rect x="6" y="1" width="4" height="6"/><rect x="6" y="9" width="4" height="6"/></symbol>
+  <symbol id="i-orden" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="8" height="2"/><rect x="2" y="11" width="4" height="2"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 16 16"><rect x="3" y="1" width="8" height="2"/><rect x="3" y="1" width="2" height="14"/><rect x="3" y="13" width="10" height="2"/><rect x="11" y="3" width="2" height="12"/><rect x="6" y="6" width="4" height="1"/><rect x="6" y="8" width="4" height="1"/><rect x="6" y="10" width="3" height="1"/></symbol>
+</svg>
+
 <header class="hero">
   <div class="ancho arriba">
     <a class="logo" href="#" id="logo">nano://videoclub <small>est. on earth</small></a>
     <div class="sys">
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
-      <button id="abrir-ayuda" type="button">¿cómo actualizo?</button>
-      <a id="perfil" target="_blank" rel="noopener">mi letterboxd ↗</a>
+      <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
+      <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
     </div>
   </div>
   <div class="ancho hero-in">
@@ -477,9 +513,9 @@
           </span>
         </button>
         <div class="otras">
-          <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden>Sorprendeme<small>con algo de afuera</small></button>
-          <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden>Algo bizarro<small>bajo tu responsabilidad</small></button>
-          <button class="sticker" id="sorpresa-estrenos" type="button" style="--fondo: var(--menta); --sombra: var(--tomate); --giro: 1.5deg" hidden>Estrenos<small>lo que salió hace poco</small></button>
+          <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-regalo"/></svg>Sorprendeme<small>con algo de afuera</small></button>
+          <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-ovni"/></svg>Algo bizarro<small>bajo tu responsabilidad</small></button>
+          <button class="sticker" id="sorpresa-estrenos" type="button" style="--fondo: var(--menta); --sombra: var(--tomate); --giro: 1.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-claqueta"/></svg>Estrenos<small>lo que salió hace poco</small></button>
         </div>
       </div>
       <p class="dato" id="dato"></p>
@@ -493,9 +529,9 @@
   <div class="ancho">
     <div class="pestanas" role="tablist" aria-label="Secciones">
       <span class="pildora" aria-hidden="true"></span>
-      <button role="tab" data-vista="watchlist" aria-selected="true">Por ver<small></small></button>
-      <button role="tab" data-vista="vistas" aria-selected="false">Vistas<small></small></button>
-      <button role="tab" data-vista="diario" aria-selected="false">Diario<small></small></button>
+      <button role="tab" data-vista="watchlist" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg>Por ver<small></small></button>
+      <button role="tab" data-vista="vistas" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-tilde"/></svg>Vistas<small></small></button>
+      <button role="tab" data-vista="diario" aria-selected="false"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg>Diario<small></small></button>
     </div>
     <input class="campo" id="buscar" type="search" placeholder="Buscá por título o año" aria-label="Buscar por título o año" autocomplete="off">
     <button class="campo" id="ver-filtros" type="button" aria-expanded="false" aria-controls="filtros">Filtros</button>
@@ -522,7 +558,7 @@
     </div>
     <span class="empuje"></span>
     <button class="random" id="random" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="M15 6.5v11" stroke-dasharray="1.5 3"/></svg>
+      <svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg>
       Random
     </button>
   </div>
@@ -546,12 +582,12 @@
 </div></footer>
 
 <dialog id="dlg-random" aria-labelledby="r-titulo">
-  <div class="wbar"><span>random.exe · donde frene, esa es</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg><span>random.exe · donde frene, esa es</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="elegida espera" id="r-caja">
     <div class="modo" role="group" aria-label="Cuántos eligen">
-      <button type="button" id="m-uno" aria-pressed="true">De a uno</button>
-      <button type="button" id="m-dos" aria-pressed="false">De a dos</button>
-      <button type="button" id="m-nombres" hidden>Nombres</button>
+      <button type="button" id="m-uno" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-uno"/></svg>De a uno</button>
+      <button type="button" id="m-dos" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-dos"/></svg>De a dos</button>
+      <button type="button" id="m-nombres" hidden><svg class="ico" aria-hidden="true"><use href="#i-lapiz"/></svg>Nombres</button>
     </div>
     <div class="cinta" id="r-cinta">
       <div class="puntero" id="r-puntero"></div>
@@ -570,7 +606,7 @@
           <p>¿Quiénes juegan?</p>
           <input class="campo" id="n-0" type="text" maxlength="14" placeholder="Un nombre" aria-label="Nombre de quien tira primero" autocomplete="off">
           <input class="campo" id="n-1" type="text" maxlength="14" placeholder="El otro" aria-label="Nombre de quien tira después" autocomplete="off">
-          <button class="random" type="submit">Listo</button>
+          <button class="random" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-tilde"/></svg>Listo</button>
           <small>Quedan guardados solo en este aparato.</small>
         </form>
         <div class="antetitulo" id="r-ante"></div>
@@ -582,9 +618,9 @@
       </div>
       <div class="acciones">
         <button class="random" id="r-otra" type="button">Tirar por mí</button>
-        <button class="enlace" id="r-nuevo" type="button" hidden>Ninguna, de nuevo</button>
-        <a class="enlace" id="r-link" target="_blank" rel="noopener" hidden>Letterboxd ↗</a>
-        <a class="enlace" id="r-trailer" target="_blank" rel="noopener" hidden>Tráiler ↗</a>
+        <button class="enlace" id="r-nuevo" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-flechas"/></svg>Ninguna, de nuevo</button>
+        <a class="enlace" id="r-link" target="_blank" rel="noopener" hidden><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Letterboxd</a>
+        <a class="enlace" id="r-trailer" target="_blank" rel="noopener" hidden><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Tráiler</a>
       </div>
     </div>
     <div class="ganas">
@@ -597,7 +633,7 @@
 </dialog>
 
 <dialog id="dlg-ayuda" aria-labelledby="a-titulo">
-  <div class="wbar"><span>como_actualizo.txt · bloc de notas</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-nota"/></svg><span>como_actualizo.txt · bloc de notas</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="ayuda">
     <h2 class="cartel" id="a-titulo">Cómo se actualiza</h2>
     <p>Sola, todos los días a las 19. Si la compu estaba apagada a esa hora, lo hace apenas la prendés. Trae toda tu lista de pendientes y las últimas 50 que viste.</p>
