@@ -4,36 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0e0c12">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="manifest" href="sitio.webmanifest">
 <title>¿Qué vemos hoy?</title>
 <style>
-  /* Idea: un videoclub de barrio. Carteles en Bahnschrift angosta, notas del
-     empleado escritas a mano (Ink Free) y stickers de colores sobre la sala a oscuras. */
+  /* Idea: el videoclub de Nano's Internet, una página personal del 2001. Carteles en Impact
+     con WordArt, notas en Comic Sans, datos de sistema en Courier, ventanas de Windows 98
+     y los colores de neón de nano's internet sobre negro. */
+  @font-face { font-family: "Cartel"; font-weight: 400 900; src: local("Impact"), local("HelveticaNeue-CondensedBlack"), local("RobotoCondensed-Bold"), local("Roboto Condensed Bold"), local("Arial Narrow Bold"); }
   :root {
-    --sala: #0e0c12;
-    --panel: #19151f;
-    --panel-2: #231d2b;
-    --linea: #2f2839;
-    --papel: #f6efe2;
-    --gris: #a29bad;
-    --tinta: #15110c;
-    --mostaza: #ffd23f;
-    --tomate: #ff5a3c;
-    --menta: #3ddbb0;
-    --cielo: #5ab8ff;
-    --chicle: #ff8fc7;
-    --cartel: "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
-    --mano: "Ink Free", "Segoe Print", cursive;
-    --texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --sala: #000;
+    --panel: #0c0c12;
+    --panel-2: #181822;
+    --linea: #2c2c3a;
+    --papel: #e8ffe8;
+    --gris: #9fcf9f;
+    --tinta: #000;
+    --mostaza: #ffe600;
+    --tomate: #ff2a2a;
+    --menta: #39ff14;
+    --cielo: #00f0ff;
+    --chicle: #ff3cf0;
+    --violeta: #c56bff;
+    --navy: #000080;
+    --gris98: #c0c0c0;
+    --cartel: "Cartel", Impact, "sans-serif-condensed", "Arial Narrow", sans-serif;
+    --mano: "Comic Sans MS", "Chalkboard SE", "Comic Neue", casual, cursive;
+    --texto: Verdana, Tahoma, Geneva, sans-serif;
+    --mono: "Courier New", Courier, monospace;
     --rebote: cubic-bezier(.2, 1.4, .35, 1);
     --ancho: 2300px;
   }
   * { box-sizing: border-box; }
-  html { scrollbar-color: #3a3246 var(--sala); }
-  body { margin: 0; background: var(--sala); color: var(--papel); font: 15px/1.45 var(--texto); -webkit-font-smoothing: antialiased; }
+  html { scrollbar-color: #3a3a4a var(--sala); }
+  ::selection { background: var(--chicle); color: #000; }
+  body { margin: 0; background: var(--sala); color: var(--papel); font: 14px/1.5 var(--texto); }
   a { color: inherit; }
   button, input, select { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--mostaza); outline-offset: 3px; }
@@ -168,12 +175,15 @@
   footer .mal { color: var(--mostaza); }
 
   /* ---------- Ventanas */
-  dialog { border: 0; border-radius: 22px; padding: 0; background: var(--panel); color: var(--papel); box-shadow: 12px 12px 0 var(--tomate); max-width: min(1080px, calc(100vw - 40px)); }
+  dialog { border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; padding: 0; background: var(--panel); color: var(--papel); box-shadow: 12px 12px 0 var(--chicle); max-width: min(1080px, calc(100vw - 40px)); }
   dialog[open] { animation: abre .4s var(--rebote); }
   @keyframes abre { from { opacity: 0; transform: scale(.86) rotate(-2deg); } }
   dialog::backdrop { background: rgba(8, 6, 10, .86); }
-  .cerrar { position: absolute; z-index: 3; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--panel-2); cursor: pointer; font-size: 22px; line-height: 1; transition: rotate .3s var(--rebote), background .15s; }
-  .cerrar:hover { rotate: 90deg; background: var(--tomate); color: var(--tinta); }
+  /* Barra de título y botón de cerrar, como en Windows 98 */
+  .wbar { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, var(--navy), #1084d0); color: #fff; font: 700 12px var(--texto); padding: 4px 4px 4px 10px; }
+  .wbar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cerrar { flex: 0 0 auto; width: 24px; height: 22px; padding: 0; background: var(--gris98); color: #000; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; font: 700 15px/1 var(--texto); }
+  .cerrar:active { border-color: #404040 #fff #fff #404040; }
   #dlg-random { overflow: hidden; width: min(1080px, calc(100vw - 40px)); }
   #dlg-random { width: min(1180px, calc(100vw - 40px)); max-width: none; }
   .elegida { position: relative; display: grid; grid-template-columns: min(400px, 38vw, calc((100vh - 260px) * 2 / 3)) minmax(0, 1fr); }
@@ -225,7 +235,7 @@
   /* ---------- La cinta del Random: se agarra, se tira y frena sola */
   #dlg-random { width: min(1240px, calc(100vw - 40px)); }
   #dlg-random { max-height: calc(100dvh - 30px); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #3a3246 transparent; }
-  .elegida { display: block; --pw: 200px; --hueco: 16px; --banda: 28px; }
+  .elegida { display: block; --pw: 190px; --hueco: 16px; --banda: 22px; }
   .cinta {
     position: relative; height: calc(var(--pw) * 1.5 + var(--banda) * 2 + 24px); overflow: hidden;
     background: #060508; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
@@ -250,7 +260,7 @@
   .orilla.izq { left: 0; background: linear-gradient(90deg, #060508, transparent); }
   .orilla.der { right: 0; background: linear-gradient(270deg, #060508, transparent); }
 
-  .elegida .texto { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px 44px; align-items: end; padding: 20px 40px 22px; min-height: 250px; }
+  .elegida .texto { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px 44px; align-items: end; padding: 18px 40px 20px; min-height: 240px; }
   .elegida .info { min-width: 0; align-self: start; }
   .elegida h2 { margin: 8px 0 6px; font-size: clamp(34px, 3vw, 56px); -webkit-line-clamp: 2; }
   .ficha .anio { color: var(--mostaza); font-weight: 700; }
@@ -268,12 +278,70 @@
   .elegida:not(.espera):not(.desempate) .pista { display: none; }
   .espera .oculto, .espera .antetitulo, .desempate .oculto, .desempate .antetitulo { display: none; }
 
-  /* De a uno o de a dos */
-  .modo { position: absolute; z-index: 3; top: 14px; left: 14px; display: flex; gap: 2px; background: var(--panel-2); border-radius: 999px; padding: 3px; }
-  .modo button { border: 0; background: none; cursor: pointer; border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600; color: var(--gris); transition: color .15s, background .15s; }
-  .modo button:hover { color: var(--papel); }
-  .modo button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
-  .modo #m-nombres { text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; font-weight: 400; }
+  /* De a uno o de a dos: la barra de menú de la ventana */
+  .modo { display: flex; gap: 2px; background: var(--gris98); padding: 2px 6px; border-bottom: 1px solid #808080; }
+  .modo button { border: 0; background: none; cursor: pointer; padding: 4px 10px; font: 12px var(--texto); color: #000; }
+  .modo button::first-letter { text-decoration: underline; }
+  .modo button:hover, .modo button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+  /* ---------- Marca: nano's internet */
+  .hero { background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1px 1px at 90px 140px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 160px 60px, var(--cielo) 50%, transparent 51%), radial-gradient(1px 1px at 230px 190px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 300px 100px, var(--menta) 50%, transparent 51%), radial-gradient(1px 1px at 60px 240px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 280px 260px, var(--chicle) 50%, transparent 51%);
+    background-size: 320px 300px; }
+  .arriba { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-top: 14px; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  .arriba .logo { color: var(--menta); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .arriba .logo small { color: var(--gris); font-weight: 400; font-size: 12px; }
+  .sys { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+  .sys b { color: var(--menta); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .sys .contador { background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .15em; font-weight: 700; }
+  .arriba a:not(.logo), .arriba button { font: inherit; text-transform: inherit; color: var(--cielo); text-decoration-color: currentColor; }
+  .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: var(--chicle); }
+  .cartel { font-weight: 400; font-stretch: normal; letter-spacing: .02em; }
+  h1.wordart { position: relative; display: inline-block; font-size: clamp(56px, 6.4vw, 140px); line-height: .98; }
+  .wa { background: linear-gradient(180deg, #fff 0%, var(--menta) 35%, var(--cielo) 62%, var(--chicle) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 12px rgba(57, 255, 20, .5)); animation: brilla 3s steps(6) infinite; }
+  @keyframes brilla { 50% { filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 20px rgba(0, 240, 255, .75)); } }
+  h1 .hoy { box-shadow: 5px 5px 0 var(--tomate); border-radius: 0; }
+  .chispa { position: absolute; width: .2em; height: .2em; background: #fff; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: chispa 1.6s steps(4) infinite; }
+  .chispa:nth-child(1) { left: -.1em; top: -.04em; }
+  .chispa:nth-child(2) { right: -.12em; top: 30%; animation-delay: .5s; }
+  .chispa:nth-child(3) { left: 42%; bottom: -.08em; animation-delay: 1s; }
+  @keyframes chispa { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
+  .lema { margin: 14px 0 0; font: 13px var(--texto); color: var(--menta); text-shadow: 0 0 6px var(--menta); text-transform: lowercase; }
+  .lema em { font-style: normal; color: var(--chicle); text-shadow: 0 0 6px var(--chicle); }
+  .saludo { color: var(--mostaza); }
+  .resumen { font-family: var(--mono); }
+  .marquesina { overflow: hidden; background: #000; border-top: 1px solid rgba(57, 255, 20, .45); padding: 7px 0; font: 700 13px var(--mono); color: var(--menta); text-shadow: 0 0 6px rgba(57, 255, 20, .6); text-transform: lowercase; white-space: nowrap; }
+  .tira { display: inline-flex; animation: pasa 60s linear infinite; }
+  .tira span { padding: 0 22px; }
+  .tira span:nth-child(3n) { color: var(--cielo); text-shadow: 0 0 6px rgba(0, 240, 255, .6); }
+  .tira span:nth-child(4n) { color: var(--chicle); text-shadow: 0 0 6px rgba(255, 60, 240, .6); }
+  @keyframes pasa { to { transform: translateX(-50%); } }
+  .indice { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; margin: 0 0 18px; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  .indice b { color: var(--menta); font-weight: 400; }
+  .indice button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; text-transform: inherit; color: var(--cielo); text-decoration: underline; }
+  .indice button:hover { color: #fff; }
+  .blinkies { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .blinkie { width: 140px; height: 31px; display: grid; place-items: center; font: 700 9px/1 var(--texto); text-transform: uppercase; letter-spacing: .06em; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(0, 0, 0, .6); color: #000; text-align: center; padding: 0 4px; overflow: hidden; animation: parpadea 1.2s steps(2) infinite; }
+  .blinkie:nth-child(2n) { animation-delay: .4s; }
+  .blinkie:nth-child(3n) { animation-delay: .8s; animation-duration: 1.8s; }
+  @keyframes parpadea { 50% { filter: brightness(1.35) saturate(1.3); } }
+  .blinkie.b1 { background: linear-gradient(90deg, #ff3cf0, #8a2be2); color: #fff; }
+  .blinkie.b2 { background: #000; color: var(--menta); border-color: var(--menta); }
+  .blinkie.b3 { background: linear-gradient(180deg, #ffe600, #ff8a00); }
+  .blinkie.b4 { background: repeating-linear-gradient(90deg, #00f0ff 0 6px, #bffaff 6px 12px); }
+  .blinkie.b5 { background: linear-gradient(90deg, #39ff14, #00f0ff); }
+  .blinkie.b6 { background: linear-gradient(180deg, #5e8dff, #0d2a7a); color: #fff; }
+  footer { font-size: 11px; line-height: 1.7; }
+  footer p { margin: 0 0 6px; max-width: 110ch; }
+  .firma { font-family: var(--mono); text-transform: lowercase; }
+  .firma span { color: var(--menta); animation: titila 1s steps(2) infinite; }
+  @keyframes titila { 50% { opacity: 0; } }
+  .vacio b { display: block; font: 13px var(--mono); color: var(--tomate); margin-bottom: 10px; }
+  .ayuda { font-family: var(--mono); }
   .nombres { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 560px; }
   .nombres p { flex: 1 1 100%; margin: 4px 0 2px; font: 700 clamp(26px, 2.3vw, 40px)/1.12 var(--mano); }
   .nombres input.campo { flex: 1 1 130px; min-width: 0; max-width: 190px; }
@@ -346,13 +414,17 @@
     .entrada .t small { display: block; margin-left: 0; }
     .otra-vez { display: none; }
 
-    dialog { box-shadow: 6px 6px 0 var(--tomate); max-width: calc(100vw - 22px); border-radius: 18px; }
+    dialog { box-shadow: 6px 6px 0 var(--chicle); max-width: calc(100vw - 22px); }
     #dlg-random { width: calc(100vw - 22px); max-height: calc(100dvh - 22px); overflow: hidden auto; }
     .elegida { --pw: 132px; --hueco: 10px; --banda: 20px; }
     .puntero { width: 30px; height: 26px; margin-left: -15px; }
-    .modo { position: static; width: fit-content; margin: 11px 60px 11px 12px; }
-    .modo button { padding: 7px 12px; }
-    .cerrar { top: 9px; right: 10px; }
+    .modo button { padding: 7px 10px; font-size: 13px; }
+    .cerrar { width: 30px; height: 26px; }
+    .arriba { padding-top: 10px; font-size: 11px; }
+    .sys { gap: 4px 12px; }
+    .lema { font-size: 11px; margin-top: 12px; }
+    .marquesina { font-size: 12px; padding: 6px 0; }
+    .blinkie { width: 112px; height: 28px; font-size: 8px; }
     .elegida .texto { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; padding: 14px 18px 18px; }
     .pista, .nombres p { font-size: 25px; }
     .antetitulo { font-size: 20px; }
@@ -382,13 +454,19 @@
 
 <header class="hero">
   <div class="ancho arriba">
-    <button id="abrir-ayuda" type="button">¿Cómo actualizo?</button>
-    <a id="perfil" target="_blank" rel="noopener">Mi Letterboxd ↗</a>
+    <a class="logo" href="#" id="logo">nano://videoclub <small>est. on earth</small></a>
+    <div class="sys">
+      <span>por ver <b class="contador" id="contador">000000</b></span>
+      <span>bs.as. <b id="reloj">--:--</b></span>
+      <button id="abrir-ayuda" type="button">¿cómo actualizo?</button>
+      <a id="perfil" target="_blank" rel="noopener">mi letterboxd ↗</a>
+    </div>
   </div>
   <div class="ancho hero-in">
     <div>
       <p class="saludo" id="saludo"></p>
-      <h1 class="cartel">¿Qué vemos <span class="hoy">hoy</span>?</h1>
+      <h1 class="cartel wordart"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><span class="wa">¿Qué vemos</span> <span class="hoy">hoy</span><span class="wa">?</span></h1>
+      <p class="lema">~*~ el videoclub de nano's internet ~ <em>abierto las 24 hs</em> ~ buenos aires → tu sillón ~*~</p>
       <p class="resumen" id="resumen"></p>
       <div class="hero-acciones">
         <button class="ticket" id="random-hero" type="button" aria-label="Random: elegir una película de mi lista">
@@ -407,6 +485,7 @@
     </div>
     <div class="abanico" id="abanico"></div>
   </div>
+  <div class="marquesina" aria-hidden="true"><div class="tira" id="tira"></div></div>
 </header>
 
 <div class="barra">
@@ -451,15 +530,22 @@
 <main>
   <div class="ancho">
     <div class="aviso" id="aviso" hidden></div>
+    <div class="indice"><span id="indice"></span><button id="limpiar" type="button" hidden>[ sacar filtros ]</button></div>
     <div id="lista"></div>
     <div id="centinela"></div>
   </div>
 </main>
 
-<footer><div class="ancho" id="pie"></div></footer>
+<footer><div class="ancho">
+  <div class="blinkies" aria-hidden="true">
+    <span class="blinkie b1">I ♥ pelis</span><span class="blinkie b2">se ve mejor a oscuras</span><span class="blinkie b3">hecho en bs.as.</span><span class="blinkie b4">no hace falta rebobinar</span><span class="blinkie b5">prohibido spoilear</span><span class="blinkie b6">letterboxd: online</span>
+  </div>
+  <p id="pie"></p>
+  <p class="firma">© 2001–2026 nano's internet, sucursal videoclub · buenos aires → tu sillón · <span>✦ seguís acá. bien. ✦</span></p>
+</div></footer>
 
 <dialog id="dlg-random" aria-labelledby="r-titulo">
-  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <div class="wbar"><span>random.exe · donde frene, esa es</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="elegida espera" id="r-caja">
     <div class="modo" role="group" aria-label="Cuántos eligen">
       <button type="button" id="m-uno" aria-pressed="true">De a uno</button>
@@ -477,7 +563,7 @@
       <button class="finalista" type="button" data-n="1"><span class="de"></span><span class="poster"></span></button>
     </div>
     <div class="texto">
-      <div class="info">
+      <div class="info" aria-live="polite">
         <p class="pista" id="r-pista"><span id="r-pista-t"></span><small id="r-pista-s"></small></p>
         <form class="nombres" id="r-nombres" hidden>
           <p>¿Quiénes juegan?</p>
@@ -510,11 +596,11 @@
 </dialog>
 
 <dialog id="dlg-ayuda" aria-labelledby="a-titulo">
-  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <div class="wbar"><span>como_actualizo.txt · bloc de notas</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="ayuda">
     <h2 class="cartel" id="a-titulo">Cómo se actualiza</h2>
     <p>Sola, todos los días a las 19. Si la compu estaba apagada a esa hora, lo hace apenas la prendés. Trae toda tu lista de pendientes y las últimas 50 que viste.</p>
-    <p>¿Agregaste algo recién y lo querés ver ya? Doble clic en <code>Actualizar.bat</code>, que está en <b>Documentos › Mis Peliculas Letterboxd</b>. Tarda un minuto y medio.</p>
+    <p>Si agregaste algo recién y lo querés ver ya, doble clic en <code>Actualizar.bat</code>, que está en <b>Documentos › Mis Peliculas Letterboxd</b>. Tarda unos dos minutos.</p>
     <p>Con cada actualización también cambian las de <b>Sorprendeme</b> y <b>Algo bizarro</b>, así no te salen siempre las mismas, y entran a <b>Estrenos</b> las que van saliendo.</p>
     <p>La duración y la plataforma de cada película se revisan una vez por semana.</p>
     <h3>¿Faltan pósters?</h3>
