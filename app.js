@@ -23,6 +23,24 @@
     return e;
   };
   const azar = n => Math.floor(Math.random() * n);
+  // Íconos pixelados del sprite que está al principio de la página.
+  const SVG = 'http://www.w3.org/2000/svg';
+  const ico = id => {
+    const s = document.createElementNS(SVG, 'svg'), u = document.createElementNS(SVG, 'use');
+    s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+    u.setAttribute('href', '#i-' + id);
+    s.append(u);
+    return s;
+  };
+  const rotular = (nodo, icono, texto) => nodo.replaceChildren(ico(icono), texto);
+  // Los desplegables y el buscador no aceptan un ícono adentro: va dibujado de fondo.
+  function fondoIcono(nodo, id) {
+    const simbolo = document.getElementById('i-' + id);
+    if (!simbolo) return;
+    const dibujo = '<svg xmlns="' + SVG + '" viewBox="0 0 16 16" fill="#39ff14" shape-rendering="crispEdges">' + simbolo.innerHTML + '</svg>';
+    nodo.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(dibujo) + '")';
+    nodo.classList.add('con-icono');
+  }
   const estrellas = r => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const COLORES = ['var(--mostaza)', 'var(--tomate)', 'var(--menta)', 'var(--cielo)', 'var(--chicle)', 'var(--papel)'];
@@ -348,7 +366,7 @@
     {
       const enUso = [decada.value, vista === 'watchlist' ? genero.value : '', vista === 'watchlist' ? duracion.value : '',
         vista === 'watchlist' && plats.size ? '1' : '', vista !== 'watchlist' ? nota.value : '', vista === 'vistas' && likes.checked ? '1' : ''].filter(Boolean).length;
-      $('ver-filtros').textContent = 'Filtros' + (enUso ? ' (' + enUso + ')' : '');
+      rotular($('ver-filtros'), 'embudo', 'Filtros' + (enUso ? ' (' + enUso + ')' : ''));
       $('limpiar').hidden = !enUso && !q.trim();
     }
     $('random').hidden = vista !== 'watchlist';
@@ -455,30 +473,31 @@
 
   function dibujarChips() {
     const corrida = [...document.querySelectorAll('#r-chips, #r-extras .grupo')].map(e => e.scrollLeft);
-    const chip = (texto, n, activo, cls, alClic) => {
+    const chip = (texto, n, activo, cls, alClic, icono) => {
       const b = el('button', 'chip' + (cls ? ' ' + cls : ''), texto);
+      if (icono) b.prepend(ico(icono));
       b.type = 'button';
       if (n != null) b.append(el('small', '', nf.format(n)));
       b.setAttribute('aria-pressed', activo);
       b.addEventListener('click', alClic);
       return b;
     };
-    const nodos = [chip('Toda mi lista', VISTAS.watchlist.datos.length, modo === 'lista' && !genero.value, '', () => elegirGenero(''))];
+    const nodos = [chip('Toda mi lista', VISTAS.watchlist.datos.length, modo === 'lista' && !genero.value, '', () => elegirGenero(''), 'pelicula')];
     for (const [g, n] of GENEROS_LISTA) nodos.push(chip(GENEROS[g], n, modo === 'lista' && genero.value === g, '', () => elegirGenero(g)));
-    if ((SORPRESAS.estrenos || []).length) nodos.push(chip('Estrenos', null, modo === 'estrenos', 'nueva', () => preparar('estrenos')));
-    if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => preparar('buenas')));
-    if ((SORPRESAS.bizarras || []).length) nodos.push(chip('Algo bizarro', null, modo === 'bizarras', 'rara', () => preparar('bizarras')));
+    if ((SORPRESAS.estrenos || []).length) nodos.push(chip('Estrenos', null, modo === 'estrenos', 'nueva', () => preparar('estrenos'), 'claqueta'));
+    if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => preparar('buenas'), 'regalo'));
+    if ((SORPRESAS.bizarras || []).length) nodos.push(chip('Algo bizarro', null, modo === 'bizarras', 'rara', () => preparar('bizarras'), 'ovni'));
     $('r-chips').replaceChildren(...nodos);
 
     // Segunda fila: cuánto dura y dónde está. Se combinan con lo de arriba.
-    const grupo = (rotulo, chips) => { const g = el('div', 'grupo'); g.append(el('span', 'rotulo', rotulo), ...chips); return g; };
+    const grupo = (rotulo, icono, chips) => { const g = el('div', 'grupo'), r = el('span', 'rotulo', rotulo); r.prepend(ico(icono)); g.append(r, ...chips); return g; };
     const extras = [];
     if (HAY_DURACION) {
-      extras.push(grupo('Que dure', [['90', 'Hasta 1 h 30'], ['120', 'Hasta 2 h'], ['larga', 'Más de 2 h']].map(([v, t]) =>
+      extras.push(grupo('Que dure', 'reloj', [['90', 'Hasta 1 h 30'], ['120', 'Hasta 2 h'], ['larga', 'Más de 2 h']].map(([v, t]) =>
         chip(t, null, duracion.value === v, '', () => { duracion.value = duracion.value === v ? '' : v; cambiarExtras(); }))));
     }
     if (PLATS_LISTA.length) {
-      extras.push(grupo('Que esté en', PLATS_LISTA.slice(0, 9).map(([i]) =>
+      extras.push(grupo('Que esté en', 'tv', PLATS_LISTA.slice(0, 9).map(([i]) =>
         chip(PLATS[i], null, plats.has(i), '', () => { if (!plats.delete(i)) plats.add(i); cambiarExtras(); }))));
     }
     $('r-extras').replaceChildren(...extras);
@@ -581,7 +600,7 @@
     const donde = $('r-donde');
     donde.hidden = !PLATS.length || (!sitios.length && !p.id);
     donde.className = 'donde oculto' + (sitios.length ? '' : ' no');
-    donde.textContent = sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No la encontré en ninguna plataforma.';
+    rotular(donde, 'tv', sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No la encontré en ninguna plataforma.');
     $('r-sinopsis').textContent = p.o || '';
     $('r-sinopsis').hidden = !p.o;
     const total = VISTAS.watchlist.datos.length;
@@ -608,11 +627,11 @@
       duo.finalistas[duo.turno] = elegida;
       duo.trabada = true;
       $('r-ante').textContent = mayus(laDe(duo.turno));
-      $('r-otra').textContent = duo.turno ? 'Al desempate' : nom(1) ? 'Le toca a ' + nom(1) : 'Segundo tiro';
+      rotular($('r-otra'), duo.turno ? 'dos' : 'uno', duo.turno ? 'Al desempate' : nom(1) ? 'Le toca a ' + nom(1) : 'Segundo tiro');
       cinta.classList.add('trabada');
     } else {
       $('r-ante').textContent = FRASES[modo][azar(FRASES[modo].length)];
-      $('r-otra').textContent = 'Tirar otra vez';
+      rotular($('r-otra'), 'flechas', 'Tirar otra vez');
     }
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
     if (quieto) return;
@@ -683,7 +702,7 @@
     cinta.hidden = false;
     $('r-final').hidden = true;
     $('r-otra').hidden = false;
-    $('r-otra').textContent = 'Tirar por mí';
+    rotular($('r-otra'), 'flechas', 'Tirar por mí');
     $('r-link').hidden = $('r-trailer').hidden = $('r-nuevo').hidden = true;
     caja.className = 'elegida espera';
     escribirPista();
@@ -781,7 +800,7 @@
     });
     caja.className = 'elegida desempate';
     escribirPista();
-    $('r-otra').textContent = 'Que decida la suerte';
+    rotular($('r-otra'), 'estrella', 'Que decida la suerte');
     $('r-link').hidden = $('r-trailer').hidden = true;
     $('r-nuevo').hidden = false;
   }
@@ -808,7 +827,7 @@
     caja.className = 'elegida revelada';
     $('r-ante').textContent = (porSuerte ? 'La suerte eligió ' : 'Se quedan con ') + laDe(n);
     $('r-entre').textContent = duo.finalistas[1 - n].t + ' queda para otra noche.';
-    $('r-otra').textContent = 'Jugar otra vez';
+    rotular($('r-otra'), 'flechas', 'Jugar otra vez');
     $('r-nuevo').hidden = true;
     $('r-link').hidden = $('r-trailer').hidden = false;
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
@@ -907,6 +926,7 @@
     const barra = document.querySelector('.barra');
     if (barra.getBoundingClientRect().top <= 0) window.scrollTo({ top: barra.offsetTop });
   });
+  for (const [nodo, id] of [[buscar, 'lupa'], [genero, 'pelicula'], [duracion, 'reloj'], [plataforma, 'tv'], [decada, 'calendario'], [nota, 'estrella'], [orden, 'orden']]) fondoIcono(nodo, id);
   let espera;
   buscar.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(dibujar, 120); });
   decada.addEventListener('change', dibujar);
