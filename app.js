@@ -47,6 +47,7 @@
   const semilla = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   const dura = m => !m ? '' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
   const enumerar = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+  const mayuscula = s => s.charAt(0).toUpperCase() + s.slice(1);
   // Lo que se recuerda entre visitas (de a uno o de a dos, y los nombres) queda solo en este aparato.
   const guardado = {
     leer(k, def) { try { const v = JSON.parse(localStorage.getItem('pelis.' + k)); return v ?? def; } catch (e) { return def; } },
@@ -101,6 +102,72 @@
     caja.append(img);
   }
 
+  // ---------- cosas de nano: frases, chistes y referencias. Se editan acá.
+  // Los veredictos son palabras tuyas: cada uno sale de una reseña que escribiste en Letterboxd.
+  // [nota mínima, [[frase, película de la que lo dijiste], ...]], de la nota más alta a la más baja.
+  const VEREDICTOS = [
+    [5, [['Masterpiece.', 'What We Do in the Shadows'], ['Ke buena película lpm', 'The Naked Gun'], ['No words.', 'Spider-Man: No Way Home'], ['Que pedazo de película.', 'Coco']]],
+    [4.5, [['Directo al corazón.', 'Snack Shack'], ['Pedazo de peli.', 'The Last Duel'], ['LA AMÉ.', 'The Maze Runner'], ['lovely.', 'La La Land']]],
+    [4, [['Es por acá.', 'Free Guy'], ['Increíble.', 'Talk to Me'], ['Divina.', 'Red Nose Day Actually'], ['Suaveeeee.', 'Finding Nemo']]],
+    [3, [['Jfjfkfkflglgl', 'Kung Pow: Enter the Fist'], ['Que hermosa bizarreada.', 'Sausage Party']]],
+    [2, [['Tiene sus momentos.', '22 Jump Street'], ['Ya la quemaron...', 'Kick-Ass 2'], ['Estaba de moda actuar mal.', 'Final Destination']]],
+    [1, [['Un bodrio.', 'The Final Destination'], ['Wtf todo.', 'Escape Room'], ['No.', 'V/H/S: Viral'], ['bleh', 'The Spectacular Now'], ['enough.', 'Star Wars: The Last Jedi'], ['dejen de lavar plata.', 'Resident Evil: Welcome to Raccoon City']]],
+    [0.5, [['Una verguenza.', 'Dragonball Evolution'], ['Dejen de robar por favor.', 'Tin & Tina'], ['No sirve ni para ver fumado.', 'Winnie the Pooh: Blood and Honey'], ['Ni loco pega', 'Dumb and Dumber To']]],
+  ];
+  // Datos que no salen de los números: tu perfil, tus listas y un par de reseñas memorables.
+  const DATOS_DE_NANO = D.usuario !== 'nanogbarraza' ? [] : [
+    'Tu bio de Letterboxd sigue pidiendo "One human alcohol beer, please."',
+    'Tenés una lista que se llama "Terror falopa". Arranca con Demons y termina con Popeye.',
+    'Otra lista tuya: "cool sagas to be seen on the couch while eating chips". Harry Potter, Rápido y Furioso y Chucky.',
+    'Tenés una lista entera de Chucky que se llama "I Like to be Hugged".',
+    'El día que abriste la cuenta, en junio de 2014, cargaste 14 reseñas de un saque.',
+    'Tu colección de 4K tiene siete títulos. Uno es Howard the Duck.',
+    'Tu reseña de Arthur the King es una receta de albóndigas.',
+    'Tu reseña de The Wolverine es "Japanese people" hasta el cansancio, con un "WOLVERINE" en el medio.',
+    'Le pusiste cinco estrellas a un adelanto del GTA VI. Prioridades claras.',
+    'Regla de la casa: si suena Elliott Smith, una estrella más.',
+    'Seguimos esperando la peli del Nokia 1100.',
+    'Ver a Steve Carell siempre te alegra un poco el corazón. Lo escribiste vos en 2021.',
+    'The Office no es una peli. Igual la vas a volver a ver.',
+    'Esta pestaña cuenta para tu cantidad irrazonable de pestañas abiertas.',
+  ];
+  const MARQUESINA_DE_NANO = D.usuario !== 'nanogbarraza' ? [] : ['one human alcohol beer, please', 'terror falopa los viernes', 'the office, otra vez',
+    'en letterboxd desde 2014', 'cool sagas to be seen on the couch while eating chips', 'si suena elliott smith, una estrella más',
+    'no se aceptan devoluciones de dragonball evolution', 'costo de este videoclub: una entrada de cine y mucho mate', '↑ ↑ ↓ ↓ ← → ← → b a'];
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+  // Tu historia en números: sale del diario y de las notas.
+  const H = (() => {
+    const fechas = D.diario.map(p => p.d).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || ''));
+    if (fechas.length < 60) return null;
+    const contar = (arr, f) => { const c = new Map(); for (const x of arr) { const k = f(x); c.set(k, (c.get(k) || 0) + 1); } return c; };
+    const tope = m => [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+    const dia = d => new Date(d + 'T12:00:00');
+    const unicos = [...new Set(fechas)].sort();
+    let racha = 1, desde = unicos[0], corrida = 1, inicio = unicos[0];
+    for (let i = 1; i < unicos.length; i++) {
+      if (Math.round((dia(unicos[i]) - dia(unicos[i - 1])) / 864e5) === 1) corrida++; else { corrida = 1; inicio = unicos[i]; }
+      if (corrida > racha) { racha = corrida; desde = inicio; }
+    }
+    const conNota = D.vistas.filter(p => p.r);
+    return {
+      porAnio: contar(fechas, d => d.slice(0, 4)),
+      anioTope: tope(contar(fechas, d => d.slice(0, 4))),
+      diaTope: tope(contar(fechas, d => dia(d).getDay()))[0],
+      diaFlojo: [...contar(fechas, d => dia(d).getDay()).entries()].sort((a, b) => a[1] - b[1])[0][0],
+      finde: Math.round(100 * fechas.filter(d => [0, 6].includes(dia(d).getDay())).length / fechas.length),
+      veces: contar(D.diario, p => clave(p.t, p.y)),
+      racha, desde,
+      primera: D.diario.filter(p => p.d === unicos[0])[0],
+      conNota: conNota.length,
+      promedio: conNota.length ? conNota.reduce((a, p) => a + p.r, 0) / conNota.length : 0,
+      cincos: conNota.filter(p => p.r === 5).length,
+      medias: conNota.filter(p => p.r === 0.5),
+      decada: tope(contar(D.vistas.filter(p => p.y), p => Math.floor(p.y / 10) * 10)),
+    };
+  })();
+  const FAVORITAS = new Set(D.favoritas || []);
+
   // ---------- estado
   const VISTAS = {
     watchlist: {
@@ -143,11 +210,21 @@
     const frases = ['pasen al videoclub de ' + nombre.toLowerCase(), nf.format(D.watchlist.length) + ' pelis esperando turno', 'ningún póster fue maltratado',
       'se ve mejor a oscuras', 'no hace falta rebobinar', 'prohibido spoilear', 'puede causar exceso de pochoclo', 'una sucursal de nano\'s internet',
       'buenos aires → tu sillón', 'best viewed at 1024×768 (mentira, en el celu también anda)'];
+    // Las tuyas van intercaladas con las del videoclub.
+    MARQUESINA_DE_NANO.forEach((f, n) => frases.splice(Math.min(frases.length, 1 + n * 2), 0, f));
     for (let vuelta = 0; vuelta < 2; vuelta++) for (const f of frases) $('tira').append(el('span', '', '★ ' + f));
+    $('tira').style.animationDuration = frases.length * 6 + 's';
   }
   {
-    const h = new Date().getHours();
-    $('saludo').textContent = (h < 6 ? '¿Trasnochando, ' + nombre + '?' : h < 13 ? 'Buen día, ' + nombre + '.' : h < 20 ? 'Buenas, ' + nombre + '.' : 'Buenas noches, ' + nombre + '.');
+    const ahora = new Date(), h = ahora.getHours();
+    const saludos = [h < 6 ? '¿Trasnochando, ' + nombre + '?' : h < 13 ? 'Buen día, ' + nombre + '.' : h < 20 ? 'Buenas, ' + nombre + '.' : 'Buenas noches, ' + nombre + '.'];
+    // A veces el saludo sabe qué día es.
+    if (DATOS_DE_NANO.length) {
+      if (ahora.getMonth() === 11) saludos.push('Diciembre. Toca Love Actually, vengan de a uno.');
+      if (ahora.getDay() === 5 && h >= 19) saludos.push('Viernes a la noche. ¿Terror falopa?');
+    }
+    if (H && ahora.getDay() === H.diaTope) saludos.push(mayuscula(DIAS[H.diaTope]) + ': según tu diario, el día que más pelis ves.');
+    $('saludo').textContent = saludos[azar(2) ? 0 : azar(saludos.length)];
 
     const totalVistas = D.totales.vistas ?? D.vistas.length;
     const porVer = el('b', '', '0'), vistas = el('b', '', '0');
@@ -172,11 +249,61 @@
     contar(porVer, D.watchlist.length);
     contar(vistas, totalVistas);
 
+    // Datos inútiles: salen de tu historial, de tu perfil y de tus propias reseñas. Cambian solos o con un clic.
+    const datos = [], citas = [];
+    const dato = t => datos.push(t);
+    const mesDe = d => MESES[+d.slice(5, 7) - 1] + ' de ' + d.slice(0, 4);
     if (D.watchlist.length) {
       const fin = new Date();
       fin.setDate(fin.getDate() + D.watchlist.length);
-      $('dato').textContent = 'A una por día, terminás la lista en ' + MESES[fin.getMonth()] + ' de ' + fin.getFullYear() + '.';
+      dato('A una por día, terminás la lista en ' + MESES[fin.getMonth()] + ' de ' + fin.getFullYear() + '.');
+      if (D.watchlist.length > 50) dato('Al fondo de la lista sigue ' + D.watchlist[D.watchlist.length - 1].t + '. Fue la primera que anotaste.');
+      const vieja = D.watchlist.filter(p => p.y).reduce((a, p) => !a || p.y < a.y ? p : a, null);
+      if (vieja) dato('Lo más viejo que tenés pendiente es ' + vieja.t + ', de ' + vieja.y + '.');
     }
+    if (H) {
+      const anio = String(new Date().getFullYear()), pasado = String(anio - 1);
+      dato('Tu nota promedio es ★ ' + H.promedio.toFixed(1).replace('.', ',') + '.' + (H.promedio < 3.2 ? ' Público difícil.' : ''));
+      dato('Solo ' + nf.format(H.cincos) + ' de las ' + nf.format(H.conNota) + ' que puntuaste tienen cinco estrellas.');
+      if (H.medias.length) {
+        const conResena = H.medias.filter(p => p.x && p.x.length < 50);
+        const una = conResena[azar(conResena.length)];
+        dato('Le pusiste media estrella a ' + H.medias.length + ' pelis.' + (una ? ' De ' + una.t + ' dijiste: «' + una.x + '»' : ''));
+      }
+      const repetida = [...H.veces.entries()].sort((a, b) => b[1] - a[1])[0];
+      const peliRepetida = repetida && D.diario.find(p => clave(p.t, p.y) === repetida[0]);
+      if (peliRepetida && repetida[1] > 2) dato(peliRepetida.t + ' aparece ' + repetida[1] + ' veces en tu diario. Es la que más repetiste.');
+      dato('El ' + H.finde + '% de lo que ves cae sábado o domingo.');
+      dato('Tu año récord fue ' + H.anioTope[0] + ', con ' + H.anioTope[1] + ' pelis.' + (H.anioTope[0] === '2020' ? ' Algo habrá pasado.' : ''));
+      if (H.racha > 4) dato('Tu racha más larga: ' + H.racha + ' días seguidos viendo algo, en ' + mesDe(H.desde) + '.');
+      if (H.porAnio.get(anio) && H.porAnio.get(pasado)) dato('Este año van ' + H.porAnio.get(anio) + '. El año pasado cerraste en ' + H.porAnio.get(pasado) + '.');
+      if (H.primera) dato('Tu diario arranca en ' + mesDe(H.primera.d) + ' con ' + H.primera.t + '.');
+      if (H.decada) dato('De los ' + H.decada[0] + ' viste ' + H.decada[1] + '. Es tu década.');
+      const favs = D.vistas.filter(p => FAVORITAS.has(clave(p.t, p.y))).map(p => p.t);
+      if (favs.length > 2) dato('Tus favoritas del perfil: ' + enumerar(favs) + '. Coherencia cero, gusto intacto.');
+    }
+    datos.push(...DATOS_DE_NANO);
+    for (const p of D.vistas) if (p.x && p.x.length <= 90) citas.push(p);
+    const mezclados = arr => arr.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const numero = new Map(datos.map((t, n) => [t, n + 1]));
+    const filaDatos = mezclados(datos), filaCitas = mezclados(citas);
+    let turnoDato = azar(2), nDato = 0, nCita = 0, relojDato;
+    const otroDato = () => {
+      const nodo = $('dato');
+      const toca = filaCitas.length && (turnoDato++ % 2 || !filaDatos.length);
+      if (toca) {
+        const p = filaCitas[nCita++ % filaCitas.length];
+        nodo.replaceChildren(el('small', '', apodo + ' dijo'), '«' + p.x + '» ', el('i', '', 'sobre ' + p.t + (p.r ? ' ' + estrellas(p.r) : '')));
+      } else if (filaDatos.length) {
+        const t = filaDatos[nDato++ % filaDatos.length];
+        nodo.replaceChildren(el('small', '', 'dato inútil nº ' + String(numero.get(t)).padStart(2, '0')), t);
+      } else { nodo.hidden = true; return; }
+      nodo.classList.remove('cambia'); void nodo.offsetWidth; nodo.classList.add('cambia');
+      clearTimeout(relojDato);
+      if (!quieto) relojDato = setTimeout(() => { if (document.hidden || document.querySelector('dialog[open]')) relojDato = setTimeout(otroDato, 5000); else otroDato(); }, 14000);
+    };
+    $('dato').addEventListener('click', otroDato);
+    otroDato();
 
     // Abanico: cinco de la lista, distintas cada vez.
     const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
@@ -204,7 +331,7 @@
 
   // ---------- filtros
   const buscar = $('buscar'), genero = $('genero'), decada = $('decada'), nota = $('nota'), likes = $('likes'), orden = $('orden');
-  const duracion = $('duracion'), plataforma = $('plataforma');
+  const duracion = $('duracion'), plataforma = $('plataforma'), resenas = $('resenas');
   const plats = new Set();   // plataformas elegidas (posiciones en PLATS); vacío = da igual dónde esté
   // Duración y plataforma: valen para mi lista y también para las sorpresas.
   function pasaExtras(p) {
@@ -219,11 +346,13 @@
     const dec = decada.value ? +decada.value : null;
     const n = v === 'watchlist' ? '' : nota.value;
     const soloLikes = v === 'vistas' && likes.checked;
+    const soloResenas = v === 'vistas' && resenas.checked;
     const gen = v === 'watchlist' && genero.value ? +genero.value : null;
     return VISTAS[v].datos.filter(p => {
       if (palabras.length && !palabras.every(w => p._b.includes(w))) return false;
       if (dec != null && !(p.y >= dec && p.y < dec + 10)) return false;
       if (soloLikes && !p.l) return false;
+      if (soloResenas && !p.x) return false;
       if (gen != null && !(p.g || []).includes(gen)) return false;
       if (v === 'watchlist' && !pasaExtras(p)) return false;
       if (n !== '') {
@@ -311,6 +440,9 @@
     if (p.r) meta.append(el('span', 'estrellas', estrellas(p.r)));
     if (p.l) meta.append(el('span', 'like', '♥'));
     a.append(meta);
+    // Lo tuyo: la reseña que le escribiste y la marca de favorita del perfil.
+    if (p.x) { const dijo = el('div', 'dijo', '«' + p.x + '»'); dijo.title = p.x; a.append(dijo); }
+    if (vista === 'vistas' && FAVORITAS.has(clave(p.t, p.y))) caja.append(el('span', 'fav', '★ favorita'));
     return a;
   }
   function entrada(p) {
@@ -345,6 +477,9 @@
     }
     cont.append(frag);
     mostradas = hasta;
+    if (mostradas >= actuales.length && mostradas > TANDA * 2 && vista === 'watchlist' && VISTAS.watchlist.orden === 'i' && actuales.length === VISTAS.watchlist.datos.length) {
+      decirUnaVez('fondo', 'Llegaste al fondo de la lista. ' + actuales[actuales.length - 1].t + ' fue la primera que anotaste y sigue esperando.');
+    }
     observador.unobserve($('centinela'));
     if (mostradas < actuales.length) observador.observe($('centinela'));
   }
@@ -363,9 +498,11 @@
     duracion.hidden = vista !== 'watchlist' || !HAY_DURACION;
     plataforma.hidden = vista !== 'watchlist' || !PLATS_LISTA.length;
     $('likes-caja').hidden = vista !== 'vistas';
+    $('resenas-caja').hidden = vista !== 'vistas' || !D.vistas.some(p => p.x);
     {
       const enUso = [decada.value, vista === 'watchlist' ? genero.value : '', vista === 'watchlist' ? duracion.value : '',
-        vista === 'watchlist' && plats.size ? '1' : '', vista !== 'watchlist' ? nota.value : '', vista === 'vistas' && likes.checked ? '1' : ''].filter(Boolean).length;
+        vista === 'watchlist' && plats.size ? '1' : '', vista !== 'watchlist' ? nota.value : '', vista === 'vistas' && likes.checked ? '1' : '',
+        vista === 'vistas' && resenas.checked ? '1' : ''].filter(Boolean).length;
       rotular($('ver-filtros'), 'embudo', 'Filtros' + (enUso ? ' (' + enUso + ')' : ''));
       $('limpiar').hidden = !enUso && !q.trim();
     }
@@ -432,9 +569,9 @@
   const dlg = $('dlg-random'), caja = $('r-caja'), cinta = $('r-cinta'), puntero = $('r-puntero');
   const SORPRESAS = D.sorpresas || {};
   const FRASES = {
-    lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'No se discute'],
-    buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta'],
-    bizarras: ['Después no digas que no avisé', 'Mirá lo que encontré', 'Esto existe'],
+    lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'No se discute', 'Es por acá'],
+    buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta', 'Capaz es una joya'],
+    bizarras: ['Después no digas que no avisé', 'Mirá lo que encontré', 'Esto existe', 'Terror falopa', 'Una hermosa bizarreada'],
     estrenos: ['Recién salida', 'De las nuevas', 'Todavía calentita'],
   };
   // De a dos: tira uno, tira el otro y al final se quedan con una (o decide la suerte).
@@ -461,6 +598,7 @@
   let arrastre = null;  // el agarre en curso
   let pista = null;     // el meneo que invita a agarrarla
   let celdaTic = 0, ultimoTic = 0;
+  let tiros = 0;        // cuántas veces seguidas tiraste sin cerrar la ventana
 
   const peli = i => mezcla[((i % mezcla.length) + mezcla.length) % mezcla.length];
   const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
@@ -565,9 +703,9 @@
     return true;
   }
 
-  function confeti(desde) {
-    const cont = $('confeti');
-    const v = (desde || cinta).getBoundingClientRect(), c = caja.getBoundingClientRect();
+  function confeti(desde, capa) {
+    const cont = capa || $('confeti');
+    const v = (desde || cinta).getBoundingClientRect(), c = cont.getBoundingClientRect();
     const x0 = v.left - c.left + v.width / 2, y0 = v.top - c.top + v.height / 2;
     for (let i = 0; i < 36; i++) {
       const s = el('span');
@@ -608,7 +746,7 @@
     const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
     $('r-entre').textContent =
       modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
-      : modo === 'bizarras' ? 'No está en tu lista ni la viste. Rara es seguro. Buena, no prometo nada.'
+      : modo === 'bizarras' ? 'No está en tu lista ni la viste. ' + (DATOS_DE_NANO.length && !azar(3) ? 'Como dijiste de Killer Sofa: véanla con amigos después de comer galletas.' : 'Rara es seguro. Buena, no prometo nada.')
       : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
       : soloGenero ? 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
@@ -630,7 +768,11 @@
       rotular($('r-otra'), duo.turno ? 'dos' : 'uno', duo.turno ? 'Al desempate' : nom(1) ? 'Le toca a ' + nom(1) : 'Segundo tiro');
       cinta.classList.add('trabada');
     } else {
-      $('r-ante').textContent = FRASES[modo][azar(FRASES[modo].length)];
+      tiros++;
+      $('r-ante').textContent = tiros === 4 ? 'Van 4 tiros. La indecisión también es un género'
+        : tiros === 8 ? 'Van 8. Cerrá los ojos y quedate con esta'
+        : tiros === 13 ? 'Van 13. Clippy estaría orgulloso'
+        : FRASES[modo][azar(FRASES[modo].length)];
       rotular($('r-otra'), 'flechas', 'Tirar otra vez');
     }
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
@@ -906,9 +1048,148 @@
     else if (e.key === 'ArrowRight') correrHasta(Math.round(pos) + 1, 240);
     else if (e.key === 'ArrowLeft') correrHasta(Math.round(pos) - 1, 240);
   });
-  dlg.addEventListener('close', () => { frenar(); arrastre = null; clearTimeout(duo.sorteo); duo.sorteo = null; });
+  dlg.addEventListener('close', () => { frenar(); arrastre = null; clearTimeout(duo.sorteo); duo.sorteo = null; tiros = 0; });
   pintarModo();
   addEventListener('resize', () => { if (dlg.open && mezcla.length) { medir(); pintar(true); } });
+
+  // ---------- clip.exe: primo del de nano's internet. Habla poco y se calla con la ×.
+  const clip = $('clip');
+  let relojClip;
+  function decir(texto, ms) {
+    $('clip-t').textContent = texto;
+    clip.hidden = false;
+    clip.style.animation = 'none'; void clip.offsetWidth; clip.style.animation = '';
+    clearTimeout(relojClip);
+    relojClip = setTimeout(() => { clip.hidden = true; }, ms || 10000);
+  }
+  // Para lo que no hace falta repetir: cada aviso sale a lo sumo una vez por día en este aparato.
+  const hoyISO = new Date().toLocaleDateString('sv');
+  function decirUnaVez(cual, texto) {
+    const dichos = guardado.leer('clip', {});
+    if (dichos[cual] === hoyISO) return;
+    dichos[cual] = hoyISO;
+    guardado.poner('clip', dichos);
+    decir(typeof texto === 'function' ? texto() : texto);
+  }
+  $('clip-x').addEventListener('click', () => { clip.hidden = true; clearTimeout(relojClip); });
+  {
+    // Si te quedás un minuto sin tocar nada, se asoma.
+    const ocio = ['¿Seguís ahí? Yo estoy acá desde 1997.', 'Parece que querés elegir una peli. ¿Te ayudo? (No puedo. Para eso está el Random.)',
+      'Dato: ↑ ↑ ↓ ↓ ← → ← → B A.', 'Hacé clic en el logo cinco veces. Rápido.', 'Antes interrumpía monografías. Ahora interrumpo maratones. Crecimiento personal.'];
+    let reloj;
+    const despertar = () => {
+      clearTimeout(reloj);
+      reloj = setTimeout(() => {
+        if (document.hidden || document.querySelector('dialog[open]')) { despertar(); return; }
+        decirUnaVez('ocio', () => ocio[azar(ocio.length)]);
+      }, 60000);
+    };
+    for (const ev of ['pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, despertar, { passive: true });
+    despertar();
+  }
+
+  // ---------- huevos de pascua, como en nano's internet
+  {
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    const palabras = {
+      shrek: () => { const n = H && H.veces.get('shrek 2|2004'); return n > 1 ? 'Shrek 2 ya va ' + n + ' veces en el diario. Dale, una más.' : 'Shrek es amor, Shrek es vida.'; },
+      office: () => 'The Office, otra vez. No es una peli, pero quién soy yo para frenarte.',
+      chucky: () => 'I like to be hugged.',
+    };
+    let paso = 0, escrito = '';
+    addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, select, textarea')) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      paso = k === KONAMI[paso] ? paso + 1 : k === KONAMI[0] ? 1 : 0;
+      if (paso === KONAMI.length) {
+        paso = 0;
+        const crt = document.documentElement.classList.toggle('crt');
+        decir(crt ? 'MODO CRT ACTIVADO. 640×480, 60 Hz, dolor de cabeza incluido.' : 'Modo CRT apagado. Tus ojos agradecen.');
+      }
+      if (e.key.length !== 1) return;
+      escrito = (escrito + k).slice(-10);
+      for (const [palabra, frase] of Object.entries(palabras)) if (escrito.endsWith(palabra)) { escrito = ''; decir(frase()); }
+    });
+    // Cinco clics rápidos en el logo: videoclub.exe dejó de funcionar.
+    let clics = 0, ultimo = 0;
+    $('logo').addEventListener('click', () => {
+      const t = Date.now();
+      clics = t - ultimo < 700 ? clics + 1 : 1;
+      ultimo = t;
+      if (clics >= 5) { clics = 0; $('dlg-error').showModal(); }
+    });
+    $('e-enviar').addEventListener('click', () => { $('dlg-error').close(); decir('Informe enviado a nadie. El de verdad pasó en 2003, la noche antes de una entrega.'); });
+  }
+
+  // ---------- felicitaciones.exe: lo que cargaste en Letterboxd desde la última actualización
+  {
+    const festejos = (D.festejos || []).filter(f => f && f.t);
+    const idDe = f => clave(f.t, f.y) + '|' + (f.d || '');
+    const iso = x => x.toLocaleDateString('sv');
+    const cuando = d => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return '';
+      const ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+      return d === hoyISO ? 'hoy' : d === iso(ayer) ? 'ayer' : 'el ' + +d.slice(8, 10) + ' de ' + MESES[+d.slice(5, 7) - 1];
+    };
+    const dlgF = $('dlg-festejo');
+    let cola = [], n = 0;
+    function pintarFestejo() {
+      const f = cola[n], k = clave(f.t, f.y);
+      const veces = D.diario.filter(x => clave(x.t, x.y) === k).length;
+      $('f-barra').textContent = 'felicitaciones.exe' + (cola.length > 1 ? ' · ' + (n + 1) + ' de ' + cola.length : '');
+      $('f-ante').textContent = f.rw ? (veces > 1 ? 'Otra vez. Ya van ' + veces : 'Otra vez') : f.wl ? 'Una menos en la lista' : 'Esta ni estaba en la lista';
+      $('f-titulo').textContent = f.t;
+      llenarPoster($('f-poster'), f, 230, 345, true);
+      const ficha = $('f-ficha');
+      ficha.replaceChildren();
+      const sumar = (...cosas) => { if (ficha.childNodes.length) ficha.append(' · '); ficha.append(...cosas); };
+      if (f.y) sumar(el('span', 'anio', f.y));
+      if (cuando(f.d)) sumar('la viste ' + cuando(f.d));
+      if (f.r) sumar(el('span', 'estrellas', estrellas(f.r)));
+      if (f.l) sumar(el('span', 'like', '♥'));
+      // El veredicto: tu reseña si la escribiste; si no, lo que dijiste de otra con esa misma nota.
+      const fila = f.r ? VEREDICTOS.find(([minimo]) => f.r >= minimo) : null;
+      const [frase, de] = fila ? fila[1][azar(fila[1].length)] : [];
+      $('f-veredicto').textContent = f.x ? '«' + f.x + '»' : frase ? '«' + frase + '»' : 'Falta ponerle nota.';
+      $('f-de').textContent = f.x ? 'tu reseña' : frase ? 'lo mismo que dijiste de ' + de : '';
+      const quedan = $('f-quedan');
+      quedan.replaceChildren(f.wl && !f.rw ? 'Quedan ' : 'La lista sigue en ', el('b', '', String(D.watchlist.length).padStart(6, '0')), f.wl && !f.rw ? ' por ver.' : '.');
+      const anio = (f.d || '').slice(0, 4);
+      const delAnio = anio && D.diario.filter(x => (x.d || '').slice(0, 4) === anio && x.d <= f.d).length;
+      if (delAnio > 1) quedan.append(el('br'), 'Es la nº ' + delAnio + ' de ' + anio + '.');
+      $('f-link').href = enlace(f);
+      rotular($('f-ok'), n < cola.length - 1 ? 'play' : 'tilde', n < cola.length - 1 ? 'Siguiente' : 'Buenísimo');
+    }
+    function abrirFestejo(lista) {
+      if (!lista.length) return;
+      cola = lista; n = 0;
+      pintarFestejo();
+      if (!dlgF.open) dlgF.showModal();
+      const hechos = new Set(guardado.leer('festejados', []));
+      for (const f of lista) hechos.add(idDe(f));
+      guardado.poner('festejados', [...hechos].slice(-80));
+      $('f-ok').focus({ preventScroll: true });
+      if (!quieto) setTimeout(() => { if (dlgF.open) confeti($('f-poster'), $('f-confeti')); }, 380);
+    }
+    $('f-ok').addEventListener('click', () => {
+      if (n < cola.length - 1) { n++; pintarFestejo(); if (!quieto) confeti($('f-poster'), $('f-confeti')); }
+      else dlgF.close();
+    });
+    $('f-random').addEventListener('click', () => { dlgF.close(); preparar('lista'); });
+
+    if (festejos.length) {
+      const f = festejos[0];
+      const u = $('ultima');
+      u.replaceChildren('✓ lo último que cargaste: ', el('b', '', f.t + (f.r ? ' ' + estrellas(f.r) : '')), ' · ', el('u', '', 'ver festejo'));
+      u.hidden = false;
+      u.addEventListener('click', () => abrirFestejo(festejos.slice(0, 5)));
+      // Sale solo una vez por aparato, y solo si la carga es de estos días.
+      const hechos = new Set(guardado.leer('festejados', []));
+      const forzar = /[?&]festejo\b/.test(location.search);
+      const nuevos = festejos.filter(x => forzar || (!hechos.has(idDe(x)) && Date.now() - new Date(x.c) < 5 * 864e5)).slice(0, 5);
+      if (nuevos.length) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrirFestejo(nuevos); }, 700);
+    }
+  }
 
   // ---------- eventos
   for (const d of document.querySelectorAll('dialog')) {
@@ -923,6 +1204,8 @@
     vista = b.dataset.vista;
     llenarDecadas(); llenarOrden();
     dibujar();
+    if (H && vista === 'vistas') decirUnaVez('vistas', 'Promedio ★ ' + H.promedio.toFixed(1).replace('.', ',') + '. Las que tienen reseña tuya la muestran abajo, en verde.');
+    if (H && vista === 'diario') decirUnaVez('diario', 'El ' + H.finde + '% del diario cae sábado o domingo. El día más flojo es el ' + DIAS[H.diaFlojo] + '.');
     const barra = document.querySelector('.barra');
     if (barra.getBoundingClientRect().top <= 0) window.scrollTo({ top: barra.offsetTop });
   });
@@ -940,7 +1223,7 @@
   });
   $('limpiar').addEventListener('click', () => {
     buscar.value = genero.value = decada.value = duracion.value = nota.value = '';
-    likes.checked = false;
+    likes.checked = resenas.checked = false;
     plats.clear();
     llenarPlataformas();
     dibujar();
@@ -952,6 +1235,7 @@
   genero.addEventListener('change', dibujar);
   nota.addEventListener('change', dibujar);
   likes.addEventListener('change', dibujar);
+  resenas.addEventListener('change', dibujar);
   orden.addEventListener('change', () => { VISTAS[vista].orden = orden.value; dibujar(); });
   addEventListener('resize', moverPildora);
 
