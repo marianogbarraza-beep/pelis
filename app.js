@@ -733,7 +733,12 @@
     if (p.y) sumar(el('span', 'anio', p.y));
     if (nombresGenero(p)) sumar(nombresGenero(p));
     if (p.m) sumar(dura(p.m) + (p.m < 60 ? '' : p.m % 60 ? ' min' : ''));
-    if (p.n) sumar(el('span', 'estrellas', '★'), ' ' + p.n.toFixed(1).replace('.', ',') + ' en TMDB');
+    if (p.n) {
+      // Letterboxd no deja leer su promedio desde afuera: va el de TMDB, pasado a la escala de 5.
+      const publico = el('span', '', ' ' + (p.n / 2).toFixed(1).replace('.', ',') + ' de 5 según el público');
+      publico.title = 'Promedio de la gente en TMDB (una base de datos de películas), pasado a la escala de 5. No es el promedio de Letterboxd.';
+      sumar(el('span', 'estrellas', '★'), publico);
+    }
     const sitios = enDonde(p);
     const donde = $('r-donde');
     donde.hidden = !PLATS.length || (!sitios.length && !p.id);
@@ -745,7 +750,7 @@
     const soloGenero = genero.value && !decada.value && !buscar.value.trim() && !duracion.value && !plats.size;
     const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
     $('r-entre').textContent =
-      modo === 'buenas' ? 'No está en tu lista ni la viste. En TMDB le va bien.'
+      modo === 'buenas' ? 'No está en tu lista ni la viste. Al público le gustó.'
       : modo === 'bizarras' ? 'No está en tu lista ni la viste. ' + (DATOS_DE_NANO.length && !azar(3) ? 'Como dijiste de Killer Sofa: véanla con amigos después de comer galletas.' : 'Rara es seguro. Buena, no prometo nada.')
       : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
@@ -1145,15 +1150,29 @@
       const sumar = (...cosas) => { if (ficha.childNodes.length) ficha.append(' · '); ficha.append(...cosas); };
       if (f.y) sumar(el('span', 'anio', f.y));
       if (cuando(f.d)) sumar('la viste ' + cuando(f.d));
-      if (f.r) sumar(el('span', 'estrellas', estrellas(f.r)));
       if (f.l) sumar(el('span', 'like', '♥'));
+      // La nota que le pusiste, bien grande.
+      const nota = $('f-nota');
+      if (f.r) nota.replaceChildren('tu nota', el('b', 'estrellas', estrellas(f.r)), String(f.r).replace('.', ',') + ' de 5');
+      else nota.replaceChildren('todavía sin nota');
       // El veredicto: tu reseña si la escribiste; si no, lo que dijiste de otra con esa misma nota.
       const fila = f.r ? VEREDICTOS.find(([minimo]) => f.r >= minimo) : null;
       const [frase, de] = fila ? fila[1][azar(fila[1].length)] : [];
       $('f-veredicto').textContent = f.x ? '«' + f.x + '»' : frase ? '«' + frase + '»' : 'Falta ponerle nota.';
       $('f-de').textContent = f.x ? 'tu reseña' : frase ? 'lo mismo que dijiste de ' + de : '';
       const quedan = $('f-quedan');
-      quedan.replaceChildren(f.wl && !f.rw ? 'Quedan ' : 'La lista sigue en ', el('b', '', String(D.watchlist.length).padStart(6, '0')), f.wl && !f.rw ? ' por ver.' : '.');
+      quedan.replaceChildren();
+      // Desde cuándo estaba anotada y cuánto esperó.
+      if (f.wl && /^\d{4}-\d{2}-\d{2}$/.test(f.a || '')) {
+        const dias = Math.round((new Date(f.d + 'T12:00:00') - new Date(f.a + 'T12:00:00')) / 864e5);
+        const meses = Math.round(dias / 30.44);
+        const espero = !(dias >= 0) ? '' : dias === 0 ? ' La viste ese mismo día.'
+          : dias < 60 ? ' Esperó ' + dias + (dias === 1 ? ' día.' : ' días.')
+          : meses < 24 ? ' Esperó ' + meses + ' meses.'
+          : ' Esperó ' + Math.floor(meses / 12) + ' años' + (meses % 12 ? ' y ' + meses % 12 + (meses % 12 === 1 ? ' mes' : ' meses') : '') + '.';
+        quedan.append('La anotaste el ' + +f.a.slice(8, 10) + ' de ' + MESES[+f.a.slice(5, 7) - 1] + ' de ' + f.a.slice(0, 4) + '.' + espero, el('br'));
+      }
+      quedan.append(f.wl && !f.rw ? 'Quedan ' : 'La lista sigue en ', el('b', '', String(D.watchlist.length).padStart(6, '0')), f.wl && !f.rw ? ' por ver.' : '.');
       const anio = (f.d || '').slice(0, 4);
       const delAnio = anio && D.diario.filter(x => (x.d || '').slice(0, 4) === anio && x.d <= f.d).length;
       if (delAnio > 1) quedan.append(el('br'), 'Es la nº ' + delAnio + ' de ' + anio + '.');
