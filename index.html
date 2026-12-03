@@ -405,6 +405,9 @@
   .festejo .ficha { margin-top: 0; }
   .f-veredicto { margin: 16px 0 0; font: 700 clamp(22px, 2vw, 30px)/1.15 var(--mano); color: var(--papel); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .f-de { margin: 6px 0 0; font: 12px var(--mono); color: var(--gris); }
+  .f-nota { margin-top: 12px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  .f-nota b { font: 400 38px/1 var(--texto); letter-spacing: 3px; }
+  .f-veredicto { margin-top: 10px; }
   .f-quedan { margin: 18px 0 0; font: 13px/1.7 var(--mono); color: var(--gris); }
   .f-quedan b { color: var(--menta); font-weight: 700; background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
   .f-acciones { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 30px 22px; }
@@ -436,7 +439,9 @@
     .f-cuerpo { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 18px 16px 12px; }
     .f-cuerpo .poster { box-shadow: 4px 4px 0 var(--chicle); }
     .festejo h2 { font-size: 28px; }
-    .f-veredicto { font-size: 20px; margin-top: 12px; }
+    .f-veredicto { font-size: 20px; margin-top: 8px; }
+    .f-nota { margin-top: 8px; }
+    .f-nota b { font-size: 30px; letter-spacing: 2px; }
     .f-quedan { font-size: 12px; margin-top: 12px; }
     .f-acciones { padding: 10px 16px 18px; gap: 8px; }
     .f-acciones .random { flex: 1 1 100%; justify-content: center; }
@@ -707,6 +712,7 @@
         <div class="antetitulo" id="f-ante"></div>
         <h2 class="cartel" id="f-titulo"></h2>
         <div class="ficha" id="f-ficha"></div>
+        <div class="f-nota" id="f-nota"></div>
         <p class="f-veredicto" id="f-veredicto"></p>
         <p class="f-de" id="f-de"></p>
         <p class="f-quedan" id="f-quedan"></p>
