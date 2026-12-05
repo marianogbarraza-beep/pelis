@@ -574,6 +574,67 @@
     bizarras: ['Después no digas que no avisé', 'Mirá lo que encontré', 'Esto existe', 'Terror falopa', 'Una hermosa bizarreada'],
     estrenos: ['Recién salida', 'De las nuevas', 'Todavía calentita'],
   };
+
+  // ---------- fiestas: cuando se acerca una fecha, el Random se pone temático y avisa una vez por día
+  // Acá va cuándo cae cada una y qué dice. Qué películas trae se decide en actualizar.py (FIESTAS),
+  // con el mismo id. antes = cuántos días antes empieza el especial. Si dos coinciden, gana la de más arriba.
+  // efecto = [qué cae ('nieve' o un ícono), cuántos, 'sube' si en vez de caer sube].
+  const elDia = (mes, d) => a => [new Date(a, mes - 1, d, 12)];
+  const tercerDomingo = mes => a => [new Date(a, mes - 1, 15 + (7 - new Date(a, mes - 1, 15).getDay()) % 7, 12)];
+  const viernes13 = a => [...Array(12).keys()].map(m => new Date(a, m, 13, 12)).filter(d => d.getDay() === 5);
+  const FIESTAS = [
+    { id: 'viernes-13', nombre: 'Viernes 13', exe: 'viernes13.exe', icono: 'cuchillo', efecto: ['cuchillo', 14], fondo: 'var(--tomate)', sombra: 'var(--violeta)',
+      dias: viernes13, antes: 2, tipo: 'de asesinos sueltos', hoy: 'Es hoy',
+      frases: ['No vayas al campamento', 'No abras esa puerta', 'Corré', 'Terror falopa de viernes'], repetir: 'Los slashers se repiten, como sus secuelas.' },
+    { id: 'navidad', nombre: 'Navidad', exe: 'navidad.exe', icono: 'arbol', efecto: ['nieve', 60], fondo: 'var(--tomate)', sombra: 'var(--menta)',
+      dias: elDia(12, 25), antes: 24, tipo: 'navideñas', hoy: 'Feliz Navidad', vispera: 'Hoy es Nochebuena',
+      frases: ['Con pan dulce', 'Jo jo jo', 'Clásico de diciembre', 'Para ver con turrón', 'Navidad con 30 grados'], repetir: 'En diciembre se repite sin culpa.' },
+    { id: 'anio-nuevo', nombre: 'Año Nuevo', exe: 'fin_de_anio.exe', icono: 'copa', efecto: ['estrella', 30], fondo: 'var(--mostaza)', sombra: 'var(--chicle)',
+      dias: elDia(1, 1), antes: 6, tipo: 'de fin de año', hoy: 'Feliz año', vispera: 'Hoy se termina el año',
+      frases: ['Para cerrar el año', 'Con sidra', 'La última del año', 'Brindis y peli'], repetir: 'Cerrar el año con una conocida también vale.' },
+    { id: 'san-valentin', nombre: 'San Valentín', exe: 'san_valentin.exe', icono: 'corazon', efecto: ['corazon', 24, 'sube'], fondo: 'var(--chicle)', sombra: 'var(--tomate)',
+      dias: elDia(2, 14), antes: 7, tipo: 'románticas', hoy: 'Es hoy',
+      frases: ['Para ver de a dos', 'Con bombones', 'Cursi y a mucha honra', 'Lovely'], repetir: 'Las románticas aguantan otra vuelta.' },
+    { id: 'amigo', nombre: 'Día del Amigo', exe: 'dia_del_amigo.exe', icono: 'dos', efecto: ['estrella', 22], fondo: 'var(--cielo)', sombra: 'var(--chicle)',
+      dias: elDia(7, 20), antes: 6, tipo: 'de amigos', hoy: 'Es hoy',
+      frases: ['Para ver con la banda', 'Avisá por el grupo', 'Peli y picada'], repetir: 'Con amigos rinde el doble.' },
+    { id: 'nino', nombre: 'Día del Niño', exe: 'dia_del_nino.exe', icono: 'globo', efecto: ['globo', 20, 'sube'], fondo: 'var(--menta)', sombra: 'var(--cielo)',
+      dias: tercerDomingo(8), antes: 7, tipo: 'para toda la familia', hoy: 'Es hoy',
+      frases: ['Para el nene que llevás adentro', 'Con chocolatada', 'Suaveeeee'], repetir: 'A cualquier edad.' },
+    { id: 'halloween', nombre: 'Halloween', exe: 'halloween.exe', icono: 'calabaza', efecto: ['calabaza', 18], fondo: '#ff8a00', sombra: 'var(--violeta)',
+      dias: elDia(10, 31), antes: 16, tipo: 'de terror', hoy: 'Es hoy',
+      frases: ['Dulce o truco', 'Apagá la luz', 'No mires atrás', 'Terror falopa'], repetir: 'El susto ya lo conocés. Igual funciona.' },
+  ];
+  // Para probar o espiar: ?hoy=2027-10-20 simula esa fecha y ?fiesta=halloween abre esa aunque falte.
+  const HOY = (() => {
+    const m = /[?&]hoy=(\d{4})-(\d{2})-(\d{2})\b/.exec(location.search);
+    const d = m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date();
+    d.setHours(12, 0, 0, 0);
+    return d;
+  })();
+  const PEDIDA = (/[?&]fiesta=([\w-]+)/.exec(location.search) || [])[1];
+  const FIESTA = (() => {
+    for (const f of FIESTAS) {
+      const b = (D.fiestas || {})[f.id];
+      if (!b || !((b.l || []).length + (b.v || []).length + (b.e || []).length)) continue;
+      const cae = [...f.dias(HOY.getFullYear()), ...f.dias(HOY.getFullYear() + 1)].find(d => d >= HOY);
+      const faltan = Math.round((cae - HOY) / 864e5);
+      if (PEDIDA ? PEDIDA === f.id : faltan <= f.antes) return { ...f, faltan, temporada: f.id + '-' + cae.getFullYear(), bolsas: b };
+    }
+    return null;
+  })();
+  const POZO_FIESTA = !FIESTA ? [] : (() => {
+    const enLista = new Map(D.watchlist.map(p => [clave(p.t, p.y), p]));
+    return [
+      ...(FIESTA.bolsas.l || []).map(k => enLista.get(k)).filter(Boolean).map(p => ({ ...p, de: 'lista' })),
+      ...(FIESTA.bolsas.v || []).map(p => ({ ...p, de: 'vista' })),
+      ...(FIESTA.bolsas.e || []).map(p => ({ ...p, de: 'afuera' })),
+    ];
+  })();
+  const deFiesta = de => POZO_FIESTA.filter(p => p.de === de).length;
+  const cuentaFiesta = () => FIESTA.faltan === 0 ? FIESTA.hoy : FIESTA.faltan === 1 ? FIESTA.vispera || 'Es mañana' : 'Faltan ' + FIESTA.faltan + ' días';
+  let fiestaDe = '';   // de dónde salen: '' (de todos lados), 'lista', 'vista' o 'afuera'
+  if (FIESTA) FRASES.fiesta = FIESTA.frases;
   // De a dos: tira uno, tira el otro y al final se quedan con una (o decide la suerte).
   const duo = { activo: !!guardado.leer('duo', false), nombres: guardado.leer('nombres', null), turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null };
   const nom = i => (duo.nombres && duo.nombres[i]) || '';
@@ -621,6 +682,7 @@
       return b;
     };
     const nodos = [chip('Toda mi lista', VISTAS.watchlist.datos.length, modo === 'lista' && !genero.value, '', () => elegirGenero(''), 'pelicula')];
+    if (FIESTA) nodos.unshift(chip(FIESTA.nombre, POZO_FIESTA.length, modo === 'fiesta', 'fiesta', () => { fiestaDe = ''; preparar('fiesta'); }, FIESTA.icono));
     for (const [g, n] of GENEROS_LISTA) nodos.push(chip(GENEROS[g], n, modo === 'lista' && genero.value === g, '', () => elegirGenero(g)));
     if ((SORPRESAS.estrenos || []).length) nodos.push(chip('Estrenos', null, modo === 'estrenos', 'nueva', () => preparar('estrenos'), 'claqueta'));
     if ((SORPRESAS.buenas || []).length) nodos.push(chip('Sorprendeme', null, modo === 'buenas', 'afuera', () => preparar('buenas'), 'regalo'));
@@ -750,7 +812,10 @@
     const soloGenero = genero.value && !decada.value && !buscar.value.trim() && !duracion.value && !plats.size;
     const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
     $('r-entre').textContent =
-      modo === 'buenas' ? 'No está en tu lista ni la viste. Al público le gustó.'
+      modo === 'fiesta' ? (p.de === 'lista' ? 'Está en tu lista' + (/^\d{4}/.test(p.a || '') ? ' desde ' + p.a.slice(0, 4) : '') + '.'
+        : p.de === 'vista' ? (FAVORITAS.has(clave(p.t, p.y)) ? 'Es una de tus favoritas. ' : 'Ya la viste' + (p.r ? ' y le pusiste ' + estrellas(p.r) : '') + '. ') + FIESTA.repetir
+        : 'No está en tu lista ni la viste.')
+      : modo === 'buenas' ? 'No está en tu lista ni la viste. Al público le gustó.'
       : modo === 'bizarras' ? 'No está en tu lista ni la viste. ' + (DATOS_DE_NANO.length && !azar(3) ? 'Como dijiste de Killer Sofa: véanla con amigos después de comer galletas.' : 'Rara es seguro. Buena, no prometo nada.')
       : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
@@ -856,6 +921,7 @@
   }
   function escribirPista() {
     let t = 'Agarrá la cinta y tirala', s = 'Para cualquier lado, con la fuerza que quieras. Donde frene, esa es.';
+    if (modo === 'fiesta') s = 'Acá hay solo pelis ' + FIESTA.tipo + (fiestaDe ? '' : ': de tu lista, de las que ya viste y de afuera de tu lista') + '. Arriba elegís de dónde salen.';
     if (duo.activo && duo.fase === 'final') {
       t = '¿Con cuál se quedan?';
       s = 'Toquen la que quieran. Si no hay acuerdo, que decida la suerte.';
@@ -879,21 +945,101 @@
     frenar();
     clearTimeout(duo.sorteo);
     Object.assign(duo, { turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null });
-    const pozo = modo === 'lista' ? actuales : (SORPRESAS[modo] || []).filter(pasaExtras);
+    const pozo = modo === 'lista' ? actuales
+      : modo === 'fiesta' ? POZO_FIESTA.filter(p => (!fiestaDe || p.de === fiestaDe) && pasaExtras(p))
+      : (SORPRESAS[modo] || []).filter(pasaExtras);
     dibujarChips();
     pintarModo();
+    pintarFiesta();
     elegida = null;
     $('r-link').hidden = $('r-trailer').hidden = $('r-nuevo').hidden = true;
     $('r-final').hidden = true;
     $('r-nombres').hidden = true;
-    if (!pozo.length) { nadaQueMostrar(); return; }
+    if (!pozo.length) { nadaQueMostrar(); pararEfecto(); return; }
     pozoTotal = pozo.length;
     mezclar(pozo);
     if (!dlg.open) dlg.showModal();
+    if (modo !== 'fiesta') pararEfecto(); else if (!efecto.length) arrancarEfecto();
     medir();
     pintar(true);
     ($('r-nombres').hidden ? $('r-otra') : $('n-0')).focus({ preventScroll: true });
     invitar();
+  }
+
+  // ---------- El especial de la fiesta que toca: la banda de arriba, el sticker de la portada y el aviso
+  const avisoFiesta = () => { const a = guardado.leer('fiesta', {}); return FIESTA && a.temporada === FIESTA.temporada ? a : {}; };
+  function pintarFiesta() {
+    const es = modo === 'fiesta' && !!FIESTA;
+    $('r-banda').hidden = !es;
+    $('r-barra').textContent = es ? FIESTA.exe + ' · ' + cuentaFiesta().toLowerCase() : 'random.exe · donde frene, esa es';
+    if (!es) return;
+    $('r-banda-t').replaceChildren(ico(FIESTA.icono), 'Especial ' + FIESTA.nombre, ico(FIESTA.icono));
+    $('r-banda-s').textContent = cuentaFiesta() + '. Que salgan:';
+    const opciones = [['', 'Todas', POZO_FIESTA.length, 'Mezcla las tres'], ['lista', 'De mi lista', deFiesta('lista'), 'Las que tenés anotadas para ver'],
+      ['vista', 'Para repetir', deFiesta('vista'), 'Las que ya viste y te gustaron'], ['afuera', 'De afuera', deFiesta('afuera'), 'Pelis en general: ni están en tu lista ni las viste']];
+    $('r-de').replaceChildren(...opciones.filter(([de, , n]) => !de || n).map(([de, texto, n, ayuda]) => {
+      const b = el('button', '', texto);
+      b.type = 'button';
+      b.title = ayuda;
+      b.append(el('small', '', nf.format(n)));
+      b.setAttribute('aria-pressed', fiestaDe === de);
+      b.addEventListener('click', () => { fiestaDe = de; preparar(); });
+      return b;
+    }));
+    $('r-mudo').textContent = avisoFiesta().mudo ? 'Avisos apagados. Volver a prenderlos' : 'No avisarme más';
+  }
+  // Mientras el especial está abierto nieva (o caen calabazas, o suben corazones: lo que toque).
+  let efecto = [];
+  function pararEfecto() {
+    for (const a of efecto) a.cancel();
+    efecto = [];
+    $('r-efecto').replaceChildren();
+  }
+  function arrancarEfecto() {
+    pararEfecto();
+    if (quieto || !FIESTA || modo !== 'fiesta' || !dlg.open) return;
+    const capa = $('r-efecto'), marco = capa.getBoundingClientRect();
+    const [forma, cuantos, sube] = FIESTA.efecto;
+    const total = Math.round(cuantos * Math.min(1, 0.45 + marco.width / 1800));   // en pantallas chicas, menos
+    for (let i = 0; i < total; i++) {
+      const nieve = forma === 'nieve';
+      const s = nieve ? el('span') : ico(forma);
+      const lado = nieve ? 3 + azar(6) : 12 + azar(14);
+      if (!nieve) s.setAttribute('class', 'ico copo');
+      s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;opacity:' + (0.4 + Math.random() * 0.55).toFixed(2) + ';' +
+        (nieve ? 'background:#fff' : 'color:' + [FIESTA.fondo, FIESTA.sombra, 'var(--papel)'][azar(3)]);
+      capa.append(s);
+      const x = Math.random() * marco.width, T = (nieve ? 7000 : 9000) + azar(7000);
+      const arriba = 'translate(' + x + 'px,-30px)', abajo = 'translate(' + (x + azar(140) - 70) + 'px,' + (marco.height + 30) + 'px)';
+      // El retraso negativo hace que arranquen ya repartidos por toda la ventana.
+      efecto.push(s.animate(sube ? [{ transform: abajo }, { transform: arriba }] : [{ transform: arriba }, { transform: abajo }],
+        { duration: T, delay: -Math.random() * T, iterations: Infinity }));
+    }
+  }
+  function abrirFiesta() {
+    fiestaDe = '';
+    preparar('fiesta');
+  }
+  if (FIESTA) {
+    dlg.style.setProperty('--f-fondo', FIESTA.fondo);
+    const st = $('sorpresa-fiesta');
+    st.style.cssText = '--fondo:' + FIESTA.fondo + ';--sombra:' + FIESTA.sombra + ';--giro:-1.5deg';
+    st.replaceChildren(ico(FIESTA.icono), 'Especial ' + FIESTA.nombre, el('small', '', cuentaFiesta().toLowerCase() + ' · ' + nf.format(POZO_FIESTA.length) + ' pelis'));
+    st.hidden = false;
+    st.addEventListener('click', abrirFiesta);
+    $('r-mudo').addEventListener('click', () => {
+      guardado.poner('fiesta', { ...avisoFiesta(), temporada: FIESTA.temporada, mudo: !avisoFiesta().mudo });
+      pintarFiesta();
+    });
+    // Se abre sola la primera vez de cada día mientras dure la fiesta, salvo que la hayas apagado.
+    const hoy = HOY.toLocaleDateString('sv'), aviso = avisoFiesta();
+    if (PEDIDA || (!aviso.mudo && aviso.visto !== hoy)) {
+      setTimeout(() => {
+        if (document.querySelector('dialog[open]')) return;   // si hay un festejo abierto, queda para la próxima
+        guardado.poner('fiesta', { ...avisoFiesta(), temporada: FIESTA.temporada, visto: hoy });
+        abrirFiesta();
+      }, 950);
+    }
   }
 
   // ---------- De a dos
@@ -1053,9 +1199,9 @@
     else if (e.key === 'ArrowRight') correrHasta(Math.round(pos) + 1, 240);
     else if (e.key === 'ArrowLeft') correrHasta(Math.round(pos) - 1, 240);
   });
-  dlg.addEventListener('close', () => { frenar(); arrastre = null; clearTimeout(duo.sorteo); duo.sorteo = null; tiros = 0; });
+  dlg.addEventListener('close', () => { frenar(); arrastre = null; clearTimeout(duo.sorteo); duo.sorteo = null; tiros = 0; pararEfecto(); });
   pintarModo();
-  addEventListener('resize', () => { if (dlg.open && mezcla.length) { medir(); pintar(true); } });
+  addEventListener('resize', () => { if (dlg.open && mezcla.length) { medir(); pintar(true); if (efecto.length) arrancarEfecto(); } });
 
   // ---------- clip.exe: primo del de nano's internet. Habla poco y se calla con la ×.
   const clip = $('clip');
