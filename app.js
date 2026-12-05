@@ -1034,11 +1034,14 @@
     // Se abre sola la primera vez de cada día mientras dure la fiesta, salvo que la hayas apagado.
     const hoy = HOY.toLocaleDateString('sv'), aviso = avisoFiesta();
     if (PEDIDA || (!aviso.mudo && aviso.visto !== hoy)) {
-      setTimeout(() => {
-        if (document.querySelector('dialog[open]')) return;   // si hay un festejo abierto, queda para la próxima
+      // Si justo hay un festejo abierto, espera a que lo cierres. Si después abrís otra cosa, queda para la próxima.
+      const abrirSola = esperar => {
+        const otra = document.querySelector('dialog[open]');
+        if (otra) { if (esperar) otra.addEventListener('close', () => setTimeout(abrirSola, 450), { once: true }); return; }
         guardado.poner('fiesta', { ...avisoFiesta(), temporada: FIESTA.temporada, visto: hoy });
         abrirFiesta();
-      }, 950);
+      };
+      setTimeout(() => abrirSola(true), 950);
     }
   }
 
