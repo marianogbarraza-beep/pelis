@@ -375,6 +375,21 @@
   .extras:empty { display: none; }
   .grupo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .rotulo { font: 700 17px/1 var(--mano); color: var(--gris); margin-right: 2px; white-space: nowrap; }
+  /* ---------- Fiestas: cuando se acerca una fecha, el Random se viste para la ocasión */
+  .r-banda { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; padding: 9px 22px 7px; background: var(--f-fondo, var(--tomate)); color: #000; border-bottom: 2px solid #000; }
+  .r-banda b { font-size: 30px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .r-banda b .ico { width: .72em; height: .72em; margin: 0 .3em; vertical-align: -.02em; }
+  .r-banda span { font: 700 16px/1.25 var(--mano); }
+  .r-banda { align-items: center; }
+  .r-de { display: flex; flex-wrap: wrap; gap: 6px; }
+  .r-de button { border: 2px solid #000; background: none; color: #000; border-radius: 999px; padding: 2px 11px; font: 700 13px var(--texto); cursor: pointer; }
+  .r-de button small { font-weight: 400; margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .r-de button:hover { background: rgba(0, 0, 0, .15); }
+  .r-de button[aria-pressed="true"] { background: #000; color: var(--f-fondo, var(--tomate)); }
+  #r-mudo { margin-left: auto; border: 0; background: none; color: inherit; font: 12px var(--texto); text-decoration: underline; cursor: pointer; padding: 2px 0; }
+  .chip.fiesta { border-style: dashed; border-color: var(--f-fondo, var(--tomate)); }
+  .chip.fiesta[aria-pressed="true"] { background: var(--f-fondo, var(--tomate)); border-color: var(--f-fondo, var(--tomate)); }
+  .confeti .copo { position: absolute; left: 0; top: 0; margin: 0; }
   .chip.nueva { border-style: dashed; border-color: var(--menta); }
   .chip.nueva[aria-pressed="true"] { background: var(--menta); border-color: var(--menta); }
 
@@ -461,6 +476,11 @@
     .ticket-talon { width: 104px; font-size: 15px; }
     .ticket-talon b { font-size: 24px; }
     .sticker { height: 50px; font-size: 21px; padding: 0 16px; }
+    .r-banda { padding: 8px 14px 6px; }
+    .r-banda b { font-size: 23px; }
+    .r-banda span { font-size: 14px; }
+    #r-mudo { margin-left: 0; }
+    .r-de button { padding: 5px 11px; }
     .dato { margin-top: 22px; font-size: 16px; }
 
     .barra { position: static; }
@@ -554,6 +574,12 @@
   <symbol id="i-pelicula" viewBox="0 0 16 16"><rect x="2" y="1" width="3" height="2"/><rect x="2" y="5" width="3" height="2"/><rect x="2" y="9" width="3" height="2"/><rect x="2" y="13" width="3" height="2"/><rect x="11" y="1" width="3" height="2"/><rect x="11" y="5" width="3" height="2"/><rect x="11" y="9" width="3" height="2"/><rect x="11" y="13" width="3" height="2"/><rect x="6" y="1" width="4" height="6"/><rect x="6" y="9" width="4" height="6"/></symbol>
   <symbol id="i-orden" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="8" height="2"/><rect x="2" y="11" width="4" height="2"/></symbol>
   <symbol id="i-clip" viewBox="0 0 16 16"><rect x="5" y="1" width="6" height="2"/><rect x="3" y="3" width="2" height="10"/><rect x="11" y="3" width="2" height="8"/><rect x="5" y="13" width="4" height="2"/><rect x="9" y="5" width="2" height="8"/><rect x="7" y="5" width="2" height="2"/><rect x="6" y="7" width="2" height="4"/></symbol>
+  <symbol id="i-arbol" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/><rect x="5" y="5" width="6" height="2"/><rect x="4" y="7" width="8" height="2"/><rect x="3" y="9" width="10" height="2"/><rect x="2" y="11" width="12" height="2"/><rect x="7" y="13" width="2" height="2"/></symbol>
+  <symbol id="i-copa" viewBox="0 0 16 16"><rect x="3" y="1" width="10" height="2"/><rect x="4" y="3" width="8" height="2"/><rect x="5" y="5" width="6" height="2"/><rect x="6" y="7" width="4" height="1"/><rect x="7" y="8" width="2" height="4"/><rect x="4" y="12" width="8" height="2"/></symbol>
+  <symbol id="i-corazon" viewBox="0 0 16 16"><rect x="2" y="2" width="4" height="2"/><rect x="10" y="2" width="4" height="2"/><rect x="1" y="4" width="14" height="4"/><rect x="2" y="8" width="12" height="2"/><rect x="4" y="10" width="8" height="2"/><rect x="6" y="12" width="4" height="2"/><rect x="7" y="14" width="2" height="1"/></symbol>
+  <symbol id="i-cuchillo" viewBox="0 0 16 16"><rect x="8" y="1" width="1" height="1"/><rect x="7" y="2" width="3" height="7"/><rect x="4" y="9" width="8" height="2"/><rect x="7" y="11" width="2" height="4"/></symbol>
+  <symbol id="i-globo" viewBox="0 0 16 16"><rect x="5" y="1" width="6" height="2"/><rect x="4" y="3" width="8" height="5"/><rect x="5" y="8" width="6" height="2"/><rect x="7" y="10" width="2" height="1"/><rect x="7" y="11" width="1" height="2"/><rect x="8" y="13" width="1" height="2"/></symbol>
+  <symbol id="i-calabaza" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="3"/><rect x="4" y="4" width="8" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="6" y="6" width="4" height="2"/><rect x="12" y="6" width="2" height="2"/><rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="2"/><rect x="7" y="10" width="2" height="1"/><rect x="11" y="10" width="3" height="2"/><rect x="3" y="12" width="10" height="2"/></symbol>
   <symbol id="i-nota" viewBox="0 0 16 16"><rect x="3" y="1" width="8" height="2"/><rect x="3" y="1" width="2" height="14"/><rect x="3" y="13" width="10" height="2"/><rect x="11" y="3" width="2" height="12"/><rect x="6" y="6" width="4" height="1"/><rect x="6" y="8" width="4" height="1"/><rect x="6" y="10" width="3" height="1"/></symbol>
 </svg>
 
@@ -582,6 +608,7 @@
           </span>
         </button>
         <div class="otras">
+          <button class="sticker" id="sorpresa-fiesta" type="button" hidden></button>
           <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-regalo"/></svg>Sorprendeme<small>con algo de afuera</small></button>
           <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-ovni"/></svg>Algo bizarro<small>terror falopa y afines</small></button>
           <button class="sticker" id="sorpresa-estrenos" type="button" style="--fondo: var(--menta); --sombra: var(--tomate); --giro: 1.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-claqueta"/></svg>Estrenos<small>lo que salió hace poco</small></button>
@@ -652,12 +679,18 @@
 </div></footer>
 
 <dialog id="dlg-random" aria-labelledby="r-titulo">
-  <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg><span>random.exe · donde frene, esa es</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg><span id="r-barra">random.exe · donde frene, esa es</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
   <div class="elegida espera" id="r-caja">
     <div class="modo" role="group" aria-label="Cuántos eligen">
       <button type="button" id="m-uno" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-uno"/></svg>De a uno</button>
       <button type="button" id="m-dos" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-dos"/></svg>De a dos</button>
       <button type="button" id="m-nombres" hidden><svg class="ico" aria-hidden="true"><use href="#i-lapiz"/></svg>Nombres</button>
+    </div>
+    <div class="r-banda" id="r-banda" hidden>
+      <b class="cartel" id="r-banda-t"></b>
+      <span id="r-banda-s"></span>
+      <div class="r-de" id="r-de" role="group" aria-label="De dónde salen las películas"></div>
+      <button type="button" id="r-mudo"></button>
     </div>
     <div class="cinta" id="r-cinta">
       <div class="puntero" id="r-puntero"></div>
@@ -698,6 +731,7 @@
       <div class="chips" id="r-chips"></div>
       <div class="extras" id="r-extras"></div>
     </div>
+    <div class="confeti" id="r-efecto" aria-hidden="true"></div>
     <div class="confeti" id="confeti" aria-hidden="true"></div>
   </div>
 </dialog>
