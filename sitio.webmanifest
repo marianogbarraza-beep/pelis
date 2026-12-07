@@ -3,8 +3,8 @@
   "short_name": "Pelis",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0e0c12",
-  "theme_color": "#0e0c12",
+  "background_color": "#0b2fc0",
+  "theme_color": "#0b2fc0",
   "icons": [
     { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
