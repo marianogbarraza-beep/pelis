@@ -1385,7 +1385,7 @@
         a.href = enlace(e); a.target = '_blank'; a.rel = 'noopener';
         a.title = e.t + (cuando(e.d) ? ' · ' + cuando(e.d) : '');
         a.setAttribute('aria-label', e.t + (e.r ? ', ' + String(e.r).replace('.', ',') + ' de 5' : ''));
-        llenarPoster(caja, e, 140, 210);
+        llenarPoster(caja, e, 230, 345);
         a.append(caja, el('span', 'estrellas', estrellas(e.r)));
         return a;
       }));
@@ -1409,20 +1409,56 @@
   $('abrir-ayuda').addEventListener('click', () => $('dlg-ayuda').showModal());
   // La ayuda habla de archivos de la compu: en la versión de internet (celular) no va.
   if (/^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) $('abrir-ayuda').hidden = true;
-  document.querySelector('.pestanas').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b || b.dataset.vista === vista) return;
-    vista = b.dataset.vista;
-    llenarDecadas(); llenarOrden();
-    dibujar();
+  // ---------- el archivo: la lista completa (por ver, vistas y diario) queda cerrada hasta que la pedís
+  const barra = document.querySelector('.barra');
+  const archivoCerrado = () => document.body.classList.contains('archivo-cerrado');
+  $('carpetas').textContent = '// c:\\' + apodo + '\\pelis\\ · abrí una carpeta:';
+  function abrirArchivo(cual, llevar) {
+    const cerrado = archivoCerrado();
+    if (!cerrado && (!cual || cual === vista)) return;
+    document.body.classList.remove('archivo-cerrado');
+    if (cual && cual !== vista) {
+      vista = cual;
+      llenarDecadas(); llenarOrden();
+      dibujar();
+    } else moverPildora();
     if (H && vista === 'vistas') decirUnaVez('vistas', 'Promedio ★ ' + H.promedio.toFixed(1).replace('.', ',') + '. Las que tienen reseña tuya la muestran abajo, en verde.');
     if (H && vista === 'diario') decirUnaVez('diario', 'El ' + H.finde + '% del diario cae sábado o domingo. El día más flojo es el ' + DIAS[H.diaFlojo] + '.');
-    const barra = document.querySelector('.barra');
-    if (barra.getBoundingClientRect().top <= 0) window.scrollTo({ top: barra.offsetTop });
+    if (cerrado && llevar) barra.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+    else if (!cerrado && barra.getBoundingClientRect().top <= 0) window.scrollTo({ top: barra.offsetTop });
+  }
+  function cerrarArchivo() {
+    document.body.classList.add('archivo-cerrado');
+    barra.classList.remove('abierta');
+    $('ver-filtros').setAttribute('aria-expanded', 'false');
+    barra.scrollIntoView({ behavior: 'auto', block: 'end' });
+  }
+  document.querySelector('.pestanas').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) abrirArchivo(b.dataset.vista, true);
   });
+  $('cerrar-archivo').addEventListener('click', cerrarArchivo);
+  $('uv-diario').addEventListener('click', () => abrirArchivo('diario', true));
+  $('ver-lista').addEventListener('click', () => abrirArchivo('watchlist', true));
+
+  // ---------- recién anotadas: una sola fila con lo último que sumaste a la lista
+  function pintarEstante() {
+    const fila = $('recien');
+    $('estante').hidden = !D.watchlist.length;
+    if (!D.watchlist.length) return;
+    $('ver-lista').textContent = 'ver las ' + nf.format(D.watchlist.length) + ' →';
+    // Entran las que caben en una fila; solo se vuelve a armar si cambia cuántas caben.
+    const columnas = Math.max(2, getComputedStyle(fila).gridTemplateColumns.split(' ').filter(s => /px$/.test(s)).length);
+    const cuantas = Math.min(columnas <= 3 ? columnas * 2 : columnas, D.watchlist.length);   // en el celu, dos filas cortas
+    if (fila.childElementCount === cuantas) return;
+    fila.replaceChildren(...VISTAS.watchlist.datos.slice(0, cuantas).map((p, n) => tarjeta(p, n)));
+  }
+  let esperaEstante;
+  addEventListener('resize', () => { clearTimeout(esperaEstante); esperaEstante = setTimeout(pintarEstante, 150); });
+  pintarEstante();
   for (const [nodo, id] of [[buscar, 'lupa'], [genero, 'pelicula'], [duracion, 'reloj'], [plataforma, 'tv'], [decada, 'calendario'], [nota, 'estrella'], [orden, 'orden']]) fondoIcono(nodo, id);
   let espera;
-  buscar.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(dibujar, 120); });
+  buscar.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { dibujar(); if (buscar.value.trim()) abrirArchivo(); }, 120); });
   decada.addEventListener('change', dibujar);
   duracion.addEventListener('change', dibujar);
   plataforma.addEventListener('change', () => {
