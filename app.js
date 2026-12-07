@@ -53,6 +53,8 @@
     leer(k, def) { try { const v = JSON.parse(localStorage.getItem('pelis.' + k)); return v ?? def; } catch (e) { return def; } },
     poner(k, v) { try { localStorage.setItem('pelis.' + k, JSON.stringify(v)); } catch (e) { /* sin memoria igual funciona */ } },
   };
+  // Los sonidos se fabrican en sonidos.js. Si ese archivo falta, la página anda igual, callada.
+  const son = (...a) => { if (window.SONIDO) window.SONIDO.tocar(...a); };
   // La primera vez del día la página arranca como un VHS: pantalla azul, PLAY y la barra de tracking.
   // Es un segundo y no tapa los clics. Con ?vhs en la dirección sale siempre (para probarla).
   {
@@ -65,6 +67,7 @@
       v.setAttribute('aria-hidden', 'true');
       v.addEventListener('animationend', e => { if (e.animationName === 'vhs-sale') v.remove(); });
       document.body.append(v);
+      son('vhs');   // solo suena si el navegador ya deja (casi siempre pide un clic antes)
       setTimeout(() => v.remove(), 2600);
     }
   }
@@ -219,7 +222,7 @@
     n.textContent = apodo.toUpperCase() + '’S';
     if (n.getComputedTextLength() > 240) { n.setAttribute('textLength', '240'); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }
-  $('logo').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
+  $('logo').addEventListener('click', e => { e.preventDefault(); son('timbre'); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
   // Modo noche: el botón de la luna pasa por auto (de 20 a 7 se pone sola), siempre y nunca.
   // Cómo arranca la página lo decide tema.js, que se carga antes que todo.
   {
@@ -237,8 +240,22 @@
       modoNoche = orden[(orden.indexOf(modoNoche) + 1) % 3];
       guardado.poner('noche', modoNoche);
       pintarNoche();
+      son(document.documentElement.classList.contains('noche') ? 'noche' : 'dia');
     });
     pintarNoche();
+  }
+  // El parlante: prende y apaga todos los sonidos. Queda guardado en este aparato.
+  {
+    const S = window.SONIDO, b = $('sonido');
+    if (!S || !S.hay) b.hidden = true;
+    else {
+      const rotularSonido = () => {
+        rotular(b, S.prendido ? 'parlante' : 'mudo', 'sonido: ' + (S.prendido ? 'sí' : 'no'));
+        b.title = S.prendido ? 'Apagar los sonidos' : 'Prender los sonidos';
+      };
+      b.addEventListener('click', () => { S.cambiar(); rotularSonido(); });
+      rotularSonido();
+    }
   }
   $('contador').textContent = String(D.watchlist.length).padStart(6, '0');
   {
@@ -732,6 +749,7 @@
   let pista = null;     // el meneo que invita a agarrarla
   let celdaTic = 0, ultimoTic = 0;
   let tiros = 0;        // cuántas veces seguidas tiraste sin cerrar la ventana
+  let pasito = false;   // la última corrida fue de una sola celda
 
   const peli = i => mezcla[((i % mezcla.length) + mezcla.length) % mezcla.length];
   const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
@@ -824,8 +842,10 @@
   // El puntero se sacude cada vez que pasa una película, como la lengüeta de una ruleta.
   function tic(dir) {
     const ahora = performance.now();
-    if (quieto || ahora - ultimoTic < 45) return;
+    if (ahora - ultimoTic < 45) return;
+    son('tic', ahora - ultimoTic);
     ultimoTic = ahora;
+    if (quieto) return;
     puntero.animate([{ transform: 'rotate(' + (dir * -26) + 'deg)' }, { transform: 'rotate(0deg)' }], { duration: 170, easing: 'ease-out' });
   }
   function pararPista() { if (pista) { pista.cancel(); pista = null; } }
@@ -918,6 +938,8 @@
       rotular($('r-otra'), 'flechas', 'Tirar otra vez');
     }
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
+    // El premio suena según lo que salió: el género de la peli, o la fiesta si es del especial.
+    son('premio', pasito ? 'corto' : modo === 'fiesta' && FIESTA ? FIESTA.id : (elegida.g || [])[0]);
     if (quieto) return;
     h.el.animate([{ scale: '1.18' }, { scale: '1' }], { duration: 440, easing: 'cubic-bezier(.2,1.6,.4,1)' });
     confeti();
@@ -925,6 +947,7 @@
   // Lleva la cinta hasta `destino` en T milisegundos, frenando de a poco.
   function correrHasta(destino, T) {
     frenar();
+    pasito = T < 600;   // un toque o una flechita: suena la caja sola, sin la fanfarria
     if (duo.activo && duo.nombres == null) tomarNombres();   // tiraron sin tocar "Listo": valen los nombres escritos
     anunciar(peli(destino));
     for (const h of huecos) h.el.classList.remove('gano');
@@ -953,6 +976,7 @@
   function lanzar(v) {
     if (!mezcla.length) return;
     const T = limitar(1100 + 430 * Math.abs(v), 1300, 4400);
+    son('tiron', Math.abs(v));
     let destino = Math.round(pos + (v * T / 4) / paso);
     if (destino === Math.round(pos)) destino += v < 0 ? -1 : 1;
     correrHasta(destino, T);
@@ -970,6 +994,7 @@
     $('r-entre').textContent = 'Con esa combinación no quedó nada. Probá sacando algún filtro.';
     $('r-otra').hidden = true;
     caja.className = 'elegida revelada';
+    son('nada');
     if (!dlg.open) dlg.showModal();
   }
   // Mezcla el pozo y deja la cinta quieta en el principio.
@@ -1012,7 +1037,14 @@
   }
   // Abre el Random con la cinta mezclada y quieta, esperando que la tiren.
   function preparar(nuevoModo) {
-    if (typeof nuevoModo === 'string') modo = nuevoModo;
+    if (typeof nuevoModo === 'string') {
+      // Cada sorpresa tiene su entrada: la cortina de la fiesta, el regalo, el plato volador, la claqueta.
+      if (nuevoModo !== modo || !dlg.open) {
+        if (nuevoModo === 'fiesta' && FIESTA) son('fiesta', FIESTA.id);
+        else if (nuevoModo !== 'lista') son({ buenas: 'regalo', bizarras: 'ovni', estrenos: 'claqueta' }[nuevoModo]);
+      }
+      modo = nuevoModo;
+    }
     if (modo === 'lista' && vista !== 'watchlist') { vista = 'watchlist'; llenarDecadas(); llenarOrden(); dibujar(); }
     frenar();
     clearTimeout(duo.sorteo);
@@ -1190,7 +1222,9 @@
       for (const n of document.querySelectorAll('h1 .hoy, #random-hero, .uv-etiqueta, .estante-cab h2, .est-cartel')) { fijar(n); n.append(mudo(figura('adorno', 0))); }
       if (A.gota) for (const n of document.querySelectorAll('h1 .hoy, .uv-etiqueta, .estante-cab h2, .est-cartel, .pestanas button')) { fijar(n); n.append(mudo(el('i', 'f-gota'))); }
       // 4. Uno grande que baila al lado de "Recién anotadas", guardas que desfilan y tres blinkies más.
-      document.querySelector('.estante-cab').append(mudo(figura('f-figura', 0)));
+      const bailarin = mudo(figura('f-figura', 0));
+      bailarin.addEventListener('click', () => son('fiesta', FIESTA.id));   // tocalo y canta
+      document.querySelector('.estante-cab').append(bailarin);
       for (const sigue of [document.querySelector('.barra'), document.querySelector('footer')]) sigue.before(mudo(el('div', 'f-cenefa')));
       document.querySelector('.blinkies').prepend(...[FIESTA.nombre, anuncio, FIESTA.frases[0]].map(t => el('span', 'blinkie b-f', t)));
       // 5. Íconos sueltos que titilan en los bordes de la portada y del salón.
@@ -1247,6 +1281,7 @@
   function cambiarModo(dos) {
     duo.activo = dos;
     guardado.poner('duo', dos);
+    son(dos ? 'dos' : 'uno');
     preparar();
   }
   $('m-uno').addEventListener('click', () => cambiarModo(false));
@@ -1300,6 +1335,7 @@
     let k = 0;
     const salto = () => {
       finalistas.forEach((b, n) => b.classList.toggle('luz', n === k % 2));
+      son('salto', k);
       k++;
       duo.sorteo = k < saltos ? setTimeout(salto, 70 + 18 * k) : setTimeout(() => coronar(gana, true), 420);
     };
@@ -1318,6 +1354,7 @@
     $('r-nuevo').hidden = true;
     $('r-link').hidden = $('r-trailer').hidden = false;
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) { /* no importa */ } }
+    son('corona');
     if (!quieto) confeti(finalistas[n]);
   }
   finalistas.forEach((b, n) => b.addEventListener('click', () => { if (!duo.sorteo && duo.fase !== 'tiros') coronar(n, false); }));
@@ -1347,6 +1384,7 @@
     const giraba = frenar();
     try { cinta.setPointerCapture(e.pointerId); } catch (err) { /* sin captura igual funciona */ }
     cinta.classList.add('agarrada');
+    son('agarrar');
     arrastre = { id: e.pointerId, x: e.clientX, pos0: pos, muestras: [[e.timeStamp, e.clientX]], movido: 0, giraba, clase: caja.className };
   });
   cinta.addEventListener('pointermove', e => {
@@ -1384,8 +1422,9 @@
   cinta.addEventListener('pointerup', soltar);
   cinta.addEventListener('pointercancel', soltar);
 
-  $('random').addEventListener('click', () => preparar('lista'));
-  $('random-hero').addEventListener('click', () => preparar('lista'));
+  // El botón grande es un vale: al tocarlo se corta el ticket.
+  $('random').addEventListener('click', () => { son('ticket'); preparar('lista'); });
+  $('random-hero').addEventListener('click', () => { son('ticket'); preparar('lista'); });
   $('r-otra').addEventListener('click', botonPrincipal);
   dlg.addEventListener('keydown', e => {
     if (!cintaLibre() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input')) return;
@@ -1403,6 +1442,7 @@
   function decir(texto, ms) {
     $('clip-t').textContent = texto;
     clip.hidden = false;
+    son('clip');
     clip.style.animation = 'none'; void clip.offsetWidth; clip.style.animation = '';
     clearTimeout(relojClip);
     relojClip = setTimeout(() => { clip.hidden = true; }, ms || 10000);
@@ -1449,6 +1489,7 @@
       if (paso === KONAMI.length) {
         paso = 0;
         const crt = document.documentElement.classList.toggle('crt');
+        son('crt');
         decir(crt ? 'MODO CRT ACTIVADO. 640×480, 60 Hz, dolor de cabeza incluido.' : 'Modo CRT apagado. Tus ojos agradecen.');
       }
       if (e.key.length !== 1) return;
@@ -1531,7 +1572,7 @@
       if (!quieto) setTimeout(() => { if (dlgF.open) confeti($('f-poster'), $('f-confeti')); }, 380);
     }
     $('f-ok').addEventListener('click', () => {
-      if (n < cola.length - 1) { n++; pintarFestejo(); if (!quieto) confeti($('f-poster'), $('f-confeti')); }
+      if (n < cola.length - 1) { n++; pintarFestejo(); son('papelitos'); if (!quieto) confeti($('f-poster'), $('f-confeti')); }
       else dlgF.close();
     });
     $('f-random').addEventListener('click', () => { dlgF.close(); preparar('lista'); });
@@ -1601,6 +1642,27 @@
   // ---------- eventos
   for (const d of document.querySelectorAll('dialog')) {
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); });
+    // Cada ventana suena al abrirse y al cerrarse: el festejo con corneta, el error con su acorde.
+    new MutationObserver(() => son(!d.open ? 'cerrar' : { 'dlg-festejo': 'festejo', 'dlg-error': 'error' }[d.id] || 'abrir')).observe(d, { attributes: true, attributeFilter: ['open'] });
+  }
+  // El resto de los clics: las cajas de las pelis hacen ruido a estuche, los filtros dan cada uno su nota
+  // y cualquier otro botón o enlace, un clic de plástico. Si ya sonó algo por ese clic, no se pisa.
+  document.addEventListener('click', e => {
+    const n = e.target.closest ? e.target.closest('a, button, summary, select') : null;
+    if (!n || n.id === 'sonido' || !window.SONIDO || window.SONIDO.reciente(60)) return;
+    if (n.matches('.chip, #r-de button')) son('chip', semilla(n.textContent));
+    else son(n.matches('a') && n.querySelector('.poster') ? 'estuche' : 'clic');
+  });
+  document.addEventListener('change', e => { if (e.target.matches('select, input[type=checkbox]')) son('chip', semilla(e.target.value || 'x')); });
+  // Con mouse, además: cada caja de la estantería hace ruido al salir, los botones grandes hacen un
+  // roce al pasarles por arriba (como en los sitios en Flash) y la guirnalda se toca como un xilofón.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointerover', e => {
+      const n = e.target.closest ? e.target.closest('.carta, .sticker, #random-hero, .pestanas button, .f-luces i') : null;
+      if (!n || (e.relatedTarget && n.contains(e.relatedTarget))) return;
+      if (n.matches('.f-luces i')) son('luz', [...n.parentNode.children].indexOf(n), FIESTA ? FIESTA.id : '');
+      else son(n.matches('.carta') ? 'caja' : 'roce');
+    }, { passive: true });
   }
   $('abrir-ayuda').addEventListener('click', () => $('dlg-ayuda').showModal());
   // La ayuda habla de archivos de la compu: en la versión de internet (celular) no va.
@@ -1613,6 +1675,7 @@
     const cerrado = archivoCerrado();
     if (!cerrado && (!cual || cual === vista)) return;
     document.body.classList.remove('archivo-cerrado');
+    son('pasillo');
     if (cual && cual !== vista) {
       vista = cual;
       llenarDecadas(); llenarOrden();
@@ -1654,7 +1717,7 @@
   pintarEstante();
   for (const [nodo, id] of [[buscar, 'lupa'], [genero, 'pelicula'], [duracion, 'reloj'], [plataforma, 'tv'], [decada, 'calendario'], [nota, 'estrella'], [orden, 'orden']]) fondoIcono(nodo, id);
   let espera;
-  buscar.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(() => { dibujar(); if (buscar.value.trim()) abrirArchivo(); }, 120); });
+  buscar.addEventListener('input', () => { son('tecla'); clearTimeout(espera); espera = setTimeout(() => { dibujar(); if (buscar.value.trim()) abrirArchivo(); }, 120); });
   decada.addEventListener('change', dibujar);
   duracion.addEventListener('change', dibujar);
   plataforma.addEventListener('change', () => {
