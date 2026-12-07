@@ -328,11 +328,22 @@
       ruido(t + 0.2, 1.3, { tipo: 'highpass', f: 4500, vol: 0.035, a: 0.2 });
       ruido(t + 0.6, 0.12, { f: 3000, q: 4, vol: 0.06 });
     },
+    // Los recuerdos: el disparo de la cámara, el motorcito que saca la foto y una cajita de música de cinta gastada (tiembla un poco).
+    recuerdo: t => {
+      ruido(t, 0.03, { tipo: 'highpass', f: 3200, vol: 0.18 }); tono(180, t, 0.05, { hasta: 90, vol: 0.12 });
+      ruido(t + 0.06, 0.4, { f: 650, hasta: 1500, q: 2.6, vol: 0.07, a: 0.05 });
+      for (const [m, d] of [[76, 0.5], [72, 0.68], [79, 0.86], [84, 1.1]]) {
+        tono(hz(m), t + d, 1.2, { vol: 0.08, eco: 0.3, vib: [4.5, hz(m) * 0.007] });
+        tono(hz(m) * 2.76, t + d, 0.5, { vol: 0.028 });
+      }
+    },
+    // Pasar a otro recuerdo: la foto que se desliza y una notita.
+    foto: (t, i = 0) => { ruido(t, 0.07, { tipo: 'highpass', f: 1600, hasta: 4400, vol: 0.12, a: 0.015 }); tono(hz([84, 79, 88, 81][i % 4]), t + 0.05, 0.6, { vol: 0.06, eco: 0.25, vib: [4.5, 8] }); },
   };
 
   // Los sonidos cortitos (clics, tics, roces) se suben para que no los tapen las fanfarrias.
   const NIVEL = { clic: 2, roce: 3, chip: 2, tecla: 2, tic: 2.5, agarrar: 2.5, tiron: 3, caja: 2.2, estuche: 3, salto: 3, uno: 2.5, dos: 1.4, claqueta: 3,
-    noche: 2.5, dia: 2.5, abrir: 1.5, cerrar: 1.5, clip: 1.6, luz: 2, ticket: 1.5, vhs: 1.6, crt: 1.3, papelitos: 1.3, pasillo: 1.2 };
+    noche: 2.5, dia: 2.5, abrir: 1.5, cerrar: 1.5, clip: 1.6, luz: 2, ticket: 1.5, vhs: 1.6, crt: 1.3, papelitos: 1.3, pasillo: 1.2, foto: 1.8 };
 
   function tocar(nombre, a, b) {
     ultimo = performance.now();
