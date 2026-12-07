@@ -9,6 +9,7 @@
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="manifest" href="sitio.webmanifest">
 <title>¿Qué vemos hoy?</title>
+<script src="tema.js" charset="utf-8"></script>
 <style>
   /* Idea: el videoclub de Nano's Internet, una página personal del 2001. Carteles en Impact,
      notas en Comic Sans, datos de sistema en Courier y ventanas de Windows 98. La paleta de
@@ -113,7 +114,7 @@
     transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega 1.2s cubic-bezier(.2, .8, .2, 1) backwards; }
   @keyframes llega { from { transform: rotateX(0deg) rotateY(-89deg); } }
   .est-fondo { position: absolute; inset: 0 -10px; transform: translateZ(calc(var(--prof) * -1));
-    background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 22%, transparent 48%, rgba(0, 0, 0, .4) 54%, transparent 74%), radial-gradient(circle, rgba(0, 0, 0, .4) 1.5px, transparent 2px) 0 0 / 18px 18px, #0a2496; }
+    background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 22%, transparent 48%, rgba(0, 0, 0, .4) 54%, transparent 74%), radial-gradient(circle, rgba(0, 0, 0, .4) 1.5px, transparent 2px) 0 0 / 18px 18px, var(--estante-fondo); }
   .est-lado { position: absolute; top: 0; bottom: 0; width: var(--prof); background: linear-gradient(90deg, #d8d4c4, #a9a594); }
   .est-lado.a { right: calc(100% + 10px); transform-origin: 100% 50%; transform: rotateY(-90deg); }
   .est-lado.b { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #c9c5b5, #8f8b7c); }
@@ -127,7 +128,9 @@
   .repisa + .repisa { margin-top: 5px; }
   .repisa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--prof); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(0deg, #f6f2e4, #b0ac9b); }
   .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 19px); height: var(--prof); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #8f8b7c, #55524a); }
-  .carta { position: relative; display: block; width: var(--caja); text-decoration: none; transform-style: preserve-3d; transform-origin: 50% 100%; transform: translateZ(-14px);
+  /* El enlace se queda quieto en su lugar (así el clic nunca se escapa); lo que sale del estante es la caja de adentro. */
+  .carta { position: relative; display: block; width: var(--caja); text-decoration: none; transform-style: preserve-3d; }
+  .c3d { position: relative; display: block; pointer-events: none; transform-style: preserve-3d; transform-origin: 50% 100%; transform: translateZ(-14px);
     animation: cae .6s var(--rebote) calc(.95s + var(--n) * 70ms) backwards; transition: transform .32s var(--rebote); }
   .carta .poster { border-radius: 2px; }
   .c-izq, .c-der, .c-arr { position: absolute; background-color: var(--color); }
@@ -135,8 +138,8 @@
     writing-mode: vertical-rl; padding: 8px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--tinta); font: 400 13px/26px var(--cartel); text-transform: uppercase; letter-spacing: .03em; }
   .c-der { top: 0; bottom: 0; left: 100%; width: var(--gr); transform-origin: 0 50%; transform: rotateY(90deg); background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)); }
   .c-arr { left: 0; right: 0; bottom: 100%; height: var(--gr); transform-origin: 50% 100%; transform: rotateX(90deg); background-image: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)); }
-  .carta.torcida { rotate: -5deg; transform-origin: 0 100%; }   /* alguien la guardó apurado */
-  .carta:hover, .carta:focus-visible { transform: translateZ(74px) translateY(-6px) rotateY(27deg); }
+  .carta.torcida .c3d { rotate: -5deg; transform-origin: 0 100%; }   /* alguien la guardó apurado */
+  .carta:hover .c3d, .carta:focus-visible .c3d { transform: translateZ(74px) translateY(-6px) rotateY(27deg); }
 
   /* ---------- Barra fija */
   .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
@@ -505,7 +508,7 @@
     --sala: #050c3a; --panel: #0a1a70; --panel-2: #132a94; --linea: #2c47b6;
     --papel: #fffbea; --gris: #b6c3f6; --tinta: #071366;
     --mostaza: #ffcc00; --tomate: #ff3b2f; --menta: #fff1a0; --cielo: #8adaff; --chicle: #ff5fa8;
-    --azul: #0a2aa8; --hoja: #f6f2e3; --lapicera: #1c35c8; --sello: #d4001f; --tira: 26px;
+    --azul: #0a2aa8; --hoja: #f6f2e3; --piso: #08145a; --estante-fondo: #0a2496; --lapicera: #1c35c8; --sello: #d4001f; --tira: 26px;
     --alfombra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.17'%3E%3Cpath d='M20 40q12-18 24 0t24 0t24 0' stroke='%23ffcc00'/%3E%3Cpath d='M170 30l22 36h-44z' stroke='%23ff5fa8'/%3E%3Ccircle cx='60' cy='150' r='10' stroke='%238adaff'/%3E%3Cpath d='M130 140l14 14l14-14l14 14l14-14' stroke='%23fff'/%3E%3Cpath d='M30 220l26-10' stroke='%23ff5fa8'/%3E%3Crect x='190' y='190' width='22' height='22' transform='rotate(20 201 201)' stroke='%23ffcc00'/%3E%3Ccircle cx='120' cy='70' r='4' fill='%23fff' stroke='none'/%3E%3Ccircle cx='230' cy='120' r='4' fill='%23ffcc00' stroke='none'/%3E%3Cpath d='M100 230q10-14 20 0t20 0' stroke='%238adaff'/%3E%3C/svg%3E");
   }
   html { scrollbar-color: #2c47b6 var(--sala); }
@@ -557,7 +560,7 @@
   .marquesina { background: var(--mostaza); border-top: 0; color: var(--azul); text-shadow: none; padding: 9px 0 8px; box-shadow: inset 0 3px 0 #fff3b0; }
   .tira span:nth-child(3n) { color: #b3001b; text-shadow: none; }
   .tira span:nth-child(4n) { color: #000; text-shadow: none; }
-  .salon { position: relative; padding-top: 66px; background: linear-gradient(180deg, rgba(5, 12, 58, .2), var(--sala) 94%), var(--alfombra), #08145a; }
+  .salon { position: relative; padding-top: 66px; background: linear-gradient(180deg, rgba(5, 12, 58, .2), var(--sala) 94%), var(--alfombra), var(--piso); }
   .salon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: radial-gradient(circle at 14px 0, var(--mostaza) 12.5px, #d9a300 13px 14px, transparent 14.5px) 0 0 / 28px 14px repeat-x; }
 
   /* Lo último que viste: el comprobante de devolución, en papel continuo y con sello */
@@ -566,8 +569,8 @@
   @keyframes imprime { from { clip-path: inset(-40px -40px 100% -40px); } to { clip-path: inset(-40px); } }
   .uv::before { content: ""; position: absolute; inset: 0; z-index: 0;
     background:
-      radial-gradient(circle at 50% 50%, #08145a calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) left top / var(--tira) var(--tira) repeat-y,
-      radial-gradient(circle at 50% 50%, #08145a calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) right top / var(--tira) var(--tira) repeat-y,
+      radial-gradient(circle at 50% 50%, var(--piso) calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) left top / var(--tira) var(--tira) repeat-y,
+      radial-gradient(circle at 50% 50%, var(--piso) calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) right top / var(--tira) var(--tira) repeat-y,
       repeating-linear-gradient(180deg, #c5bfa6 0 4px, transparent 4px 8px) var(--tira) 0 / 1px 100% no-repeat,
       repeating-linear-gradient(180deg, #c5bfa6 0 4px, transparent 4px 8px) calc(100% - var(--tira)) 0 / 1px 100% no-repeat,
       repeating-linear-gradient(180deg, transparent 0 32px, rgba(20, 70, 200, .07) 32px 64px),
@@ -634,6 +637,26 @@
   .f-cuerpo .poster { box-shadow: 7px 7px 0 var(--mostaza); }
   .clip { box-shadow: 5px 5px 0 var(--tomate); }
 
+  /* ---------- Modo noche: el local cerrado, con el cartel de neón prendido. Lo activa tema.js (de 20 a 7 o con el botón de la luna). */
+  html.noche { --sala: #01030f; --panel: #070d33; --panel-2: #0e1850; --linea: #1d2c7c; --gris: #9ba9e8; --hoja: #d4cfbd; --piso: #030821; --estante-fondo: #06104f; scrollbar-color: #1d2c7c var(--sala); }
+  html.noche .hero { background:
+      radial-gradient(1px 1px at 20px 30px, #fff 50%, transparent 51%) 0 0 / 320px 300px, radial-gradient(1px 1px at 90px 140px, #fff 50%, transparent 51%) 0 0 / 320px 300px,
+      radial-gradient(1.5px 1.5px at 160px 60px, var(--cielo) 50%, transparent 51%) 0 0 / 320px 300px, radial-gradient(1px 1px at 230px 190px, #fff 50%, transparent 51%) 0 0 / 320px 300px,
+      radial-gradient(2px 2px at 300px 100px, var(--menta) 50%, transparent 51%) 0 0 / 320px 300px, radial-gradient(1px 1px at 60px 240px, #fff 50%, transparent 51%) 0 0 / 320px 300px,
+      radial-gradient(ellipse 46% 60% at 24% 36%, rgba(255, 204, 0, .17), transparent 70%), linear-gradient(180deg, #050b38, #020620); }
+  html.noche .wa { color: #fff7cf; text-shadow: 0 0 3px #fff, 0 0 10px var(--mostaza), 0 0 26px var(--mostaza), 0 0 58px rgba(255, 204, 0, .55); }
+  html.noche h1 .hoy { background: none; color: #ffe1f0; box-shadow: 0 0 0 3px #ff9fcb, 0 0 16px 3px var(--chicle), inset 0 0 14px rgba(255, 95, 168, .55); text-shadow: 0 0 4px #fff, 0 0 12px var(--chicle), 0 0 28px var(--chicle); }
+  html.noche .logo svg { filter: drop-shadow(0 0 10px rgba(255, 204, 0, .7)); }
+  html.noche .logo path { fill: #030821; }
+  html.noche .est-escena { background: radial-gradient(ellipse at 50% 46%, rgba(255, 241, 160, .16), transparent 66%); }
+  html.noche .marquesina { background: #d9ad00; box-shadow: inset 0 3px 0 #f2d766; }
+  html.noche .salon::before { background-image: radial-gradient(circle at 14px 0, #d9ad00 12.5px, #a88500 13px 14px, transparent 14.5px); }
+  html.noche .sticker { box-shadow: 4px 4px 0 var(--sombra), 0 0 22px -4px var(--fondo); }
+  html.noche .ticket { filter: drop-shadow(7px 7px 0 var(--tomate)) drop-shadow(0 0 16px rgba(255, 204, 0, .35)); }
+  html.noche body.archivo-cerrado .pestanas button, html.noche body.archivo-cerrado .pestanas button[aria-selected="true"] { background: #dcd8c8; }
+  html.noche .estante .tarjeta::after { border-bottom-color: #cfcbbb; }
+  html.noche .cinta, html.noche .final { background: #01030f; }
+
   /* ---------- Adornos de fiesta: los pone app.js (ADORNOS) cuando hay un especial en curso. Colores en --f-*. */
   body.fiesta .hero { position: relative; }
   .f-tope { overflow: hidden; white-space: nowrap; background: var(--f-fondo); color: #000; border-bottom: 3px solid #000; padding: 6px 0 3px; font: 400 20px/1 var(--cartel); text-transform: uppercase; }
@@ -665,6 +688,9 @@
   .f-cielo { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
   .f-cielo > * { position: absolute; left: 0; top: 0; margin: 0; }
   .f-cielo > .f-estela { margin: 0; }
+  /* Copos de nieve: redondos y con el borde difuso. Tamaño, desenfoque y caída los pone app.js (nevar). */
+  .copo-n { position: absolute; top: 0; border-radius: 50%; background: radial-gradient(circle, #fff 42%, rgba(255, 255, 255, .7) 58%, rgba(255, 255, 255, 0) 72%); pointer-events: none; }
+  .f-navidad .f-gota { filter: drop-shadow(0 2px 0 #b9cdf5); }
 
   /* La primera vez del día, la página arranca como un VHS: pantalla azul, PLAY y la barra de tracking */
   .vhs { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; display: flex; justify-content: space-between; align-items: flex-start; padding: 6vh 6vw;
@@ -856,6 +882,7 @@
   <symbol id="i-cuchillo" viewBox="0 0 16 16"><rect x="8" y="1" width="1" height="1"/><rect x="7" y="2" width="3" height="7"/><rect x="4" y="9" width="8" height="2"/><rect x="7" y="11" width="2" height="4"/></symbol>
   <symbol id="i-globo" viewBox="0 0 16 16"><rect x="5" y="1" width="6" height="2"/><rect x="4" y="3" width="8" height="5"/><rect x="5" y="8" width="6" height="2"/><rect x="7" y="10" width="2" height="1"/><rect x="7" y="11" width="1" height="2"/><rect x="8" y="13" width="1" height="2"/></symbol>
   <symbol id="i-calabaza" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="3"/><rect x="4" y="4" width="8" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="6" y="6" width="4" height="2"/><rect x="12" y="6" width="2" height="2"/><rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="2"/><rect x="7" y="10" width="2" height="1"/><rect x="11" y="10" width="3" height="2"/><rect x="3" y="12" width="10" height="2"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 16 16"><rect x="6" y="1" width="5" height="2"/><rect x="4" y="3" width="4" height="2"/><rect x="3" y="5" width="3" height="6"/><rect x="4" y="11" width="4" height="2"/><rect x="6" y="13" width="6" height="2"/><rect x="11" y="11" width="3" height="2"/></symbol>
   <symbol id="i-nota" viewBox="0 0 16 16"><rect x="3" y="1" width="8" height="2"/><rect x="3" y="1" width="2" height="14"/><rect x="3" y="13" width="10" height="2"/><rect x="11" y="3" width="2" height="12"/><rect x="6" y="6" width="4" height="1"/><rect x="6" y="8" width="4" height="1"/><rect x="6" y="10" width="3" height="1"/></symbol>
 </svg>
 
@@ -873,6 +900,7 @@
       <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
+      <button id="noche" type="button"></button>
       <button id="adornos" type="button" hidden></button>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
       <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
