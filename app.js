@@ -1345,12 +1345,55 @@
     });
     $('f-random').addEventListener('click', () => { dlgF.close(); preparar('lista'); });
 
+    // Lo último que cargaste en Letterboxd queda destacado en la portada, con las anteriores al lado.
+    const ult = D.diario.find(x => x.d) || D.vistas[0];
+    if (ult) {
+      const k = clave(ult.t, ult.y);
+      const ficha = D.vistas.find(v => clave(v.t, v.y) === k) || {};
+      const p = { ...ficha, ...ult, r: ult.r || ficha.r };   // del diario: fecha y nota; de las vistas: reseña y ♥
+      const dias = /^\d{4}-\d{2}-\d{2}$/.test(p.d || '') ? Math.round((HOY - new Date(p.d + 'T12:00:00')) / 864e5) : 0;
+      $('uv-cuando').textContent = (cuando(p.d) ? 'la viste ' + cuando(p.d) : 'la última que cargaste') + (p.rw ? ' · otra vez' : '')
+        + (dias >= 10 ? ' · hace ' + dias + ' días que no cargás nada' : '');
+      $('uv-titulo').textContent = p.t;
+      $('uv-poster').href = $('uv-link').href = enlace(p);
+      llenarPoster($('uv-poster'), p, 230, 345, true);
+      const nota = $('uv-nota');
+      if (p.r) nota.replaceChildren(el('b', 'estrellas', estrellas(p.r)), String(p.r).replace('.', ',') + ' de 5');
+      else nota.replaceChildren('todavía sin nota');
+      if (p.y) nota.append(' · ' + p.y);
+      if (p.l) nota.append(' · ', el('span', 'like', '♥'));
+      // Tu reseña si la escribiste; si no, lo que dijiste de otra con la misma nota (siempre la misma frase para esta peli).
+      const fila = p.r ? VEREDICTOS.find(([minimo]) => p.r >= minimo) : null;
+      const [frase, de] = fila ? fila[1][semilla(p.t) % fila[1].length] : [];
+      $('uv-dijo').textContent = p.x ? '«' + p.x + '»' : frase ? '«' + frase + '»' : '';
+      $('uv-dijo').hidden = !p.x && !frase;
+      $('uv-de').textContent = p.x ? 'tu reseña' : frase ? 'lo mismo que dijiste de ' + de : '';
+      const suyos = festejos.filter(f => clave(f.t, f.y) === k);
+      $('uv-festejo').hidden = !suyos.length;
+      $('uv-festejo').addEventListener('click', () => abrirFestejo(suyos.slice(0, 1)));
+      // Las cinco anteriores del diario, sin repetir película.
+      const antes = [], ya = new Set([k]);
+      for (const e of D.diario) {
+        const ke = clave(e.t, e.y);
+        if (ya.has(ke)) continue;
+        ya.add(ke);
+        antes.push(e);
+        if (antes.length === 5) break;
+      }
+      $('uv-antes').replaceChildren(...antes.map(e => {
+        const a = el('a'), caja = el('div', 'poster');
+        a.href = enlace(e); a.target = '_blank'; a.rel = 'noopener';
+        a.title = e.t + (cuando(e.d) ? ' · ' + cuando(e.d) : '');
+        a.setAttribute('aria-label', e.t + (e.r ? ', ' + String(e.r).replace('.', ',') + ' de 5' : ''));
+        llenarPoster(caja, e, 140, 210);
+        a.append(caja, el('span', 'estrellas', estrellas(e.r)));
+        return a;
+      }));
+      $('uv-antes-caja').hidden = !antes.length;
+      $('uv').hidden = false;
+    }
+
     if (festejos.length) {
-      const f = festejos[0];
-      const u = $('ultima');
-      u.replaceChildren('✓ lo último que cargaste: ', el('b', '', f.t + (f.r ? ' ' + estrellas(f.r) : '')), ' · ', el('u', '', 'ver festejo'));
-      u.hidden = false;
-      u.addEventListener('click', () => abrirFestejo(festejos.slice(0, 5)));
       // Sale solo una vez por aparato, y solo si la carga es de estos días.
       const hechos = new Set(guardado.leer('festejados', []));
       const forzar = /[?&]festejo\b/.test(location.search);
