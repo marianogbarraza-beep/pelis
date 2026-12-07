@@ -108,10 +108,11 @@
      Es un mueble en 3D de verdad: laterales, techo, fondo, tablas con profundidad y cada caja con su lomo,
      su tapa y su parte de arriba. Entra girando y después acompaña al mouse (app.js mueve --ry, --rx y --luz).
      Al pasar el mouse por un lomo, esa caja sale del estante y gira para mostrar la tapa (app.js le pone la clase
-     "afuera": espera un instante antes de sacarla y la deja afuera mientras el mouse siga sobre su tapa).
+     "afuera" en el acto y la deja afuera mientras el mouse siga sobre su lomo o su tapa). Los estantes no van
+     llenos: quedan huecos, alguna caja recostada y un cartelito de "alquilada".
      Ojo: nada de overflow, opacity, filter ni clip-path en la cadena del 3D, porque lo aplastan. */
   .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 30px 10px 60px; }
-  .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .22); --hueco: calc(var(--alto) * .1); --fondo: calc(var(--alto) * .6667); --prof: calc(var(--fondo) + 16px); --pared: 12px;
+  .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .14); --hueco: calc(var(--alto) * .3); --fondo: calc(var(--alto) * .6); --prof: calc(var(--fondo) + 16px); --pared: 12px;
     --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --ry: 30deg; --rx: -7deg; --luz: -.2;
     position: relative; width: max-content; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--prof) / -2); transform: rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega 1.2s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -133,44 +134,71 @@
   .est-lado.d { left: calc(100% + var(--pared)); transform-origin: 0 50%; transform: rotateY(90deg); background: var(--mueble-sombra); }
   .est-techo { position: absolute; left: calc(var(--pared) * -1); right: calc(var(--pared) * -1); top: calc(var(--pared) * -1); height: var(--prof); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, var(--mueble-luz), #2a59ee); }
   /* Cada estante: las cajas apoyadas en una tabla amarilla. */
-  .repisa { position: relative; display: flex; align-items: flex-end; gap: var(--hueco); padding: 16px calc(var(--hueco) * .8) 0; border-bottom: 9px solid #e0b100; transform-style: preserve-3d; }
+  .repisa { position: relative; display: flex; align-items: flex-end; gap: var(--hueco); padding: 16px calc(var(--lomo) * .7) 0; border-bottom: 9px solid #e0b100; transform-style: preserve-3d; }
   .repisa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--prof); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(0deg, #ffd83a, #b98e00); }
   .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; transform: translateZ(-3px); background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent); pointer-events: none; }
   /* El enlace se queda quieto en su lugar (así el clic nunca se escapa); lo que sale del estante es la caja de adentro. */
   /* Va 3 px adelante del estante: si queda en el mismo plano que el mueble, el navegador a veces no sabe cuál de los dos está bajo el mouse. */
   .carta { position: relative; display: block; flex: none; width: var(--lomo); height: var(--alto); text-decoration: none; transform-style: preserve-3d; transform: translateZ(3px); }
   /* Sale derecho y recién afuera gira; al volver, primero se endereza y después entra. */
-  .c3d { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; translate: 0 0 -5px; rotate: y 0deg; scale: 1;
-    animation: guarda .5s cubic-bezier(.2, .8, .3, 1) calc(.75s + var(--n) * 26ms) backwards;
-    transition: rotate .26s ease-in, scale .26s ease-in, translate .3s ease-in-out .18s; }
+  .c3d { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; translate: 0 0 var(--z, -5px); rotate: y 0deg; scale: 1;
+    animation: guarda .5s cubic-bezier(.2, .8, .3, 1) calc(.75s + var(--n) * 40ms) backwards;
+    transition: rotate .2s ease-in, scale .2s ease-in, translate .24s ease-in-out .1s, transform .26s ease-out .22s; }
+  /* La recostada: gira sobre su esquina de abajo hasta tocar a la vecina (--cae dice para qué lado). El enlace no se inclina, así el mouse no la pierde. */
+  .carta.cae { --tumbo: translate(calc(var(--lomo) * .5 * var(--cae)), calc(var(--alto) * .5)) rotate(calc(15deg * var(--cae))) translate(calc(var(--lomo) * -.5 * var(--cae)), calc(var(--alto) * -.5)); }
+  .carta.cae .c3d { transform: var(--tumbo); }
+  .carta.cae::after { content: ""; position: absolute; inset: 0; transform: translateZ(1px) var(--tumbo); }   /* para que el mouse también la agarre donde se la ve */
   @keyframes guarda { from { translate: 0 0 calc(var(--fondo) * 1.5); } }
   /* Se corre un poco a la izquierda para que la tapa quede justo debajo del mouse: lo que ves es lo que abrís al hacer clic. */
-  .carta.afuera .c3d, .carta:focus-visible .c3d { translate: calc(var(--fondo) * -.42) calc(var(--alto) * -.04) calc(var(--fondo) + 54px); rotate: y 56deg; scale: 1.28;
-    transition: translate .34s cubic-bezier(.2, .8, .3, 1), rotate .44s cubic-bezier(.3, 1.25, .5, 1) .2s, scale .44s ease-out .2s; }
+  .carta.afuera .c3d, .carta:focus-visible .c3d { translate: calc(var(--fondo) * -.42) calc(var(--alto) * -.04) calc(var(--fondo) + 54px); rotate: y 56deg; scale: 1.28; transform: none;
+    transition: translate .24s cubic-bezier(.2, .8, .3, 1), rotate .34s cubic-bezier(.3, 1.25, .5, 1) .07s, scale .34s ease-out .07s, transform .14s ease-out; }
+  /* Los lugares vacíos y el cartelito que queda en uno de ellos. */
+  .vacio { position: relative; flex: none; width: var(--lomo); height: var(--alto); transform-style: preserve-3d; }
+  .alquilada b { position: absolute; left: 50%; bottom: 0; translate: -50% 0; padding: calc(var(--alto) * .05) calc(var(--alto) * .035) calc(var(--alto) * .04); background: #fffbea; color: #d4202a; border: 2px solid #d4202a;
+    font: 700 calc(var(--alto) * .062)/1 var(--mono); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; transform-origin: 50% 100%; transform: translateZ(calc(var(--fondo) * -.45)) rotateX(-14deg) rotateY(-10deg) rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
   /* Mientras está afuera, la tapa agarra el mouse: podés moverte por arriba sin que salte otra, y el clic abre esa. */
   .carta.afuera .c-tapa { pointer-events: auto; cursor: pointer; }
-  /* El lomo: lo que se ve en el estante. Lleva una franja del póster, el título de arriba abajo y el año en la etiqueta. */
-  .c-lomo { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; background: var(--color); color: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 2px 0 0 rgba(255, 255, 255, .22); }
-  .c-lomo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .28) 45%, rgba(0, 0, 0, .7)), var(--franja, none) center / auto 100% no-repeat; }
-  .c-lomo b { position: relative; flex: 1; min-height: 0; writing-mode: vertical-rl; padding: 7px 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 calc(var(--lomo) * .5)/var(--lomo) var(--cartel); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
-  .c-lomo i { position: relative; flex: none; width: 100%; padding: 3px 0 2px; text-align: center; background: #fffbea; color: #071366; font: 700 calc(var(--lomo) * .27)/1 var(--mono); font-style: normal; letter-spacing: -.04em; }
-  /* Para que no sean todos iguales: lomo de color liso, negro con franja y blanco con franja. */
-  .c-lomo.liso::before { background: linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 30%, rgba(0, 0, 0, .25)); }
-  .c-lomo.liso { color: var(--tinta); }
-  .c-lomo.liso b { text-shadow: none; }
-  .c-lomo.negro { background: #0c0c12; border-top: calc(var(--alto) * .09) solid var(--color); }
-  .c-lomo.negro::before { background: linear-gradient(90deg, rgba(255, 255, 255, .14), transparent 40%); }
-  .c-lomo.blanco { background: #f1ecdc; color: #101a4f; border-top: calc(var(--alto) * .09) solid var(--color); }
-  .c-lomo.blanco::before { background: linear-gradient(90deg, transparent 60%, rgba(0, 0, 0, .14)); }
-  .c-lomo.blanco b { text-shadow: none; }
-  .c-lomo.blanco i { background: var(--color); color: var(--tinta); }
-  /* La tapa (el póster) va en el costado izquierdo de la caja; la otra cara y la de arriba, lisas. */
-  .c-tapa { position: absolute; left: 0; top: 0; width: var(--fondo); height: 100%; transform-origin: 0 50%; transform: translateZ(calc(var(--fondo) * -1)) rotateY(-90deg); }
-  .c-tapa .poster { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 1px; }
-  .c-der { position: absolute; left: 100%; top: 0; width: var(--fondo); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .5), rgba(0, 0, 0, .5)), var(--color); }
-  .c-arr { position: absolute; left: 0; top: 0; width: 100%; height: var(--fondo); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, .28)), var(--color); }
-  .c-lomo.negro ~ .c-arr { background: #24242e; }
-  .c-lomo.blanco ~ .c-arr { background: #fffdf2; }
+  /* Las cajas tienen las medidas de un VHS de verdad (alto 1, tapa .6, lomo .14) y vienen en tres estuches:
+     plástico blanco, plástico negro y cartón (el lomo lleva una franja del póster). */
+  .carta { --plastico: #f2eee1; --letra: #14141c; }
+  .carta.negra { --plastico: #17171d; --letra: #f2eee1; }
+  .carta.carton { --plastico: color-mix(in srgb, var(--color) 55%, #0b0b12); --letra: #fff; }
+  /* El lomo: lo que se ve en el estante. De arriba abajo: la marquita, la etiqueta con el título y el género, el código de barras y el año. */
+  .c-lomo { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--plastico); color: var(--letra); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4), inset 2px 0 0 rgba(255, 255, 255, .25), inset -2px 0 2px rgba(0, 0, 0, .18); }
+  .carta.carton .c-lomo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .25) 45%, rgba(0, 0, 0, .65)), var(--franja, none) center / auto 100% no-repeat; }
+  .l-marca { position: relative; flex: none; padding: calc(var(--lomo) * .2) 0 calc(var(--lomo) * .14); text-align: center; background: var(--color); color: var(--tinta); font: italic 700 calc(var(--lomo) * .34)/1 Arial, Helvetica, sans-serif; letter-spacing: -.06em; }
+  .l-papel { position: relative; flex: 1; min-height: 0; margin: calc(var(--lomo) * .14) calc(var(--lomo) * .09); padding: calc(var(--lomo) * .2) 0; writing-mode: vertical-rl; background: var(--papel-l, #fffdf4); color: #14141c; box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
+  .l-papel b, .l-papel em { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .l-papel b { font: 400 calc(var(--lomo) * .5)/calc(var(--lomo) * .56) var(--cartel); text-transform: uppercase; letter-spacing: .04em; }
+  .l-papel em { font: 700 calc(var(--lomo) * .2)/calc(var(--lomo) * .26) var(--mono); font-style: normal; text-transform: uppercase; opacity: .75; }
+  .carta.carton .l-papel { background: none; color: #fff; box-shadow: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .85); }
+  .l-barras { position: relative; flex: none; height: calc(var(--alto) * .075); margin: 0 calc(var(--lomo) * .16) calc(var(--lomo) * .14); border: solid #fffdf4; border-width: 2px 1px; background: repeating-linear-gradient(180deg, #111 0 1px, #fffdf4 1px 3px, #111 3px 5px, #fffdf4 5px 6px, #111 6px 7px, #fffdf4 7px 9px, #111 9px 10px, #fffdf4 10px 11px); }
+  .c-lomo i { position: relative; flex: none; padding: 3px 0 2px; text-align: center; background: var(--color); color: var(--tinta); font: 700 calc(var(--lomo) * .36)/1 var(--mono); font-style: normal; letter-spacing: -.08em; }
+  /* La tapa va en el costado izquierdo de la caja: el póster entero dentro del estuche y, abajo, la faja de alquiler. */
+  .c-tapa { position: absolute; left: 0; top: 0; width: var(--fondo); height: 100%; display: flex; flex-direction: column; padding: calc(var(--alto) * .022); gap: calc(var(--alto) * .016); background: var(--plastico); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .16);
+    transform-origin: 0 50%; transform: translateZ(calc(var(--fondo) * -1)) rotateY(-90deg); }
+  .c-tapa .poster { flex: none; width: 100%; border-radius: 1px; }
+  .t-faja { flex: 1; min-height: 0; display: flex; align-items: center; gap: 5%; padding: 0 5%; overflow: hidden; background: #fffdf4; color: #14141c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+  .t-faja b { flex: none; padding: .1em .3em .05em; background: #14141c; color: #fffdf4; font: italic 700 calc(var(--alto) * .05)/1 Arial, Helvetica, sans-serif; letter-spacing: -.04em; }
+  .t-faja small { flex: 1; min-width: 0; font: 700 calc(var(--alto) * .03)/1.15 var(--mono); text-transform: uppercase; letter-spacing: -.03em; }
+  .t-barras { flex: none; width: 24%; height: 62%; background: repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 3px, #111 3px 5px, transparent 5px 6px, #111 6px 7px, transparent 7px 9px, #111 9px 10px, transparent 10px 11px); }
+  /* La pegatina del videoclub, que no todas tienen. */
+  .t-pegatina { position: absolute; right: 5%; top: 3.5%; width: calc(var(--alto) * .17); height: calc(var(--alto) * .17); display: grid; place-items: center; padding: 6%; border-radius: 50%; rotate: 12deg; background: var(--mostaza); color: var(--azul); border: 1px dashed var(--azul); outline: 2px solid var(--mostaza);
+    font: 700 calc(var(--alto) * .029)/1 var(--mono); font-style: normal; text-align: center; text-transform: uppercase; letter-spacing: -.05em; box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
+  .t-pegatina.roja { background: #e8242e; color: #fff; border-color: #fff; outline-color: #e8242e; }
+  .c-der { position: absolute; left: 100%; top: 0; width: var(--fondo); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .45)), var(--plastico); }
+  .c-arr { position: absolute; left: 0; top: 0; width: 100%; height: var(--fondo); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), var(--plastico); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+  /* El casete, guardado adentro: cuando la caja ya salió y giró, asoma por arriba. Dos rollos, la ventanita y la etiqueta con el título. */
+  .c-cinta { position: absolute; left: 10%; top: 4%; width: calc(var(--fondo) * .86); height: 92%; transform-style: preserve-3d; transform-origin: 0 50%; transform: translateZ(calc(var(--fondo) * -.93)) rotateY(-90deg); translate: 0 0; transition: translate .16s ease-in; border-radius: 2px;
+    background: radial-gradient(circle calc(var(--alto) * .105) at 50% 21%, #f4f4f6 0 30%, #3a3a44 32% 40%, #d9d9de 42% 86%, #55555f 88% 97%, transparent 100%),
+      radial-gradient(circle calc(var(--alto) * .105) at 50% 79%, #f4f4f6 0 30%, #3a3a44 32% 40%, #d9d9de 42% 86%, #55555f 88% 97%, transparent 100%),
+      linear-gradient(#34343f, #34343f) 50% 50% / 66% 86% no-repeat, linear-gradient(90deg, #1d1d24, #121217); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .c-cinta::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--lomo) * .8); transform-origin: 50% 0; transform: rotateX(-90deg); background: #2a2a33; }
+  .c-cinta::after { content: attr(data-t); position: absolute; left: 14%; right: 14%; top: 36%; bottom: 36%; padding: 6% 0; overflow: hidden; writing-mode: vertical-rl; text-align: center; white-space: nowrap; text-overflow: ellipsis; background: var(--color); color: var(--tinta); border: 2px solid var(--mostaza); outline: 2px solid #fffdf4;
+    font: 400 calc(var(--alto) * .05)/calc(var(--fondo) * .86 * .68) var(--cartel); text-transform: uppercase; }
+  .k-canto { position: absolute; left: 100%; top: 0; width: calc(var(--lomo) * .8); height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; transform-origin: 0 50%; transform: rotateY(90deg); background: #17171d; }
+  .k-canto b { writing-mode: vertical-rl; padding: calc(var(--alto) * .03) 0; max-height: 78%; overflow: hidden; white-space: nowrap; background: #fffdf4; color: #3a2fc0; font: 700 calc(var(--lomo) * .4)/calc(var(--lomo) * .56) var(--mono); letter-spacing: -.04em; }
+  .carta.afuera .c-cinta, .carta:focus-visible .c-cinta { translate: 0 calc(var(--alto) * -.36); transition: translate .34s cubic-bezier(.2, .8, .3, 1) .3s; }
   /* ---------- Barra fija */
   .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
   .barra .ancho { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
