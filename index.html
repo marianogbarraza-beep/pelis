@@ -712,8 +712,13 @@
   .estante .tarjeta .titulo { margin-top: 28px; }
   /* La cartelera: lo que se estrena el jueves en los cines de Argentina (lo trae actualizar.py). */
   .cartelera .estante-cab h2 { background: var(--tomate); color: #fff; box-shadow: 4px 4px 0 var(--mostaza); rotate: 1deg; }
-  .ct-dia { background: var(--mostaza); color: var(--azul); font-size: 13px; line-height: 1.05; text-align: center; rotate: -8deg; }
-  .ct-dia b { display: block; font: 400 24px/.9 var(--cartel); }
+  .ct-dia { align-content: center; background: var(--mostaza); color: var(--azul); font-size: 12px; line-height: 1; text-align: center; rotate: -8deg; }
+  .ct-dia b { display: block; font: 400 24px/.86 var(--cartel); }
+  .ct-celda { min-width: 0; }
+  .ct-entradas { display: inline-flex; align-items: center; margin-top: 9px; padding: 5px 9px 4px; background: var(--mostaza); color: var(--azul); font: 700 11px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; box-shadow: 3px 3px 0 var(--tomate); }
+  .ct-entradas:hover, .ct-entradas:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--tomate); }
+  .ct-entradas:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--tomate); }
+  .ct-entradas .ico { margin-right: .4em; }
   .ct-luego { margin-top: 44px; }
   .ct-luego > .salon-r { margin-bottom: 20px; font-size: 14px; color: var(--papel); }
   .ct-luego > .salon-r b { color: var(--mostaza); }
