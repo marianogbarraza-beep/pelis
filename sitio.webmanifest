@@ -1,11 +1,22 @@
 {
+  "id": "./",
   "name": "¿Qué vemos hoy?",
   "short_name": "Pelis",
+  "description": "Mi videoclub: lo que quiero ver, lo que ya vi y lo que se estrena.",
+  "lang": "es-AR",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b2fc0",
   "theme_color": "#0b2fc0",
   "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-app.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Random: ¿qué vemos hoy?", "short_name": "Random", "url": "./?random", "icons": [{ "src": "icono-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Buscar una peli", "short_name": "Buscar", "url": "./?buscar", "icons": [{ "src": "icono-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
