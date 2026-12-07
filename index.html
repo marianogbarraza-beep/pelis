@@ -102,18 +102,18 @@
   .otras { display: flex; gap: 18px; flex-wrap: wrap; }
   .sticker small { display: block; font: 700 13px/1 var(--mano); text-transform: none; margin-top: 1px; }
 
-  /* Abanico de pósters */
-  .abanico { position: relative; height: clamp(260px, 24vw, 430px); }
-  .carta {
-    position: absolute; top: 50%; left: calc(6% + var(--n) * 17%); width: clamp(130px, 11.5vw, 250px);
-    translate: 0 -50%; rotate: var(--r); border-radius: 10px; overflow: hidden; text-decoration: none;
-    box-shadow: 0 18px 40px -18px #000; z-index: var(--z);
-    animation: reparte .7s var(--rebote) calc(.25s + var(--n) * 80ms) both, flota 6s ease-in-out calc(1.2s + var(--n) * .5s) infinite alternate;
-    transition: rotate .25s var(--rebote), scale .25s var(--rebote), box-shadow .2s;
-  }
-  .carta:hover, .carta:focus-visible { rotate: 0deg; scale: 1.1; z-index: 9; box-shadow: 8px 8px 0 var(--color); }
-  @keyframes reparte { from { opacity: 0; translate: 60vw -50%; rotate: 40deg; } }
-  @keyframes flota { to { transform: translateY(-10px); } }
+  /* Estantería de la portada: diez de la lista, de frente, en dos estantes. Caen de a una y se sacan con el mouse. */
+  .abanico { --caja: clamp(78px, 7.2vw, 160px); justify-self: center; width: max-content; border-inline: 10px solid #ece8da;
+    background: radial-gradient(circle, rgba(0, 0, 0, .35) 1.5px, transparent 2px) 0 0 / 18px 18px, #0a2496; box-shadow: 0 30px 40px -22px rgba(0, 0, 0, .7); }
+  .est-cartel { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; background: var(--mostaza); color: var(--azul); padding: 8px 14px 5px; font-size: 24px; line-height: 1; }
+  .est-cartel small { font: 11px var(--mono); text-transform: lowercase; letter-spacing: 0; }
+  .repisa { display: flex; gap: 12px; padding: 18px 16px 0; border-bottom: 14px solid #ece8da; box-shadow: 0 5px 0 #a9a594, 0 22px 18px -10px rgba(0, 0, 0, .65); }
+  .repisa + .repisa { margin-top: 5px; }
+  .carta { position: relative; display: block; width: var(--caja); border-radius: 4px 4px 0 0; overflow: hidden; text-decoration: none; transform-origin: 50% 100%;
+    animation: cae .6s var(--rebote) calc(.3s + var(--n) * 70ms) backwards; transition: transform .22s var(--rebote), box-shadow .18s; }
+  .carta .poster { border-radius: 0; }
+  .carta.torcida { rotate: -5deg; transform-origin: 0 100%; }   /* alguien la guardó apurado */
+  .carta:hover, .carta:focus-visible { transform: translateY(-14px) rotate(var(--giro)); box-shadow: 6px 6px 0 var(--color); z-index: 2; }
 
   /* ---------- Barra fija */
   .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
@@ -491,7 +491,13 @@
 
   /* La pared del local, con la luz del tubo que cae desde arriba */
   .hero { background: radial-gradient(ellipse 55% 90% at 28% -10%, rgba(255, 255, 255, .2), transparent 70%), linear-gradient(180deg, #0b2fc0, #0a28a8 55%, #081e88); background-size: auto; }
-  .arriba .logo { color: var(--mostaza); }
+  /* El logo: un ticket azul con el nombre en amarillo, como los carteles de los videoclubes */
+  .arriba .logo { display: inline-flex; align-items: center; gap: 14px; color: var(--mostaza); }
+  .logo svg { height: clamp(62px, 4.4vw, 92px); width: auto; overflow: visible; rotate: -3deg; filter: drop-shadow(4px 4px 0 var(--tomate)); transition: rotate .25s var(--rebote); }
+  .logo:hover svg { rotate: 2deg; }
+  .logo path { fill: var(--tinta); stroke: var(--mostaza); stroke-width: 6; }
+  .logo-n { font: italic 400 62px var(--cartel); fill: var(--mostaza); text-transform: uppercase; }
+  .logo-v { font: 700 14px var(--texto); letter-spacing: 4px; fill: #fff; text-transform: uppercase; }
   .osd { color: #fff; font-weight: 700; white-space: nowrap; }
   .osd .ico { margin-right: .3em; animation: titila 1s steps(2) infinite; }
   .osd b { color: #fff; font-weight: 700; }
@@ -729,6 +735,7 @@
     /* Videoclub en el celu */
     :root { --tira: 18px; }
     .osd { display: none; }
+    .logo svg { height: 50px; }
     h1.wordart::after { height: 10px; background-size: 36px 10px, 18px 10px; background-image: radial-gradient(circle at 9px 5px, #fffbe0 0 3px, var(--mostaza) 3.5px 4px, transparent 4.5px), radial-gradient(circle at 9px 5px, #8a7620 0 3.5px, transparent 4px); }
     @keyframes luces { to { background-position: 18px 0, 0 0; } }
     .otras { gap: 26px 14px; }
@@ -791,7 +798,14 @@
 
 <header class="hero">
   <div class="ancho arriba">
-    <a class="logo" href="#" id="logo">nano://videoclub <small>est. on earth</small></a>
+    <a class="logo" href="#" id="logo" aria-label="El videoclub, volver arriba">
+      <svg viewBox="0 0 300 104" aria-hidden="true">
+        <path d="M14 4H286a10 10 0 0 1 10 10V39a13 13 0 0 0 0 26V90a10 10 0 0 1-10 10H14a10 10 0 0 1-10-10V65a13 13 0 0 0 0-26V14a10 10 0 0 1 10-10Z"/>
+        <text class="logo-n" id="logo-nombre" x="150" y="63" text-anchor="middle">NANO'S</text>
+        <text class="logo-v" x="150" y="88" text-anchor="middle">★ VIDEOCLUB ★</text>
+      </svg>
+      <small>est. on earth</small>
+    </a>
     <div class="sys">
       <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
       <span>por ver <b class="contador" id="contador">000000</b></span>
@@ -822,7 +836,9 @@
       </div>
       <button class="dato" id="dato" type="button" title="Otro dato" aria-live="polite"></button>
     </div>
-    <div class="abanico" id="abanico"></div>
+    <div class="abanico" id="abanico">
+      <div class="est-cartel cartel"><span>De tu lista</span><small>cambian cada vez que entrás</small></div>
+    </div>
   </div>
   <div class="marquesina" aria-hidden="true"><div class="tira" id="tira"></div></div>
 </header>
