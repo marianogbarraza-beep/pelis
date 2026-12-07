@@ -350,10 +350,33 @@
       const caja = el('div', 'poster');
       llenarPoster(caja, p, 230, 345, true);
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
-      a.append(caja);
+      // Las otras caras de la caja: el lomo con el título, el costado y la tapa de arriba.
+      const caras = [el('span', 'c-izq', p.t), el('span', 'c-der'), el('span', 'c-arr')];
+      for (const c of caras) c.setAttribute('aria-hidden', 'true');
+      a.append(caja, ...caras);
       repisa.append(a);
     });
-    if (!elegidas.length) $('abanico').hidden = true;
+    if (!elegidas.length) $('escena').hidden = true;
+    // El mueble gira un poco para mirar hacia donde está el mouse; al salir de la portada vuelve a su pose.
+    if (elegidas.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const mueble = $('abanico'), escena = $('escena'), hero = document.querySelector('.hero');
+      const entre = (v, a, b) => Math.max(a, Math.min(b, v));
+      let pendiente = 0;
+      hero.addEventListener('pointermove', e => {
+        if (pendiente) return;
+        pendiente = requestAnimationFrame(() => {
+          pendiente = 0;
+          const c = escena.getBoundingClientRect();
+          if (!c.width) return;
+          const dx = entre((e.clientX - (c.left + c.width / 2)) / (innerWidth * 0.5), -1, 1);
+          const dy = entre((e.clientY - (c.top + c.height / 2)) / (innerHeight * 0.5), -1, 1);
+          mueble.style.setProperty('--ry', (dx * 24).toFixed(1) + 'deg');
+          mueble.style.setProperty('--rx', (-dy * 10).toFixed(1) + 'deg');
+          mueble.style.setProperty('--luz', dx.toFixed(2));
+        });
+      });
+      hero.addEventListener('pointerleave', () => { for (const v of ['--ry', '--rx', '--luz']) mueble.style.removeProperty(v); });
+    }
   }
 
   // ---------- filtros
@@ -1069,6 +1092,106 @@
         abrirFiesta();
       };
       setTimeout(() => abrirSola(true), 950);
+    }
+  }
+
+  // ---------- adornos de fiesta: mientras dura el especial, toda la página se disfraza, bien 2001
+  // Qué lleva cada fiesta: "para" (cómo se la nombra), "tinte" (color de sus íconos), "gota" (lo que
+  // chorrea de los carteles: nieve, sangre, baba; vacío = nada) y "luces" (colores de la guirnalda).
+  // Se apagan con el botón "sacar adornos" de arriba; queda guardado en este aparato.
+  const ADORNOS = {
+    'viernes-13': { para: 'el viernes 13', tinte: '#ff3b2f', gota: '#c4001d', luces: ['#ff3b2f', '#ffffff', '#b79bff', '#ff3b2f'] },
+    navidad: { para: 'Navidad', tinte: '#19c45a', gota: '#ffffff', luces: ['#ff3b2f', '#35e06f', '#ffcc00', '#8adaff'] },
+    'anio-nuevo': { para: 'Año Nuevo', tinte: '#ffcc00', gota: '', luces: ['#ffcc00', '#ffffff', '#ff5fa8', '#8adaff'] },
+    'san-valentin': { para: 'San Valentín', tinte: '#ff3b6b', gota: '#ff8fc2', luces: ['#ff3b6b', '#ff8fc2', '#ffffff', '#ff5fa8'] },
+    amigo: { para: 'el Día del Amigo', tinte: '#8adaff', gota: '', luces: ['#8adaff', '#ffcc00', '#ff5fa8', '#35e06f'] },
+    nino: { para: 'el Día del Niño', tinte: '#ff5fa8', gota: '', luces: ['#ff3b2f', '#ffcc00', '#35e06f', '#8adaff'] },
+    halloween: { para: 'Halloween', tinte: '#ff8a00', gota: '#7dff3a', luces: ['#ff8a00', '#b79bff', '#7dff3a', '#ff8a00'] },
+  };
+  if (FIESTA && ADORNOS[FIESTA.id]) {
+    const A = ADORNOS[FIESTA.id], colores = A.luces, cuerpo = document.body, hero = document.querySelector('.hero');
+    const puestos = guardado.leer('adornos', true) !== false;
+    const boton = $('adornos');
+    rotular(boton, FIESTA.icono, puestos ? 'sacar adornos' : 'poner adornos');
+    boton.hidden = false;
+    boton.addEventListener('click', () => { guardado.poner('adornos', !puestos); location.reload(); });
+    if (puestos) {
+      const anuncio = FIESTA.faltan === 0 ? FIESTA.hoy : FIESTA.faltan === 1 ? FIESTA.vispera || 'Mañana es ' + A.para : 'Faltan ' + FIESTA.faltan + ' días para ' + A.para;
+      const figura = (clase, lado) => {
+        const s = ico(FIESTA.icono);
+        s.setAttribute('class', 'ico ' + clase);
+        if (lado) s.style.width = s.style.height = lado + 'px';
+        return s;
+      };
+      const mudo = n => { n.setAttribute('aria-hidden', 'true'); return n; };
+      const fijar = n => { if (getComputedStyle(n).position === 'static') n.style.position = 'relative'; };
+      const dibujo = color => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="' + SVG + '" viewBox="0 0 16 16" fill="' + color + '" shape-rendering="crispEdges">'
+        + document.getElementById('i-' + FIESTA.icono).innerHTML + '</svg>') + '")';
+      cuerpo.classList.add('fiesta', 'f-' + FIESTA.id);
+      for (const [k, v] of [['fondo', FIESTA.fondo], ['sombra', FIESTA.sombra], ['tinte', A.tinte], ['gota', A.gota || 'transparent'],
+        ['c1', colores[0]], ['c2', colores[1]], ['c3', colores[2]], ['c4', colores[3]], ['tira-a', dibujo(A.tinte)], ['tira-b', dibujo(colores[2])]]) cuerpo.style.setProperty('--f-' + k, v);
+      document.title = '★ ' + FIESTA.nombre + ' ★ ' + document.title;
+
+      // 1. Arriba de todo, un cartel que pasa con lo que falta, y la guirnalda de luces colgando.
+      const tope = mudo(el('div', 'f-tope')), cinta = el('div', 'f-cinta');
+      const dichos = [anuncio, ...FIESTA.frases, 'especial ' + FIESTA.nombre + ' en el random'];
+      for (let vuelta = 0; vuelta < 6; vuelta++) for (const d of dichos) cinta.append(el('span', '', d), figura('', 0));
+      tope.append(cinta);
+      const luces = mudo(el('div', 'f-luces'));
+      for (let i = 0, n = Math.ceil(Math.min(innerWidth, 2600) / 38); i < n; i++) {
+        const b = el('i');
+        b.style.setProperty('--c', colores[i % colores.length]);
+        b.style.setProperty('--k', i % 4);
+        luces.append(b);
+      }
+      hero.prepend(tope, luces);
+      // 2. El saludo con brillitos, debajo del lema.
+      document.querySelector('.lema').after(el('p', 'f-saludo', '~*~ ' + anuncio + ' ~*~'));
+      // 3. Un ícono pegado en cada cartel y, si la fiesta chorrea algo (nieve, sangre, baba), el chorreado.
+      for (const n of document.querySelectorAll('h1 .hoy, #random-hero, .uv-etiqueta, .estante-cab h2, .est-cartel')) { fijar(n); n.append(mudo(figura('adorno', 0))); }
+      if (A.gota) for (const n of document.querySelectorAll('h1 .hoy, .uv-etiqueta, .estante-cab h2, .est-cartel, .pestanas button')) { fijar(n); n.append(mudo(el('i', 'f-gota'))); }
+      // 4. Uno grande que baila al lado de "Recién anotadas", guardas que desfilan y tres blinkies más.
+      document.querySelector('.estante-cab').append(mudo(figura('f-figura', 0)));
+      for (const sigue of [document.querySelector('.barra'), document.querySelector('footer')]) sigue.before(mudo(el('div', 'f-cenefa')));
+      document.querySelector('.blinkies').prepend(...[FIESTA.nombre, anuncio, FIESTA.frases[0]].map(t => el('span', 'blinkie b-f', t)));
+      // 5. Íconos sueltos que titilan en los bordes de la portada y del salón.
+      for (const caja of [hero, $('salon')]) {
+        for (let i = 0; i < 12; i++) {
+          const s = mudo(figura('f-suelto', 14 + azar(16)));
+          s.style.cssText += ';top:' + (6 + azar(86)) + '%;' + (i % 2 ? 'left:' : 'right:') + (0.3 + Math.random() * 2.2).toFixed(1) + 'vw;--c:' + colores[azar(colores.length)] + ';--d:-' + (Math.random() * 1.4).toFixed(2) + 's';
+          caja.append(s);
+        }
+      }
+      if (!quieto) {
+        // 6. Lo mismo que cae en el especial del Random, pero por toda la página.
+        const cielo = mudo(el('div', 'f-cielo'));
+        cuerpo.append(cielo);
+        const [forma, cuantos, sube] = FIESTA.efecto, nieve = forma === 'nieve';
+        for (let i = 0, total = Math.round(cuantos * Math.min(1, 0.3 + innerWidth / 2400) * 0.8); i < total; i++) {
+          const s = nieve ? el('span') : figura('', 0);
+          const lado = nieve ? 3 + azar(6) : 12 + azar(14);
+          s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;opacity:' + (0.35 + Math.random() * 0.5).toFixed(2) + ';' + (nieve ? 'background:#fff' : 'color:' + colores[azar(colores.length)]);
+          cielo.append(s);
+          const x = Math.random() * 100, T = (nieve ? 8000 : 10000) + azar(8000);
+          const arriba = 'translate(' + x.toFixed(1) + 'vw,-30px)', abajo = 'translate(' + (x + Math.random() * 8 - 4).toFixed(1) + 'vw,105vh)';
+          s.animate(sube ? [{ transform: abajo }, { transform: arriba }] : [{ transform: arriba }, { transform: abajo }], { duration: T, delay: -Math.random() * T, iterations: Infinity });
+        }
+        // 7. Y la estela del mouse, como en las páginas de antes.
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          let ultima = 0, vivas = 0;
+          addEventListener('pointermove', e => {
+            const t = performance.now();
+            if (t - ultima < 55 || vivas > 26) return;
+            ultima = t; vivas++;
+            const s = nieve && azar(2) ? el('span', 'f-estela') : figura('f-estela', 0);
+            const lado = 8 + azar(11);
+            s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;left:' + e.clientX + 'px;top:' + e.clientY + 'px;color:' + colores[azar(colores.length)] + (s.tagName === 'SPAN' ? ';background:#fff' : '');
+            cielo.append(s);
+            s.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(' + (azar(50) - 25) + 'px,' + (26 + azar(40)) + 'px) rotate(' + (azar(180) - 90) + 'deg)', opacity: 0 }],
+              { duration: 650 + azar(400), easing: 'ease-in' }).onfinish = () => { s.remove(); vivas--; };
+          }, { passive: true });
+        }
+      }
     }
   }
 
