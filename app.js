@@ -368,30 +368,46 @@
     $('dato').addEventListener('click', otroDato);
     otroDato();
 
-    // Estantería: diez de la lista, distintas cada vez, en dos estantes de cinco. Una queda torcida.
+    // Estantería: un exhibidor de videoclub con 39 de la lista guardadas de lomo, distintas cada vez,
+    // en tres estantes de trece. El póster va en el costado de cada caja: se ve cuando la sacás.
+    const POR_ESTANTE = 13;
     const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
     const elegidas = [];
-    while (elegidas.length < Math.min(10, conPoster.length)) {
+    while (elegidas.length < Math.min(POR_ESTANTE * 3, conPoster.length)) {
       const p = conPoster[azar(conPoster.length)];
       if (!elegidas.includes(p)) elegidas.push(p);
     }
-    const torcida = elegidas.length > 4 ? 1 + azar(Math.min(elegidas.length, 5) - 1) + (elegidas.length > 5 && azar(2) ? 5 : 0) : -1;
+    $('est-nombre').textContent = apodo + '’s videoclub';
     let repisa;
     elegidas.forEach((p, n) => {
-      if (n % 5 === 0) { repisa = el('div', 'repisa'); $('abanico').append(repisa); }
-      const a = el('a', 'carta' + (n === torcida ? ' torcida' : ''));
+      if (n % POR_ESTANTE === 0) { repisa = el('div', 'repisa'); $('est-cuerpo').append(repisa); }
+      const a = el('a', 'carta');
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
       a.title = p.t + (p.y ? ' (' + p.y + ')' : '');
       a.style.setProperty('--n', n);
-      a.style.setProperty('--giro', (n % 2 ? 2 : -2) + 'deg');
-      const caja = el('div', 'poster');
-      llenarPoster(caja, p, 230, 345, true);
+      const info = posterInfo(p), s = semilla(p.t);
+      // La tapa: el póster entero, en el costado de la caja.
+      const tapa = el('span', 'c-tapa'), caja = el('div', 'poster');
+      ponerTapa(caja, p);
+      if (info) {
+        const img = new Image();
+        img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.alt = '';
+        img.onerror = () => img.remove();
+        img.src = posterUrl(info, 230, 345);
+        caja.append(img);
+      }
+      tapa.append(caja);
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
-      // Las otras caras de la caja: el lomo con el título, el costado y la tapa de arriba.
-      const caras = [el('span', 'c-izq', p.t), el('span', 'c-der'), el('span', 'c-arr')];
+      // El lomo: la mitad lleva una franja del póster; el resto, liso, negro o blanco, para que no sean todos iguales.
+      const estilo = ['', '', '', 'liso', 'negro', 'blanco'][(s >>> 3) % 6];
+      const lomo = el('span', 'c-lomo' + (estilo ? ' ' + estilo : ''));
+      lomo.append(el('b', '', p.t), el('i', '', p.y ?? '★'));
+      const franja = !estilo && info ? posterUrl(info, 70, 105) : '';
+      if (franja) lomo.style.setProperty('--franja', 'url("' + franja + '")');
+      const caras = [tapa, el('span', 'c-der'), el('span', 'c-arr')];
       for (const c of caras) c.setAttribute('aria-hidden', 'true');
       const bulto = el('span', 'c3d');   // lo que se mueve; el enlace se queda en su lugar para que el clic no se escape
-      bulto.append(caja, ...caras);
+      bulto.append(lomo, ...caras);
       a.append(bulto);
       repisa.append(a);
     });
@@ -409,8 +425,8 @@
           if (!c.width) return;
           const dx = entre((e.clientX - (c.left + c.width / 2)) / (innerWidth * 0.5), -1, 1);
           const dy = entre((e.clientY - (c.top + c.height / 2)) / (innerHeight * 0.5), -1, 1);
-          mueble.style.setProperty('--ry', (dx * 24).toFixed(1) + 'deg');
-          mueble.style.setProperty('--rx', (-dy * 10).toFixed(1) + 'deg');
+          mueble.style.setProperty('--ry', (30 + dx * 13).toFixed(1) + 'deg');   // siempre de costado, un poco más o un poco menos
+          mueble.style.setProperty('--rx', (-7 - dy * 5).toFixed(1) + 'deg');
           mueble.style.setProperty('--luz', dx.toFixed(2));
         });
       });
