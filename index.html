@@ -188,6 +188,9 @@
   .t-pegatina { position: absolute; right: 5%; top: 3.5%; width: calc(var(--alto) * .17); height: calc(var(--alto) * .17); display: grid; place-items: center; padding: 6%; border-radius: 50%; rotate: 12deg; background: var(--mostaza); color: var(--azul); border: 1px dashed var(--azul); outline: 2px solid var(--mostaza);
     font: 700 calc(var(--alto) * .029)/1 var(--mono); font-style: normal; text-align: center; text-transform: uppercase; letter-spacing: -.05em; box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
   .t-pegatina.roja { background: #e8242e; color: #fff; border-color: #fff; outline-color: #e8242e; }
+  /* La de "espera desde": más grande y con el año bien legible. */
+  .t-pegatina.desde { width: calc(var(--alto) * .23); height: calc(var(--alto) * .23); padding: 0; place-content: center; gap: calc(var(--alto) * .008); font-size: calc(var(--alto) * .031); letter-spacing: 0; }
+  .t-pegatina.desde b { display: block; font: 400 calc(var(--alto) * .082)/.9 var(--cartel); letter-spacing: .01em; }
   .c-der { position: absolute; left: 100%; top: 0; width: var(--fondo); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .45)), var(--plastico); }
   .c-arr { position: absolute; left: 0; top: 0; width: 100%; height: var(--fondo); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), var(--plastico); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
   /* El casete, guardado adentro: cuando la caja ya salió y giró, asoma por arriba. Dos rollos, la ventanita y la etiqueta con el título. */
@@ -765,7 +768,13 @@
   .ct-dia { align-content: center; background: var(--mostaza); color: var(--azul); font-size: 12px; line-height: 1; text-align: center; rotate: -8deg; }
   .ct-dia b { display: block; font: 400 24px/.86 var(--cartel); }
   .ct-celda { min-width: 0; }
-  .ct-entradas { display: inline-flex; align-items: center; margin-top: 9px; padding: 5px 9px 4px; background: var(--mostaza); color: var(--azul); font: 700 11px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; box-shadow: 3px 3px 0 var(--tomate); }
+  .ct-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; margin-top: 9px; }
+  .ct-trailer { display: inline-flex; align-items: center; padding: 4px 8px 3px; border: 1px solid currentColor; color: var(--mostaza); font: 700 11px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; }
+  .ct-trailer:hover, .ct-trailer:focus-visible { background: var(--mostaza); border-color: var(--mostaza); color: var(--azul); }
+  .ct-trailer .ico { margin-right: .4em; }
+  .ct-celda.re .ct-trailer { color: var(--chicle); }
+  .ct-celda.re .ct-trailer:hover, .ct-celda.re .ct-trailer:focus-visible { background: var(--chicle); border-color: var(--chicle); color: var(--tinta); }
+  .ct-entradas { display: inline-flex; align-items: center; padding: 5px 9px 4px; background: var(--mostaza); color: var(--azul); font: 700 11px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; box-shadow: 3px 3px 0 var(--tomate); }
   .ct-entradas:hover, .ct-entradas:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--tomate); }
   .ct-entradas:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--tomate); }
   .ct-entradas .ico { margin-right: .4em; }
@@ -957,6 +966,7 @@
     .sys-buscar kbd { display: none; }
     #uv-diario, #ver-lista, #uv-anio, .resumen .an-abrir { padding: 13px 0; margin: -13px 0; }
     #uv-anio { margin-top: -5px; }
+    .ct-trailer { padding: 10px 10px 9px; }   /* tamaño de dedo */
     #dlg-anio { width: calc(100vw - 22px); max-height: calc(100dvh - 22px); }
     .an-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
     .an-genero { grid-template-columns: 104px minmax(0, 1fr) 26px; font-size: 13px; }
