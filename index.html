@@ -103,17 +103,40 @@
   .sticker small { display: block; font: 700 13px/1 var(--mano); text-transform: none; margin-top: 1px; }
 
   /* Estantería de la portada: diez de la lista, de frente, en dos estantes. Caen de a una y se sacan con el mouse. */
-  .abanico { --caja: clamp(78px, 7.2vw, 160px); justify-self: center; width: max-content; border-inline: 10px solid #ece8da;
-    background: radial-gradient(circle, rgba(0, 0, 0, .35) 1.5px, transparent 2px) 0 0 / 18px 18px, #0a2496; box-shadow: 0 30px 40px -22px rgba(0, 0, 0, .7); }
-  .est-cartel { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; background: var(--mostaza); color: var(--azul); padding: 8px 14px 5px; font-size: 24px; line-height: 1; }
+  /* Es un mueble en 3D de verdad: fondo perforado, laterales, tablas con profundidad y cajas con lomo.
+     Entra girando, después mira hacia donde está el mouse (app.js mueve --ry, --rx y --luz) y
+     la caja que tocás sale del estante y se pone de costado para mostrar el lomo. */
+  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 42%; }
+  .abanico { --caja: clamp(78px, 7.2vw, 160px); --prof: 58px; --gr: 26px; --ry: -17deg; --rx: 4deg; --luz: -.75;
+    position: relative; width: max-content; border-inline: 10px solid #ece8da;
+    transform-style: preserve-3d; transform-origin: 50% 50% -29px; transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega 1.2s cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes llega { from { transform: rotateX(0deg) rotateY(-89deg); } }
+  .est-fondo { position: absolute; inset: 0 -10px; transform: translateZ(calc(var(--prof) * -1));
+    background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 22%, transparent 48%, rgba(0, 0, 0, .4) 54%, transparent 74%), radial-gradient(circle, rgba(0, 0, 0, .4) 1.5px, transparent 2px) 0 0 / 18px 18px, #0a2496; }
+  .est-lado { position: absolute; top: 0; bottom: 0; width: var(--prof); background: linear-gradient(90deg, #d8d4c4, #a9a594); }
+  .est-lado.a { right: calc(100% + 10px); transform-origin: 100% 50%; transform: rotateY(-90deg); }
+  .est-lado.b { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #c9c5b5, #8f8b7c); }
+  .est-lado.c { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(270deg, #c9c5b5, #8f8b7c); }
+  .est-lado.d { left: calc(100% + 10px); transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(270deg, #d8d4c4, #a9a594); }
+  .est-piso { position: absolute; left: -12%; right: -12%; bottom: -4px; height: 190px; transform-origin: 50% 100%; transform: translateZ(70px) rotateX(90deg); background: radial-gradient(ellipse at 50% 55%, rgba(0, 0, 0, .5), transparent 68%); pointer-events: none; }
+  .est-cartel { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; background: var(--mostaza); color: var(--azul); padding: 8px 14px 5px; font-size: 24px; line-height: 1; margin-inline: -10px; transform-style: preserve-3d; transform: translateZ(12px); }
+  .est-cartel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--prof) + 12px); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #e0a800, #a87c00); }
   .est-cartel small { font: 11px var(--mono); text-transform: lowercase; letter-spacing: 0; }
-  .repisa { display: flex; gap: 12px; padding: 18px 16px 0; border-bottom: 14px solid #ece8da; box-shadow: 0 5px 0 #a9a594, 0 22px 18px -10px rgba(0, 0, 0, .65); }
+  .repisa { position: relative; display: flex; gap: 12px; padding: 18px 16px 0; border-bottom: 14px solid #ece8da; box-shadow: 0 5px 0 #a9a594; transform-style: preserve-3d; }
   .repisa + .repisa { margin-top: 5px; }
-  .carta { position: relative; display: block; width: var(--caja); border-radius: 4px 4px 0 0; overflow: hidden; text-decoration: none; transform-origin: 50% 100%;
-    animation: cae .6s var(--rebote) calc(.3s + var(--n) * 70ms) backwards; transition: transform .22s var(--rebote), box-shadow .18s; }
-  .carta .poster { border-radius: 0; }
+  .repisa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--prof); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(0deg, #f6f2e4, #b0ac9b); }
+  .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% + 19px); height: var(--prof); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #8f8b7c, #55524a); }
+  .carta { position: relative; display: block; width: var(--caja); text-decoration: none; transform-style: preserve-3d; transform-origin: 50% 100%; transform: translateZ(-14px);
+    animation: cae .6s var(--rebote) calc(.95s + var(--n) * 70ms) backwards; transition: transform .32s var(--rebote); }
+  .carta .poster { border-radius: 2px; }
+  .c-izq, .c-der, .c-arr { position: absolute; background-color: var(--color); }
+  .c-izq { top: 0; bottom: 0; right: 100%; width: var(--gr); transform-origin: 100% 50%; transform: rotateY(-90deg); background-image: linear-gradient(rgba(0, 0, 0, .16), rgba(0, 0, 0, .16));
+    writing-mode: vertical-rl; padding: 8px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--tinta); font: 400 13px/26px var(--cartel); text-transform: uppercase; letter-spacing: .03em; }
+  .c-der { top: 0; bottom: 0; left: 100%; width: var(--gr); transform-origin: 0 50%; transform: rotateY(90deg); background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)); }
+  .c-arr { left: 0; right: 0; bottom: 100%; height: var(--gr); transform-origin: 50% 100%; transform: rotateX(90deg); background-image: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)); }
   .carta.torcida { rotate: -5deg; transform-origin: 0 100%; }   /* alguien la guardó apurado */
-  .carta:hover, .carta:focus-visible { transform: translateY(-14px) rotate(var(--giro)); box-shadow: 6px 6px 0 var(--color); z-index: 2; }
+  .carta:hover, .carta:focus-visible { transform: translateZ(74px) translateY(-6px) rotateY(27deg); }
 
   /* ---------- Barra fija */
   .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
@@ -230,7 +253,7 @@
 
   @media (max-width: 1100px) {
     .hero-in { grid-template-columns: 1fr; min-height: 0; }
-    .abanico { display: none; }
+    .est-escena { display: none; }
   }
   /* ---------- La cinta del Random: se agarra, se tira y frena sola */
   #dlg-random { width: min(1240px, calc(100vw - 40px)); }
@@ -587,6 +610,8 @@
   .estante .tarjeta:hover .poster, .estante .tarjeta:focus-visible .poster { transform: translateY(-16px) rotate(var(--giro)); }
   .estante .tarjeta .titulo { margin-top: 28px; }
   .tarjeta .poster::after, .carta .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+  /* En la estantería 3D el brillo de la funda se corre con el giro del mueble */
+  .carta .poster::after { background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .34) 50%, transparent 68%) no-repeat; background-size: 260% 100%; background-position-x: calc(50% - var(--luz) * 55%); transition: background-position .4s; }
 
   /* Los pasillos: con el archivo cerrado, cada sección es un cartel numerado */
   .pildora { background: var(--mostaza); }
@@ -608,6 +633,38 @@
   .orilla.der { background: linear-gradient(270deg, #03082e, transparent); }
   .f-cuerpo .poster { box-shadow: 7px 7px 0 var(--mostaza); }
   .clip { box-shadow: 5px 5px 0 var(--tomate); }
+
+  /* ---------- Adornos de fiesta: los pone app.js (ADORNOS) cuando hay un especial en curso. Colores en --f-*. */
+  body.fiesta .hero { position: relative; }
+  .f-tope { overflow: hidden; white-space: nowrap; background: var(--f-fondo); color: #000; border-bottom: 3px solid #000; padding: 6px 0 3px; font: 400 20px/1 var(--cartel); text-transform: uppercase; }
+  .f-cinta { display: inline-flex; align-items: center; animation: pasa 70s linear infinite reverse; }
+  .f-cinta span { padding: 0 16px; }
+  .f-cinta .ico { width: 18px; height: 18px; margin: 0; }
+  .f-luces { display: flex; justify-content: space-between; height: 30px; padding: 0 14px; border-top: 2px solid #030a3a; pointer-events: none; }
+  .f-luces i { position: relative; width: 10px; height: 15px; margin-top: 4px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: bombita 1.6s steps(1) infinite; animation-delay: calc(var(--k) * -.4s); }
+  .f-luces i:nth-child(odd) { margin-top: 10px; }
+  .f-luces i::before { content: ""; position: absolute; left: 3px; bottom: 100%; width: 4px; height: 4px; background: #030a3a; }
+  .f-luces i:nth-child(odd)::before { height: 10px; }
+  @keyframes bombita { 0%, 100% { opacity: 1; } 50% { opacity: .3; box-shadow: none; } }
+  .f-saludo { margin: 10px 0 0; font: 700 clamp(19px, 1.5vw, 27px)/1.15 var(--mano); color: var(--f-c1); text-shadow: 2px 2px 0 #000; rotate: -1deg; transform-origin: left; animation: arcoiris 2s steps(1) infinite; }
+  @keyframes arcoiris { 0% { color: var(--f-c1); } 25% { color: var(--f-c2); } 50% { color: var(--f-c3); } 75% { color: var(--f-c4); } }
+  .adorno { position: absolute; z-index: 3; top: -19px; right: -17px; width: 36px; height: 36px; margin: 0; color: var(--f-tinte); filter: drop-shadow(2px 2px 0 #000); pointer-events: none; animation: menea 1s steps(1) infinite; }
+  h1 .adorno { width: .44em; height: .44em; top: -.22em; right: -.2em; }
+  .est-cartel .adorno, .est-cartel .f-gota { translate: 0 0 2px; }
+  @keyframes menea { 0% { rotate: -12deg; } 50% { rotate: 12deg; } }
+  .f-gota { position: absolute; z-index: 2; left: -3px; right: -3px; top: -10px; height: 18px; pointer-events: none;
+    background: radial-gradient(circle at 50% 0, var(--f-gota) 0 68%, transparent 70%) 0 7px / 17px 6px repeat-x,
+                radial-gradient(circle at 50% 0, var(--f-gota) 0 68%, transparent 70%) 7px 7px / 29px 10px repeat-x,
+                linear-gradient(var(--f-gota), var(--f-gota)) 0 0 / 100% 8px no-repeat; }
+  .f-figura { width: 88px; height: 88px; margin: -36px 0 -24px auto; color: var(--f-tinte); filter: drop-shadow(4px 4px 0 #000); animation: baila .9s steps(1) infinite; }
+  @keyframes baila { 0% { rotate: -8deg; translate: 0 0; } 50% { rotate: 8deg; translate: 0 -8px; } }
+  .f-cenefa { height: 46px; background: var(--f-tira-a) 0 50% / 88px 26px repeat-x, var(--f-tira-b) 44px 50% / 88px 26px repeat-x, #03082e; border-block: 3px dashed var(--f-fondo); animation: desfila 2.4s steps(4) infinite; }
+  @keyframes desfila { to { background-position: 88px 50%, 132px 50%, 0 0; } }
+  .blinkie.b-f { background: var(--f-fondo); color: #000; }
+  .f-suelto { position: absolute; margin: 0; color: var(--c); opacity: .75; pointer-events: none; animation: titila 1.4s steps(2) infinite; animation-delay: var(--d); }
+  .f-cielo { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+  .f-cielo > * { position: absolute; left: 0; top: 0; margin: 0; }
+  .f-cielo > .f-estela { margin: 0; }
 
   /* La primera vez del día, la página arranca como un VHS: pantalla azul, PLAY y la barra de tracking */
   .vhs { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; display: flex; justify-content: space-between; align-items: flex-start; padding: 6vh 6vw;
@@ -736,6 +793,12 @@
     :root { --tira: 18px; }
     .osd { display: none; }
     .logo svg { height: 50px; }
+    .f-tope { font-size: 17px; }
+    .f-suelto { display: none; }
+    .f-figura { width: 60px; height: 60px; margin: -20px 0 -14px auto; }
+    .f-cenefa { height: 38px; background-size: 66px 20px, 66px 20px, auto; background-position: 0 50%, 33px 50%, 0 0; }
+    @keyframes desfila { to { background-position: 66px 50%, 99px 50%, 0 0; } }
+    .adorno { width: 28px; height: 28px; top: -15px; right: -12px; }
     h1.wordart::after { height: 10px; background-size: 36px 10px, 18px 10px; background-image: radial-gradient(circle at 9px 5px, #fffbe0 0 3px, var(--mostaza) 3.5px 4px, transparent 4.5px), radial-gradient(circle at 9px 5px, #8a7620 0 3.5px, transparent 4px); }
     @keyframes luces { to { background-position: 18px 0, 0 0; } }
     .otras { gap: 26px 14px; }
@@ -810,6 +873,7 @@
       <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
+      <button id="adornos" type="button" hidden></button>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
       <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
     </div>
@@ -836,8 +900,11 @@
       </div>
       <button class="dato" id="dato" type="button" title="Otro dato" aria-live="polite"></button>
     </div>
-    <div class="abanico" id="abanico">
-      <div class="est-cartel cartel"><span>De tu lista</span><small>cambian cada vez que entrás</small></div>
+    <div class="est-escena" id="escena">
+      <div class="abanico" id="abanico">
+        <i class="est-piso"></i><i class="est-fondo"></i><i class="est-lado a"></i><i class="est-lado b"></i><i class="est-lado c"></i><i class="est-lado d"></i>
+        <div class="est-cartel cartel"><span>De tu lista</span><small>cambian cada vez que entrás</small></div>
+      </div>
     </div>
   </div>
   <div class="marquesina" aria-hidden="true"><div class="tira" id="tira"></div></div>
