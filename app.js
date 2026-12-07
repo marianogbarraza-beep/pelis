@@ -680,6 +680,19 @@
     if (!actuales.length) {
       const nada = el('p', 'vacio');
       nada.append(el('b', '', 'error 404: peli not found'), VISTAS[vista].datos.length ? 'Con eso no encontré nada. Probá con otra palabra o sacá algún filtro.' : 'Acá todavía no hay nada.');
+      // Si lo que buscás está en otro pasillo, te lo ofrece ahí mismo.
+      if (q.trim()) {
+        const otros = el('span', 'vacio-otros');
+        for (const [v, nombre] of [['watchlist', 'por ver'], ['vistas', 'vistas'], ['diario', 'el diario']]) {
+          const n = v === vista ? 0 : filtrar(v, q).length;
+          if (!n) continue;
+          const b = el('button', '', (n === 1 ? 'hay 1 en ' : 'hay ' + nf.format(n) + ' en ') + nombre + ' →');
+          b.type = 'button';
+          b.addEventListener('click', () => abrirArchivo(v));
+          otros.append(b);
+        }
+        if (otros.childElementCount) nada.append(otros);
+      }
       lista.replaceChildren(nada);
     }
     $('random').disabled = !actuales.length;
@@ -1930,6 +1943,27 @@
     $('ver-filtros').setAttribute('aria-expanded', 'false');
     barra.scrollIntoView({ behavior: 'auto', block: 'end' });
   }
+  // El buscador de arriba (y la tecla /) abren la colección, te llevan a la barra y dejan el cursor en el campo.
+  function irABuscar() {
+    if (archivoCerrado()) abrirArchivo(vista);
+    barra.scrollIntoView({ behavior: 'instant', block: 'start' });   // de un salto: si empezás a tipear en el camino, no queda a medio llegar
+    buscar.focus({ preventScroll: true });
+    buscar.select();
+  }
+  $('ir-buscar').addEventListener('click', irABuscar);
+  addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, select, textarea') || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    irABuscar();
+  });
+  // En el celular el Random flotante se guarda mientras el ticket grande está en pantalla.
+  {
+    const ticket = $('random-hero');
+    const verTicket = () => { const r = ticket.getBoundingClientRect(); document.body.classList.toggle('ticket-a-la-vista', r.bottom > 0 && r.top < innerHeight); };
+    addEventListener('scroll', verTicket, { passive: true });
+    addEventListener('resize', verTicket);
+    verTicket();
+  }
   document.querySelector('.pestanas').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b) abrirArchivo(b.dataset.vista, true);
@@ -1981,7 +2015,7 @@
       if (genero) meta.prepend(el('span', '', genero));
       if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
       // Abajo de cada una, el enlace a su página de Cinemark para sacar entradas (si Cinemark ya la tiene).
-      const celda = el('div', 'ct-celda');
+      const celda = el('div', p.re ? 'ct-celda re' : 'ct-celda');
       celda.append(a);
       if (/^[a-z0-9-]{2,90}$/.test(p.cm || '')) {
         const e = el('a', 'ct-entradas');
