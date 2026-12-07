@@ -392,11 +392,19 @@
   .arriba { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-top: 14px; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
   .arriba .logo { color: var(--menta); font-weight: 700; font-size: 14px; text-decoration: none; }
   .arriba .logo small { color: var(--gris); font-weight: 400; font-size: 12px; }
-  .sys { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+  .sys { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
   .sys b { color: var(--menta); font-weight: 400; font-variant-numeric: tabular-nums; }
   .sys .contador { background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .15em; font-weight: 700; }
   .arriba a:not(.logo), .arriba button { font: inherit; text-transform: inherit; color: var(--cielo); text-decoration-color: currentColor; }
   .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: var(--chicle); }
+  /* El buscador de arriba es un botón con cara de campo: te lleva al buscador de la colección y lo deja listo para escribir. */
+  .arriba .sys-buscar { display: inline-flex; align-items: center; padding: 5px 8px 5px 9px; border: 1px solid currentColor; background: rgba(0, 0, 0, .28); color: #fff; text-decoration: none; }
+  .arriba .sys-buscar:hover { background: rgba(0, 0, 0, .5); border-color: var(--mostaza); }
+  .sys-botones { display: contents; }
+  .sys-buscar kbd { margin-left: auto; padding: 0 5px; margin-inline-start: 14px; border: 1px solid currentColor; font: inherit; opacity: .7; }
+  .vacio button { display: inline-block; margin: 14px 8px 0; padding: 8px 12px; border: 1px solid currentColor; background: none; color: var(--mostaza); font: 700 13px var(--mono); text-transform: lowercase; cursor: pointer; }
+  .vacio button:hover { background: var(--mostaza); color: var(--tinta); }
+  .vacio-otros { display: block; margin-top: 6px; }
   .cartel { font-weight: 400; font-stretch: normal; letter-spacing: .02em; }
   h1.wordart { position: relative; display: inline-block; font-size: clamp(56px, 5.5vw, 126px); line-height: 1.02; }
   .junto { white-space: nowrap; }   /* "HOY" y el signo de pregunta nunca se separan */
@@ -625,6 +633,7 @@
   .osd { color: #fff; font-weight: 700; white-space: nowrap; }
   .osd .ico { margin-right: .3em; animation: titila 1s steps(2) infinite; }
   .osd b { color: #fff; font-weight: 700; }
+  @media (max-width: 1750px) { .osd { display: none; } }   /* en pantallas medianas le deja el lugar al buscador, así la barra sigue en una fila */
 
   /* El cartel: letras amarillas con volumen, que prenden parpadeando, y una tira de lamparitas abajo */
   h1.wordart { font-style: italic; animation: tracking 13s steps(1) 5s infinite; }
@@ -719,12 +728,17 @@
   .ct-entradas:hover, .ct-entradas:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--tomate); }
   .ct-entradas:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--tomate); }
   .ct-entradas .ico { margin-right: .4em; }
+  /* Los reestrenos van en rosa (etiqueta, título y botón) para que no se confundan con los estrenos de verdad. */
+  .ct-celda.re .titulo { color: var(--chicle); }
+  .ct-celda.re .ct-entradas { background: var(--chicle); color: var(--tinta); box-shadow: 3px 3px 0 var(--cielo); }
+  .ct-celda.re .ct-entradas:hover, .ct-celda.re .ct-entradas:focus-visible { box-shadow: 4px 4px 0 var(--cielo); }
+  .ct-celda.re .ct-entradas:active { box-shadow: 1px 1px 0 var(--cielo); }
   .ct-luego { margin-top: 44px; }
   .ct-luego > .salon-r { margin-bottom: 20px; font-size: 14px; color: var(--papel); }
   .ct-luego > .salon-r b { color: var(--mostaza); }
   .ct-marca { position: absolute; z-index: 1; left: 6px; top: 7px; max-width: calc(100% - 12px); padding: 3px 7px 2px; background: var(--mostaza); color: var(--azul); font: 700 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: -.02em; box-shadow: 2px 2px 0 rgba(0, 0, 0, .5); rotate: -3deg; }
   .ct-marca.vista { background: var(--menta); }
-  .ct-marca.re { left: auto; right: 6px; top: auto; bottom: 7px; background: #fffbea; color: #14141c; rotate: 3deg; }
+  .ct-marca.re { left: auto; right: 6px; top: auto; bottom: 7px; background: var(--chicle); color: var(--tinta); rotate: 3deg; }
   .cartelera .tarjeta .original { margin-top: 1px; font-size: 12px; color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cartelera .tarjeta .meta { flex-wrap: wrap; gap: 2px 8px; }
   .ct-fuente { margin: 26px 0 0; }
@@ -888,7 +902,19 @@
     .interruptor { flex: 1 1 100%; padding: 4px 2px; }
     .empuje { display: none; }
     /* El Random de la barra pasa a ser un botón flotante, a mano del pulgar. */
-    #random { position: fixed; right: 14px; bottom: 16px; z-index: 6; height: 54px; font-size: 22px; padding: 0 20px; }
+    #random { position: fixed; right: 14px; bottom: 16px; z-index: 6; height: 54px; font-size: 22px; padding: 0 20px; transition: transform .12s, box-shadow .12s, translate .25s ease-out, opacity .2s, visibility 0s; }
+    /* Mientras el ticket grande de arriba está a la vista, el flotante se guarda: dos Random juntos sobran. */
+    .ticket-a-la-vista #random { translate: 0 96px; opacity: 0; visibility: hidden; transition: translate .25s ease-in, opacity .2s, visibility 0s .25s; }
+    footer { padding-bottom: 96px; }   /* lugar para el Random flotante */
+    /* Arriba, los botones pasan a tener tamaño de dedo. */
+    .sys { gap: 6px; flex: 1 1 100%; min-width: 0; }
+    .sys > span:not(.sys-botones) { margin-right: 6px; }
+    /* Van en una sola fila que se desliza de costado, para no comerse la pantalla. */
+    .sys-botones { display: flex; flex: 1 1 100%; gap: 6px; min-width: 0; margin-right: -14px; padding-right: 14px; overflow-x: auto; scrollbar-width: none; }
+    .arriba .sys button, .arriba .sys a { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 40px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .25); text-decoration: none; white-space: nowrap; }
+    .arriba .sys .sys-buscar { flex: 1 1 100%; min-height: 44px; font-size: 13px; border-color: currentColor; }
+    .sys-buscar kbd { display: none; }
+    #uv-diario, #ver-lista { padding: 13px 0; margin: -13px 0; }
 
     main { padding: 18px 0 100px; }
     .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
@@ -910,7 +936,6 @@
     .modo button { padding: 7px 10px; font-size: 13px; }
     .cerrar { width: 30px; height: 26px; }
     .arriba { padding-top: 10px; font-size: 11px; }
-    .sys { gap: 4px 12px; }
     .lema { font-size: 11px; margin-top: 12px; }
     .marquesina { font-size: 12px; padding: 6px 0; }
     .blinkie { width: 112px; height: 28px; font-size: 8px; }
@@ -1021,12 +1046,15 @@
       <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
+      <button id="ir-buscar" class="sys-buscar" type="button" aria-label="Buscar una película en mi colección"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg>buscar una peli<kbd aria-hidden="true">/</kbd></button>
+      <span class="sys-botones">
       <button id="noche" type="button"></button>
       <button id="sonido" type="button"></button>
       <button id="adornos" type="button" hidden></button>
       <button id="recuerdos" type="button" aria-controls="recuerdo" hidden></button>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
       <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
+      </span>
     </div>
   </div>
   <div class="ancho hero-in">
