@@ -382,8 +382,13 @@
     // Si marcaste tus plataformas, en la estantería van solo las que podés ver ahí (si alcanzan para llenarla).
     const todasConPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
     const enLasMias = soloMias && MIAS.size ? todasConPoster.filter(esMia) : [];
-    const conPoster = enLasMias.length >= 15 ? enLasMias : todasConPoster;
-    if (conPoster === enLasMias) document.querySelector('.est-cartel small').textContent = 'de tu lista y en tus plataformas';
+    const candidatas = enLasMias.length >= 15 ? enLasMias : todasConPoster;
+    // No salen al azar de toda la lista: salen de las cien que más hace que esperan (la lista viene de la más nueva a la más vieja).
+    const conFecha = candidatas.filter(p => /^\d{4}-/.test(p.a || '')).sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : b.i - a.i);
+    const esperan = conFecha.length >= 15;
+    const conPoster = esperan ? conFecha.slice(0, 100) : candidatas;
+    document.querySelector('.est-cartel small').textContent = (esperan ? 'las que más esperan' : 'de tu lista') +
+      (candidatas === enLasMias ? ', en tus plataformas' : ' · cambian cada vez que entrás');
     const estantes = [0, 1, 2].map(() => {
       const lleno = Array(LUGARES).fill(false);
       for (let faltan = 3 + azar(3); faltan;) { const i = azar(LUGARES); if (!lleno[i]) { lleno[i] = true; faltan--; } }
@@ -415,7 +420,8 @@
     function armarCaja(p, n) {
       const a = el('a', 'carta');
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : ''));   // sin cartelito del navegador: tapaba la tapa
+      const desde = esperan && /^\d{4}-/.test(p.a || '') ? p.a.slice(0, 4) : '';
+      a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + (desde ? ', en tu lista desde ' + desde : ''));   // sin cartelito del navegador: tapaba la tapa
       a.style.setProperty('--n', n);
       a.style.setProperty('--z', (2 - azar(15)) + 'px');   // no todas quedan igual de metidas
       const info = posterInfo(p), s = semilla(p.t);
@@ -435,7 +441,12 @@
       const faja = el('span', 't-faja');
       faja.append(el('b', '', 'VHS'), el('small', '', 'alquiler 48 hs nº ' + (1000 + s % 9000)), el('span', 't-barras'));
       tapa.append(caja, faja);
-      if ((s >>> 7) % 5 < 2) tapa.append(el('span', 't-pegatina' + ((s >>> 11) % 2 ? ' roja' : ''), ['sea amable, rebobine', 'devolver rebobinada', 'alquiler 3 días'][(s >>> 9) % 3]));
+      // La pegatina dice desde cuándo espera en tu lista; si no se sabe, alguna lleva una de videoclub.
+      if (desde) {
+        const pegatina = el('span', 't-pegatina desde' + ((s >>> 11) % 2 ? ' roja' : ''), 'espera desde');
+        pegatina.append(el('b', '', desde));
+        tapa.append(pegatina);
+      } else if ((s >>> 7) % 5 < 2) tapa.append(el('span', 't-pegatina' + ((s >>> 11) % 2 ? ' roja' : ''), ['sea amable, rebobine', 'devolver rebobinada', 'alquiler 3 días'][(s >>> 9) % 3]));
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
       // El lomo: la marquita, la etiqueta con el título y el género, el código de barras y el año.
       const lomo = el('span', 'c-lomo'), papel = el('span', 'l-papel');
@@ -2171,16 +2182,23 @@
       const genero = (D.generos || {})[(p.g || [])[0]];
       if (genero) meta.prepend(el('span', '', genero));
       if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
-      // Abajo de cada una, el enlace a su página de Cinemark para sacar entradas (si Cinemark ya la tiene).
-      const celda = el('div', p.re ? 'ct-celda re' : 'ct-celda');
-      celda.append(a);
+      // Abajo de cada una: el tráiler y, si Cinemark ya la tiene, el enlace a su página para sacar entradas.
+      const celda = el('div', p.re ? 'ct-celda re' : 'ct-celda'), botones = el('div', 'ct-botones');
       if (/^[a-z0-9-]{2,90}$/.test(p.cm || '')) {
         const e = el('a', 'ct-entradas');
         e.href = 'https://www.cinemark.com.ar/pelicula/' + p.cm; e.target = '_blank'; e.rel = 'noopener';
         e.title = 'Entradas para ' + (p.tl || p.t) + ' en Cinemark';
         e.append(ico('ticket'), 'entradas en Cinemark');
-        celda.append(e);
+        botones.append(e);
       }
+      // El tráiler que tiene TMDB (en castellano si hay); si no tiene, la búsqueda en YouTube.
+      const v = el('a', 'ct-trailer');
+      v.href = /^[\w-]{6,20}$/.test(p.yt || '') ? 'https://www.youtube.com/watch?v=' + p.yt : trailer(p);
+      v.target = '_blank'; v.rel = 'noopener';
+      v.title = 'Tráiler de ' + (p.tl || p.t) + ' en YouTube';
+      v.append(ico('play'), 'tráiler');
+      botones.append(v);
+      celda.append(a, botones);
       return celda;
     };
     if (semanas.length) {
