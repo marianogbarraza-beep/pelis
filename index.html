@@ -549,6 +549,42 @@
   .clip b { display: block; font: 700 10px var(--mono); color: var(--navy); text-transform: lowercase; margin-bottom: 2px; }
   .clip p { margin: 0; }
   .clip .cerrar { position: absolute; top: 4px; right: 4px; width: 20px; height: 18px; font-size: 12px; }
+
+  /* ---------- recuerdos: una foto vieja pegada con cinta, abajo a la derecha. La arma app.js con las fechas de Letterboxd. */
+  .recuerdo { --giro: -2deg; position: fixed; z-index: 6; right: 26px; bottom: 26px; width: 252px; padding: 10px 12px 12px; background: #fffdf4; color: #1b1b26; rotate: var(--giro);
+    box-shadow: 0 1px 0 #d9d3bf, 6px 8px 0 rgba(0, 0, 0, .28), 0 18px 40px rgba(0, 0, 0, .35); animation: rc-cae .6s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+  @keyframes rc-cae { from { translate: 130% -40px; rotate: 16deg; } }
+  .rc-cinta { position: absolute; left: 50%; top: -13px; width: 92px; height: 26px; translate: -50% 0; rotate: -3deg; background: rgba(255, 221, 64, .78); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); clip-path: polygon(0 0, 4% 18%, 0 36%, 4% 54%, 0 72%, 4% 100%, 96% 100%, 100% 82%, 96% 64%, 100% 46%, 96% 28%, 100% 0); }
+  .rc-cab { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .rc-cab b { font: 400 21px/1 var(--cartel); text-transform: uppercase; letter-spacing: .03em; color: var(--azul); }
+  .rc-cab span { flex: 1; font: 700 10px/1 var(--mono); color: #6b6b78; }
+  .rc-x { flex: none; width: 24px; height: 24px; margin: -4px -4px 0 0; padding: 0; border: 0; border-radius: 50%; background: none; color: #1b1b26; font: 700 18px/1 var(--mono); cursor: pointer; }
+  .rc-x:hover, .rc-x:focus-visible { background: var(--azul); color: #fffdf4; }
+  .rc-foto { position: relative; display: block; background: #15151b; }
+  .rc-foto .poster { aspect-ratio: 1; border-radius: 0; filter: sepia(.28) saturate(.82) contrast(.94) brightness(1.03); transition: filter .3s; }
+  .rc-foto .poster img { object-position: 50% 16%; }
+  .rc-foto:hover .poster, .rc-foto:focus-visible .poster { filter: none; transform: none; }
+  .rc-foto::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 30% 20%, rgba(255, 244, 200, .22), transparent 55%), linear-gradient(200deg, transparent 55%, rgba(60, 20, 0, .28)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+  .rc-sello { position: absolute; z-index: 1; right: 8px; bottom: 6px; font: 700 15px/1 var(--mono); letter-spacing: .06em; color: #ff9a1f; text-shadow: 0 0 5px rgba(255, 110, 0, .9), 0 0 1px #000; }
+  .rc-texto { margin-top: 9px; font: 700 15px/1.25 var(--mano); color: var(--lapicera); }
+  .rc-texto p { margin: 0; }
+  .rc-ante { font: 700 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #6b6b78; margin-bottom: 3px !important; }
+  .rc-titulo b { font-size: 1.14em; color: #1b1b26; }
+  .rc-mas { margin-top: 4px !important; font: 11px/1.35 var(--mono); color: #4a4a58; }
+  .rc-mas .estrellas { color: var(--sello); letter-spacing: 0; }
+  .rc-cita { margin-top: 6px !important; font-size: 14px; color: #1b1b26; rotate: -.6deg; }
+  .rc-pie { margin-top: 5px !important; font-size: 13px; }
+  .rc-otro { display: block; width: 100%; margin-top: 10px; padding: 7px 8px 6px; border: 2px solid var(--azul); background: var(--mostaza); color: var(--azul); font: 400 15px/1 var(--cartel); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; box-shadow: 3px 3px 0 var(--azul); }
+  .rc-otro:hover, .rc-otro:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--azul); }
+  .rc-otro:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--azul); }
+  .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: rc-pasa .34s cubic-bezier(.2, .8, .3, 1) backwards; }
+  @keyframes rc-pasa { from { opacity: 0; translate: 14px 0; } }
+  @media (max-width: 700px) {
+    .recuerdo { right: 12px; bottom: 84px; width: 214px; padding: 8px 10px 10px; }
+    .clip:not([hidden]) ~ .recuerdo { bottom: 190px; }
+    .rc-texto { font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .recuerdo, .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: none; } }
   .error { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 22px 24px 20px; max-width: 520px; background: var(--gris98); color: #000; font: 12px/1.5 var(--texto); }
   .error .equis { width: 36px; height: 36px; background: #c62828; color: #fff; display: grid; place-items: center; font: 700 24px/1 var(--texto); border-radius: 50%; }
   .error p { margin: 0 0 10px; }
@@ -965,6 +1001,7 @@
       <button id="noche" type="button"></button>
       <button id="sonido" type="button"></button>
       <button id="adornos" type="button" hidden></button>
+      <button id="recuerdos" type="button" aria-controls="recuerdo" hidden></button>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
       <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
     </div>
@@ -1196,6 +1233,20 @@
   <div><b>clip.exe</b><p id="clip-t"></p></div>
   <button class="cerrar" type="button" id="clip-x" aria-label="Cerrar">×</button>
 </div>
+
+<aside class="recuerdo" id="recuerdo" aria-label="Recuerdos" hidden>
+  <i class="rc-cinta" aria-hidden="true"></i>
+  <div class="rc-cab"><b>Recuerdos</b><span id="rc-n"></span><button class="rc-x" type="button" id="rc-x" aria-label="Cerrar los recuerdos">×</button></div>
+  <a class="rc-foto" id="rc-foto" target="_blank" rel="noopener"><div class="poster" id="rc-poster"></div><b class="rc-sello" id="rc-sello" aria-hidden="true"></b></a>
+  <div class="rc-texto" aria-live="polite">
+    <p class="rc-ante" id="rc-ante"></p>
+    <p class="rc-titulo" id="rc-titulo"></p>
+    <p class="rc-mas" id="rc-mas"></p>
+    <p class="rc-cita" id="rc-cita" hidden></p>
+    <p class="rc-pie" id="rc-pie" hidden></p>
+  </div>
+  <button class="rc-otro" type="button" id="rc-otro" hidden>otro recuerdo ›</button>
+</aside>
 
 <dialog id="dlg-ayuda" aria-labelledby="a-titulo">
   <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-nota"/></svg><span>como_actualizo.txt · bloc de notas</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
