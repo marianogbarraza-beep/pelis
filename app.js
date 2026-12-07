@@ -1980,7 +1980,17 @@
       const genero = (D.generos || {})[(p.g || [])[0]];
       if (genero) meta.prepend(el('span', '', genero));
       if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
-      return a;
+      // Abajo de cada una, el enlace a su página de Cinemark para sacar entradas (si Cinemark ya la tiene).
+      const celda = el('div', 'ct-celda');
+      celda.append(a);
+      if (/^[a-z0-9-]{2,90}$/.test(p.cm || '')) {
+        const e = el('a', 'ct-entradas');
+        e.href = 'https://www.cinemark.com.ar/pelicula/' + p.cm; e.target = '_blank'; e.rel = 'noopener';
+        e.title = 'Entradas para ' + (p.tl || p.t) + ' en Cinemark';
+        e.append(ico('ticket'), 'entradas en Cinemark');
+        celda.append(e);
+      }
+      return celda;
     };
     if (semanas.length) {
       const [una, otra] = semanas;
