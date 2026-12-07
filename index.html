@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b2fc0">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="manifest" href="sitio.webmanifest">
 <title>¿Qué vemos hoy?</title>
 <style>
-  /* Idea: el videoclub de Nano's Internet, una página personal del 2001. Carteles en Impact
-     con WordArt, notas en Comic Sans, datos de sistema en Courier, ventanas de Windows 98
-     y los colores de neón de nano's internet sobre negro. */
+  /* Idea: el videoclub de Nano's Internet, una página personal del 2001. Carteles en Impact,
+     notas en Comic Sans, datos de sistema en Courier y ventanas de Windows 98. La paleta de
+     local de alquiler (azul, amarillo, papel) está en el bloque "Videoclub de los 90", más abajo. */
   @font-face { font-family: "Cartel"; font-weight: 400 900; src: local("Impact"), local("HelveticaNeue-CondensedBlack"), local("RobotoCondensed-Bold"), local("Roboto Condensed Bold"), local("Arial Narrow Bold"); }
   :root {
     --sala: #000;
@@ -476,6 +476,143 @@
   html.crt body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .34) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55)); }
   html.crt body { text-shadow: 0 0 5px rgba(57, 255, 20, .35); }
 
+  /* ---------- Videoclub de los 90: pared azul, carteles amarillos, alfombra con dibujitos y un
+     comprobante de impresora de matriz. Va después de todo lo anterior y le pisa la paleta de neón. */
+  :root {
+    --sala: #050c3a; --panel: #0a1a70; --panel-2: #132a94; --linea: #2c47b6;
+    --papel: #fffbea; --gris: #b6c3f6; --tinta: #071366;
+    --mostaza: #ffcc00; --tomate: #ff3b2f; --menta: #fff1a0; --cielo: #8adaff; --chicle: #ff5fa8;
+    --azul: #0a2aa8; --hoja: #f6f2e3; --lapicera: #1c35c8; --sello: #d4001f; --tira: 26px;
+    --alfombra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' opacity='.17'%3E%3Cpath d='M20 40q12-18 24 0t24 0t24 0' stroke='%23ffcc00'/%3E%3Cpath d='M170 30l22 36h-44z' stroke='%23ff5fa8'/%3E%3Ccircle cx='60' cy='150' r='10' stroke='%238adaff'/%3E%3Cpath d='M130 140l14 14l14-14l14 14l14-14' stroke='%23fff'/%3E%3Cpath d='M30 220l26-10' stroke='%23ff5fa8'/%3E%3Crect x='190' y='190' width='22' height='22' transform='rotate(20 201 201)' stroke='%23ffcc00'/%3E%3Ccircle cx='120' cy='70' r='4' fill='%23fff' stroke='none'/%3E%3Ccircle cx='230' cy='120' r='4' fill='%23ffcc00' stroke='none'/%3E%3Cpath d='M100 230q10-14 20 0t20 0' stroke='%238adaff'/%3E%3C/svg%3E");
+  }
+  html { scrollbar-color: #2c47b6 var(--sala); }
+  ::selection { background: var(--mostaza); color: var(--tinta); }
+  .campo:hover { border-color: #4b66d6; }
+
+  /* La pared del local, con la luz del tubo que cae desde arriba */
+  .hero { background: radial-gradient(ellipse 55% 90% at 28% -10%, rgba(255, 255, 255, .2), transparent 70%), linear-gradient(180deg, #0b2fc0, #0a28a8 55%, #081e88); background-size: auto; }
+  .arriba .logo { color: var(--mostaza); }
+  .osd { color: #fff; font-weight: 700; white-space: nowrap; }
+  .osd .ico { margin-right: .3em; animation: titila 1s steps(2) infinite; }
+  .osd b { color: #fff; font-weight: 700; }
+
+  /* El cartel: letras amarillas con volumen, que prenden parpadeando, y una tira de lamparitas abajo */
+  h1.wordart { font-style: italic; animation: tracking 13s steps(1) 5s infinite; }
+  .wa { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--mostaza); filter: none;
+    text-shadow: 1px 1px 0 #041060, 2px 2px 0 #041060, 3px 3px 0 #041060, 4px 4px 0 #041060, 5px 5px 0 #041060, 6px 6px 0 #041060, 0 0 34px rgba(255, 204, 0, .35);
+    animation: enciende 1.1s steps(1) both; }
+  @keyframes enciende { 0% { opacity: .15; } 18% { opacity: 1; } 26% { opacity: .3; } 34% { opacity: 1; } 52% { opacity: .55; } 60%, 100% { opacity: 1; } }
+  @keyframes tracking { 0%, 3%, 100% { transform: none; } 1% { transform: translateX(5px) skewX(-9deg); } 2% { transform: translateX(-3px); } }
+  h1 .hoy { background: #fff; color: var(--azul); font-style: normal; }
+  h1.wordart::after { content: ""; display: block; height: 12px; margin-top: .1em;
+    background: radial-gradient(circle at 11px 6px, #fffbe0 0 3.5px, var(--mostaza) 4px 5px, transparent 5.5px) 0 0 / 44px 12px repeat-x,
+                radial-gradient(circle at 11px 6px, #8a7620 0 4px, transparent 4.5px) 0 0 / 22px 12px repeat-x;
+    filter: drop-shadow(0 0 5px rgba(255, 204, 0, .8)); animation: luces .9s steps(2, jump-none) infinite; }
+  @keyframes luces { to { background-position: 22px 0, 0 0; } }
+  .lema { color: var(--papel); text-shadow: none; }
+  .lema em { color: #ff8fc2; text-shadow: 0 0 6px var(--chicle), 0 0 16px var(--chicle); animation: neon 5s steps(1) infinite; }
+  @keyframes neon { 0%, 92%, 95%, 100% { opacity: 1; } 91% { opacity: .35; } 94% { opacity: .5; } }
+
+  /* Los carteles de pasillo: cuelgan de dos hilos y se hamacan */
+  .otras { gap: 28px 18px; padding-top: 16px; }
+  .sticker { position: relative; border-radius: 3px; rotate: 0deg; transform-origin: 50% -20px; animation: hamaca 3.6s ease-in-out infinite alternate; }
+  .sticker:nth-child(2n) { animation-duration: 4.3s; animation-delay: -1.2s; }
+  .sticker:nth-child(3n) { animation-duration: 3.9s; animation-delay: -2.1s; }
+  .sticker::before, .sticker::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: 20px; background: linear-gradient(transparent, rgba(255, 255, 255, .75)); }
+  .sticker::before { left: 16px; }
+  .sticker::after { right: 16px; }
+  .sticker:hover { animation-play-state: paused; }
+  @keyframes hamaca { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }
+
+  /* El toldo amarillo, con las ondas que cuelgan sobre el salón */
+  .marquesina { background: var(--mostaza); border-top: 0; color: var(--azul); text-shadow: none; padding: 9px 0 8px; box-shadow: inset 0 3px 0 #fff3b0; }
+  .tira span:nth-child(3n) { color: #b3001b; text-shadow: none; }
+  .tira span:nth-child(4n) { color: #000; text-shadow: none; }
+  .salon { position: relative; padding-top: 66px; background: linear-gradient(180deg, rgba(5, 12, 58, .2), var(--sala) 94%), var(--alfombra), #08145a; }
+  .salon::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: radial-gradient(circle at 14px 0, var(--mostaza) 12.5px, #d9a300 13px 14px, transparent 14.5px) 0 0 / 28px 14px repeat-x; }
+
+  /* Lo último que viste: el comprobante de devolución, en papel continuo y con sello */
+  .uv { background: none; border: 0; border-radius: 0; color: #17172b; padding: 36px calc(var(--tira) + clamp(20px, 2vw, 40px)) 34px;
+    filter: drop-shadow(0 16px 16px rgba(0, 0, 0, .45)); animation: imprime .9s steps(12) .25s both; }
+  @keyframes imprime { from { clip-path: inset(-40px -40px 100% -40px); } to { clip-path: inset(-40px); } }
+  .uv::before { content: ""; position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(circle at 50% 50%, #08145a calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) left top / var(--tira) var(--tira) repeat-y,
+      radial-gradient(circle at 50% 50%, #08145a calc(var(--tira) * .19), transparent calc(var(--tira) * .21)) right top / var(--tira) var(--tira) repeat-y,
+      repeating-linear-gradient(180deg, #c5bfa6 0 4px, transparent 4px 8px) var(--tira) 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(180deg, #c5bfa6 0 4px, transparent 4px 8px) calc(100% - var(--tira)) 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(180deg, transparent 0 32px, rgba(20, 70, 200, .07) 32px 64px),
+      var(--hoja);
+    -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x;
+            mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 14px 51% repeat-x, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 51% repeat-x; }
+  .uv > :not(.uv-etiqueta) { position: relative; z-index: 1; }
+  .uv-etiqueta { z-index: 2; color: var(--azul); }
+  .uv .salon-r, .uv-nota { color: #5a5a70; }
+  .uv-cab { letter-spacing: .04em; margin-bottom: 4px; }
+  .uv h2 { color: var(--azul); }
+  .uv .estrellas { color: var(--sello); }
+  .uv-dijo { color: var(--lapicera); }
+  .uv > .poster { box-shadow: 6px 6px 0 var(--azul); }
+  .uv-acciones .enlace { border-color: #17172b; color: #17172b; }
+  .uv-acciones .enlace:hover { background: var(--mostaza); border-color: #17172b; }
+  .uv-pie { margin-top: 14px; padding-top: 9px; border-top: 1px dashed #bdb79e; }
+  .uv-antes { border-left-color: #bdb79e; }
+  .uv .salon-ir { color: var(--azul); }
+  .uv .salon-ir:hover { color: var(--sello); }
+  .uv :focus-visible { outline-color: var(--azul); }
+  .uv-sello { position: absolute; z-index: 2; right: 2%; bottom: 46px; rotate: -11deg; border: 4px double var(--sello); color: var(--sello); padding: 7px 14px 4px;
+    font-family: var(--cartel); font-size: clamp(26px, 2.2vw, 44px); line-height: 1; text-transform: uppercase; letter-spacing: .06em; text-align: center;
+    opacity: .8; pointer-events: none; animation: sella .32s cubic-bezier(.3, 1.5, .5, 1) 1.3s both; }
+  .uv-sello small { display: block; margin-top: 2px; font: 700 11px/1.3 var(--mono); letter-spacing: .1em; }
+  @keyframes sella { from { opacity: 0; scale: 2.6; } }
+
+  /* Recién anotadas: cajas con funda, paradas en un estante. Caen de a una y se sacan con el mouse. */
+  .estante { margin-top: 56px; }
+  .estante-cab { align-items: center; margin-bottom: 24px; }
+  .estante-cab h2 { background: var(--mostaza); color: var(--azul); font: 400 30px/1 var(--cartel); text-transform: uppercase; letter-spacing: .02em; padding: 8px 16px 6px; border-radius: 3px; box-shadow: 4px 4px 0 var(--tomate); rotate: -1deg; }
+  .nuevo { width: 64px; height: 64px; margin: -16px 0 -16px -8px; display: grid; place-items: center; background: var(--tomate); color: #fff; font: 700 15px/1 var(--mano); rotate: 10deg;
+    clip-path: polygon(100% 50%, 88.6% 60.4%, 93.3% 75%, 78.3% 78.3%, 75% 93.3%, 60.4% 88.6%, 50% 100%, 39.6% 88.6%, 25% 93.3%, 21.7% 78.3%, 6.7% 75%, 11.4% 60.4%, 0 50%, 11.4% 39.6%, 6.7% 25%, 21.7% 21.7%, 25% 6.7%, 39.6% 11.4%, 50% 0, 60.4% 11.4%, 75% 6.7%, 78.3% 21.7%, 93.3% 25%, 88.6% 39.6%);
+    animation: late 1.6s ease-in-out infinite alternate; }
+  @keyframes late { to { scale: 1.12; rotate: 3deg; } }
+  .estante .tarjeta { position: relative; animation: none; }
+  .estante .tarjeta::after { content: ""; position: absolute; left: -9px; right: -9px; top: 0; height: 0; padding-top: 150%; box-sizing: content-box; border-bottom: 12px solid #ece8da; box-shadow: 0 4px 0 #a9a594, 0 20px 16px -8px rgba(0, 0, 0, .7); pointer-events: none; }
+  .estante .tarjeta .poster { animation: cae .6s var(--rebote) calc(.35s + var(--i) * 45ms) backwards; }
+  @keyframes cae { from { opacity: 0; transform: translateY(-46px) rotate(var(--giro)); } }
+  .estante .tarjeta:hover .poster, .estante .tarjeta:focus-visible .poster { transform: translateY(-16px) rotate(var(--giro)); }
+  .estante .tarjeta .titulo { margin-top: 28px; }
+  .tarjeta .poster::after, .carta .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+
+  /* Los pasillos: con el archivo cerrado, cada sección es un cartel numerado */
+  .pildora { background: var(--mostaza); }
+  .pestanas { counter-reset: pasillo; }
+  .pestanas button { counter-increment: pasillo; }
+  body.archivo-cerrado .pestanas { background: none; padding: 0; gap: 14px; flex-wrap: wrap; }
+  body.archivo-cerrado .pestanas button, body.archivo-cerrado .pestanas button[aria-selected="true"] { background: #fff; color: var(--azul); border-radius: 3px; padding: 7px 16px 6px 9px; box-shadow: 4px 4px 0 var(--mostaza); transition: translate .15s, box-shadow .15s; }
+  body.archivo-cerrado .pestanas button::before { content: counter(pasillo); display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .5em; background: var(--azul); color: var(--mostaza); border-radius: 2px; font-size: .82em; vertical-align: .08em; }
+  body.archivo-cerrado .pestanas button:hover { color: var(--azul); translate: -2px -2px; box-shadow: 6px 6px 0 var(--mostaza); }
+  body.archivo-cerrado .pestanas button:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--mostaza); }
+  body.archivo-cerrado .pestanas button small { color: #5a5a70; }
+
+  /* Ventanas y Random, en azul */
+  dialog { box-shadow: 12px 12px 0 var(--mostaza); }
+  dialog::backdrop { background: rgba(3, 8, 44, .88); }
+  .cinta, .final { background: #03082e; }
+  .cinta::before, .cinta::after { background-image: repeating-linear-gradient(90deg, #24349a 0 16px, transparent 16px 34px); }
+  .orilla.izq { background: linear-gradient(90deg, #03082e, transparent); }
+  .orilla.der { background: linear-gradient(270deg, #03082e, transparent); }
+  .f-cuerpo .poster { box-shadow: 7px 7px 0 var(--mostaza); }
+  .clip { box-shadow: 5px 5px 0 var(--tomate); }
+
+  /* La primera vez del día, la página arranca como un VHS: pantalla azul, PLAY y la barra de tracking */
+  .vhs { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; display: flex; justify-content: space-between; align-items: flex-start; padding: 6vh 6vw;
+    background: #0b18d8; color: #fff; font: 700 clamp(24px, 3.2vw, 52px)/1 var(--mono); text-shadow: 3px 0 0 rgba(255, 0, 70, .55), -3px 0 0 rgba(0, 230, 255, .55);
+    animation: vhs-sale .36s steps(1) .8s both; }
+  .vhs .ico { margin: 0 0 0 .35em; }
+  .vhs::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16vh; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .55) 0 2px, transparent 2px 7px); animation: vhs-barra .8s linear both; }
+  .vhs::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
+  @keyframes vhs-barra { from { transform: translateY(-20vh); } to { transform: translateY(105vh); } }
+  @keyframes vhs-sale { 0% { opacity: 1; transform: none; } 25% { opacity: .75; transform: translateY(-3vh) skewX(4deg); } 50% { opacity: .5; transform: translateY(2vh); } 75% { opacity: .25; transform: translateY(-1vh) skewX(-3deg); } 100% { opacity: 0; } }
+
   /* ---------- Celular */
   @media (max-width: 700px) {
     .dato { min-height: 4.6em; }
@@ -588,6 +725,30 @@
     .chip { white-space: nowrap; flex: 0 0 auto; padding: 7px 13px; }
     .ayuda { padding: 30px 20px 22px; }
     .ayuda h2 { font-size: 34px; }
+
+    /* Videoclub en el celu */
+    :root { --tira: 18px; }
+    .osd { display: none; }
+    h1.wordart::after { height: 10px; background-size: 36px 10px, 18px 10px; background-image: radial-gradient(circle at 9px 5px, #fffbe0 0 3px, var(--mostaza) 3.5px 4px, transparent 4.5px), radial-gradient(circle at 9px 5px, #8a7620 0 3.5px, transparent 4px); }
+    @keyframes luces { to { background-position: 18px 0, 0 0; } }
+    .otras { gap: 26px 14px; }
+    .salon { padding-top: 52px; }
+    .uv { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 30px calc(var(--tira) + 12px) 26px; }
+    .uv > .poster { box-shadow: 4px 4px 0 var(--azul); }
+    .uv-antes { border-top-color: #bdb79e; }
+    /* El sello va debajo del póster, en la columna que queda libre */
+    .uv-sello { font-size: 16px; left: -103px; right: auto; bottom: auto; top: 150px; rotate: -14deg; border-width: 3px; padding: 5px 6px 2px; letter-spacing: .04em; }
+    .uv-sello small { font-size: 8.5px; letter-spacing: .06em; }
+    .estante { margin-top: 40px; }
+    .estante-cab h2 { font-size: 25px; }
+    .nuevo { width: 54px; height: 54px; font-size: 13px; margin: -12px 0 -12px -6px; }
+    .estante .grilla { row-gap: 22px; }
+    .estante .tarjeta::after { left: -5px; right: -5px; border-bottom-width: 9px; box-shadow: 0 3px 0 #a9a594, 0 16px 12px -8px rgba(0, 0, 0, .7); }
+    .estante .tarjeta .titulo { margin-top: 21px; }
+    body.archivo-cerrado .pestanas { gap: 10px; flex-wrap: nowrap; }
+    body.archivo-cerrado .pestanas button, body.archivo-cerrado .pestanas button[aria-selected="true"] { padding: 7px 4px 6px; }
+    body.archivo-cerrado .pestanas button .ico { display: none; }
+    dialog { box-shadow: 6px 6px 0 var(--mostaza); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -632,6 +793,7 @@
   <div class="ancho arriba">
     <a class="logo" href="#" id="logo">nano://videoclub <small>est. on earth</small></a>
     <div class="sys">
+      <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
@@ -671,6 +833,7 @@
       <span class="uv-etiqueta" aria-hidden="true">Lo último que viste</span>
       <a class="poster" id="uv-poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
       <div class="uv-texto">
+        <div class="salon-r uv-cab" id="uv-cab"></div>
         <div class="salon-r" id="uv-cuando"></div>
         <h2 class="cartel" id="uv-titulo"></h2>
         <div class="uv-nota" id="uv-nota"></div>
@@ -680,6 +843,8 @@
           <button class="enlace" id="uv-festejo" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-estrella"/></svg>Ver el festejo</button>
           <a class="enlace" id="uv-link" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Letterboxd</a>
         </div>
+        <div class="salon-r uv-pie" id="uv-pie"></div>
+        <div class="uv-sello" id="uv-sello" aria-hidden="true"></div>
       </div>
       <div class="uv-antes" id="uv-antes-caja">
         <div class="salon-r">antes de esa</div>
@@ -690,6 +855,7 @@
     <div class="estante" id="estante" hidden>
       <div class="estante-cab">
         <h2>Recién anotadas</h2>
+        <span class="nuevo" aria-hidden="true">nuevo</span>
         <button class="salon-ir" id="ver-lista" type="button"></button>
       </div>
       <div class="grilla" id="recien"></div>
@@ -741,7 +907,7 @@
 <main>
   <div class="ancho">
     <div class="aviso" id="aviso" hidden></div>
-    <div class="indice"><span id="indice"></span><button id="limpiar" type="button" hidden>[ sacar filtros ]</button><button id="cerrar-archivo" type="button">[ cerrar carpeta ]</button></div>
+    <div class="indice"><span id="indice"></span><button id="limpiar" type="button" hidden>[ sacar filtros ]</button><button id="cerrar-archivo" type="button">[ cerrar pasillo ]</button></div>
     <div id="lista"></div>
     <div id="centinela"></div>
   </div>
