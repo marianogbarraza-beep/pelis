@@ -1953,6 +1953,52 @@
   let esperaEstante;
   addEventListener('resize', () => { clearTimeout(esperaEstante); esperaEstante = setTimeout(pintarEstante, 150); });
   pintarEstante();
+
+  // ---------- cartelera: lo que se estrena el jueves en los cines de Argentina
+  // De jueves a domingo manda la semana que arrancó ese jueves (es lo que hay para ver el finde);
+  // de lunes a miércoles, el jueves que viene. Abajo va siempre el jueves siguiente.
+  {
+    const C = D.cartelera || {}, iso = x => x.toLocaleDateString('sv'), hoy = iso(HOY);
+    const viejo = !/^\d{4}-\d{2}-\d{2}$/.test(C.actualizado || '') || (HOY - new Date(C.actualizado + 'T12:00:00')) / 864e5 > 21;
+    const esteJueves = new Date(HOY); esteJueves.setDate(esteJueves.getDate() - (HOY.getDay() + 3) % 7);   // el jueves de esta semana de cine
+    const desde = [4, 5, 6, 0].includes(HOY.getDay()) ? iso(esteJueves) : hoy;
+    const semanas = viejo ? [] : (C.semanas || []).filter(s => s && /^\d{4}-\d{2}-\d{2}$/.test(s.jueves || '') && (s.pelis || []).length && s.jueves >= desde).slice(0, 2);
+    const largo = d => +d.slice(8) + ' de ' + MESES[+d.slice(5, 7) - 1];
+    const porId = new Map(D.watchlist.filter(p => p.id).map(p => [p.id, p]));
+    const porTitulo = new Map();
+    for (const v of D.vistas) { const k = v.t.toLowerCase(); porTitulo.set(k, porTitulo.has(k) ? null : v); }   // null: hay dos con ese título, no se arriesga
+    const fichas = new Map(D.vistas.map(v => [clave(v.t, v.y), v]));
+    const cartel = (p, n, jueves) => {
+      const mia = fichas.get(clave(p.t, p.y)) || (p.re ? porTitulo.get(p.t.toLowerCase()) : null);
+      const a = tarjeta({ id: p.id, tp: p.tp, t: p.tl || p.t, m: p.m }, n);
+      const caja = a.querySelector('.poster'), meta = a.querySelector('.meta');
+      a.title = (p.o || p.t) + (p.dist ? ' · ' + p.dist : '');
+      if (mia) caja.append(el('span', 'ct-marca vista', 'ya la viste ' + estrellas(mia.r)));
+      else if (porId.has(p.id)) caja.append(el('span', 'ct-marca', 'en tu lista'));
+      if (p.re) caja.append(el('span', 'ct-marca re', 'reestreno' + (p.y ? ' · ' + p.y : '')));
+      if (p.tl) a.querySelector('.titulo').after(el('div', 'original', p.t));
+      const genero = (D.generos || {})[(p.g || [])[0]];
+      if (genero) meta.prepend(el('span', '', genero));
+      if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
+      return a;
+    };
+    if (semanas.length) {
+      const [una, otra] = semanas;
+      $('ct-titulo').textContent = una.jueves === hoy ? 'Hoy se estrena' : una.jueves < hoy ? 'Se estrenó el jueves' : 'Se estrena el jueves';
+      $('ct-dia').replaceChildren(el('b', '', String(+una.jueves.slice(8))), MESES[+una.jueves.slice(5, 7) - 1].slice(0, 3));
+      $('ct-nota').textContent = 'en los cines de argentina · jueves ' + largo(una.jueves);
+      $('ct-fila').replaceChildren(...una.pelis.map((p, n) => cartel(p, n, una.jueves)));
+      if (otra) {
+        $('ct-luego-t').replaceChildren('y el jueves ', el('b', '', largo(otra.jueves)), ' llega' + (otra.pelis.length > 1 ? 'n' : ''));
+        $('ct-fila-2').replaceChildren(...otra.pelis.map((p, n) => cartel(p, n, otra.jueves)));
+        $('ct-luego').hidden = false;
+      }
+      const fuente = el('a', '', 'Cines Argentinos');
+      fuente.href = 'https://www.cinesargentinos.com.ar/proximos/'; fuente.target = '_blank'; fuente.rel = 'noopener';
+      $('ct-fuente').replaceChildren('fechas de TMDB', ...(C.ca ? [' y ', fuente] : []), ' · actualizado el ' + largo(C.actualizado) + ' · pueden cambiar a último momento');
+      $('cartelera').hidden = false;
+    }
+  }
   for (const [nodo, id] of [[buscar, 'lupa'], [genero, 'pelicula'], [duracion, 'reloj'], [plataforma, 'tv'], [decada, 'calendario'], [nota, 'estrella'], [orden, 'orden']]) fondoIcono(nodo, id);
   let espera;
   buscar.addEventListener('input', () => { son('tecla'); clearTimeout(espera); espera = setTimeout(() => { dibujar(); if (buscar.value.trim()) abrirArchivo(); }, 120); });
