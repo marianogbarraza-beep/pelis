@@ -2251,6 +2251,33 @@
 
   llenarDecadas(); llenarOrden();
   dibujar();
+
+  // ---------- la app del celular: la página se instala desde Chrome y abre aunque no haya señal (sw.js guarda la copia)
+  {
+    // Solo en la versión de internet. En la pestaña nueva de la compu no hace falta. Para probar acá: ?sw
+    const dePrueba = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]sw\b/.test(location.search);
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || dePrueba)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    // El botón "instalar app" aparece cuando Chrome avisa que se puede, y se va apenas queda instalada.
+    const boton = $('instalar');
+    let invitacion = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitacion = e; boton.hidden = false; });
+    addEventListener('appinstalled', () => { invitacion = null; boton.hidden = true; });
+    boton.addEventListener('click', () => {
+      if (!invitacion) return;
+      invitacion.prompt();
+      invitacion.userChoice.then(() => { invitacion = null; boton.hidden = true; }, () => {});
+    });
+    // Los atajos del ícono (mantenerlo apretado): Random y Buscar.
+    if (/[?&]random\b/.test(location.search)) preparar('lista');
+    else if (/[?&]buscar\b/.test(location.search)) {
+      irABuscar();
+      // Lo de arriba se termina de acomodar después (fuentes, estantes): se vuelve a apuntar a la barra.
+      const otraVez = () => { if (document.activeElement === buscar && !buscar.value) barra.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+      addEventListener('load', otraVez, { once: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(otraVez);
+      setTimeout(otraVez, 900);
+    }
+  }
   // La píldora se acomoda otra vez cuando terminan de cargar las fuentes.
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moverPildora);
 })();
