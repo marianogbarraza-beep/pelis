@@ -74,6 +74,13 @@
   // Dónde está cada película (plataformas con abono o gratis en Argentina).
   const PLATS = D.plataformas || [];
   const enDonde = p => (p.w || []).map(i => PLATS[i]).filter(Boolean);
+  // Mis plataformas: las que pagás. Se marcan una vez (adentro del Random) y quedan guardadas en este aparato, por nombre.
+  // Mientras estén puestas, el Random y la estantería de la portada sacan solo pelis que estén en alguna de ellas.
+  const MIAS = new Set((v => Array.isArray(v) ? v : [])(guardado.leer('misplats', [])).map(n => PLATS.indexOf(n)).filter(i => i >= 0));
+  let soloMias = guardado.leer('solomias', true) !== false;
+  let editandoMias = false;
+  const esMia = p => (p.w || []).some(i => MIAS.has(i));
+  const guardarMias = () => guardado.poner('misplats', [...MIAS].map(i => PLATS[i]));
   const trailer = p => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.t + (p.y ? ' ' + p.y : '') + ' trailer');
 
   function posterInfo(p) {
@@ -372,7 +379,11 @@
     // Cada estante tiene siete lugares bien separados y se ocupan entre tres y cinco, al azar: quedan huecos,
     // como en un videoclub de verdad. El póster va en el costado de cada caja: se ve cuando la sacás.
     const LUGARES = 7;
-    const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
+    // Si marcaste tus plataformas, en la estantería van solo las que podés ver ahí (si alcanzan para llenarla).
+    const todasConPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
+    const enLasMias = soloMias && MIAS.size ? todasConPoster.filter(esMia) : [];
+    const conPoster = enLasMias.length >= 15 ? enLasMias : todasConPoster;
+    if (conPoster === enLasMias) document.querySelector('.est-cartel small').textContent = 'de tu lista y en tus plataformas';
     const estantes = [0, 1, 2].map(() => {
       const lleno = Array(LUGARES).fill(false);
       for (let faltan = 3 + azar(3); faltan;) { const i = azar(LUGARES); if (!lleno[i]) { lleno[i] = true; faltan--; } }
@@ -492,6 +503,8 @@
   const buscar = $('buscar'), genero = $('genero'), decada = $('decada'), nota = $('nota'), likes = $('likes'), orden = $('orden');
   const duracion = $('duracion'), plataforma = $('plataforma'), resenas = $('resenas');
   const plats = new Set();   // plataformas elegidas (posiciones en PLATS); vacío = da igual dónde esté
+  // "Las mías" manda en el Random mientras no elijas a mano una plataforma puntual.
+  const filtraMias = () => soloMias && MIAS.size > 0 && !plats.size;
   // Duración y plataforma: valen para mi lista y también para las sorpresas.
   function pasaExtras(p) {
     const d = duracion.value;
@@ -556,10 +569,12 @@
   })();
   const HAY_DURACION = D.watchlist.some(p => p.m);
   function llenarPlataformas() {
+    const sonMias = MIAS.size > 0 && plats.size === MIAS.size && [...plats].every(i => MIAS.has(i));
     plataforma.replaceChildren(new Option('Esté donde esté', ''),
-      ...(plats.size > 1 ? [new Option('En varias plataformas', '*')] : []),
+      ...(MIAS.size ? [new Option('En mis plataformas', 'm')] : []),
+      ...(plats.size > 1 && !sonMias ? [new Option('En varias plataformas', '*')] : []),
       ...PLATS_LISTA.map(([i]) => new Option('En ' + PLATS[i], i)));
-    plataforma.value = !plats.size ? '' : plats.size === 1 ? String([...plats][0]) : '*';
+    plataforma.value = !plats.size ? '' : sonMias ? 'm' : plats.size === 1 ? String([...plats][0]) : '*';
   }
   llenarPlataformas();
 
@@ -869,9 +884,29 @@
       extras.push(grupo('Que dure', 'reloj', [['90', 'Hasta 1 h 30'], ['120', 'Hasta 2 h'], ['larga', 'Más de 2 h']].map(([v, t]) =>
         chip(t, null, duracion.value === v, '', () => { duracion.value = duracion.value === v ? '' : v; cambiarExtras(); }))));
     }
-    if (PLATS_LISTA.length) {
-      extras.push(grupo('Que esté en', 'tv', PLATS_LISTA.slice(0, 9).map(([i]) =>
-        chip(PLATS[i], null, plats.has(i), '', () => { if (!plats.delete(i)) plats.add(i); cambiarExtras(); }))));
+    if (PLATS_LISTA.length && editandoMias) {
+      // Marcando las que pagás: acá los chips no filtran, anotan.
+      extras.push(grupo('Marcá las que pagás', 'lapiz', [
+        ...PLATS_LISTA.map(([i]) => chip(PLATS[i], null, MIAS.has(i), '', () => { if (!MIAS.delete(i)) MIAS.add(i); guardarMias(); dibujarChips(); })),
+        chip('Listo', null, false, 'listo', () => {
+          editandoMias = false;
+          soloMias = MIAS.size > 0;
+          guardado.poner('solomias', soloMias);
+          plats.clear();
+          cambiarExtras();
+        }, 'tilde')]));
+    } else if (PLATS_LISTA.length) {
+      const editar = () => { editandoMias = true; dibujarChips(); };
+      const mias = !MIAS.size ? [chip('Elegir las mías', null, false, 'mias', editar, 'lapiz')]
+        : [chip('Las mías', VISTAS.watchlist.datos.filter(esMia).length, filtraMias(), 'mias', () => {
+          soloMias = plats.size ? true : !soloMias;
+          guardado.poner('solomias', soloMias);
+          plats.clear();
+          cambiarExtras();
+        }, 'estrella')];
+      extras.push(grupo('Que esté en', 'tv', [...mias,
+        ...PLATS_LISTA.slice(0, 9).map(([i]) => chip(PLATS[i], null, plats.has(i), '', () => { if (!plats.delete(i)) plats.add(i); cambiarExtras(); })),
+        ...(MIAS.size ? [chip('Cambiar las mías', null, false, 'mias', editar, 'lapiz')] : [])]));
     }
     $('r-extras').replaceChildren(...extras);
     // En el celu las filas se deslizan de costado: que no vuelvan al principio al tocar un chip.
@@ -980,7 +1015,9 @@
     const donde = $('r-donde');
     donde.hidden = !PLATS.length || (!sitios.length && !p.id);
     donde.className = 'donde oculto' + (sitios.length ? '' : ' no');
-    rotular(donde, 'tv', sitios.length ? 'Está en ' + enumerar(sitios) + '.' : 'No la encontré en ninguna plataforma.');
+    const mios = sitios.filter(n => MIAS.has(PLATS.indexOf(n))), ajenos = sitios.filter(n => !MIAS.has(PLATS.indexOf(n)));
+    rotular(donde, 'tv', mios.length ? 'La tenés en ' + enumerar(mios) + '.' + (ajenos.length ? ' También está en ' + enumerar(ajenos) + '.' : '')
+      : sitios.length ? 'Está en ' + enumerar(sitios) + '.' + (MIAS.size ? ' En las tuyas no.' : '') : 'No la encontré en ninguna plataforma.');
     $('r-sinopsis').textContent = p.o || '';
     $('r-sinopsis').hidden = !p.o;
     const total = VISTAS.watchlist.datos.length;
@@ -1102,6 +1139,7 @@
   function escribirPista() {
     let t = 'Agarrá la cinta y tirala', s = 'Para cualquier lado, con la fuerza que quieras. Donde frene, esa es.';
     if (modo === 'fiesta') s = 'Acá hay solo pelis ' + FIESTA.tipo + (fiestaDe ? '' : ': de tu lista, de las que ya viste y de afuera de tu lista') + '. Arriba elegís de dónde salen.';
+    if (filtraMias()) s += ' Salen solo las que están en tus plataformas.';
     if (duo.activo && duo.fase === 'final') {
       t = '¿Con cuál se quedan?';
       s = 'Toquen la que quieran. Si no hay acuerdo, que decida la suerte.';
@@ -1132,9 +1170,11 @@
     frenar();
     clearTimeout(duo.sorteo);
     Object.assign(duo, { turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null });
-    const pozo = modo === 'lista' ? actuales
+    const todas = modo === 'lista' ? actuales
       : modo === 'fiesta' ? POZO_FIESTA.filter(p => (!fiestaDe || p.de === fiestaDe) && pasaExtras(p))
       : (SORPRESAS[modo] || []).filter(pasaExtras);
+    const pozo = filtraMias() ? todas.filter(esMia) : todas;
+    if (!dlg.open) editandoMias = false;
     dibujarChips();
     pintarModo();
     pintarFiesta();
@@ -1890,6 +1930,123 @@
     }
   }
 
+  // ---------- el resumen del año: tu año en el videoclub, sacado del diario. Durante enero muestra el año que terminó.
+  {
+    const enero = HOY.getMonth() === 0;
+    const A = HOY.getFullYear() - (enero ? 1 : 0);
+    const esFecha = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    const hoyIso = HOY.toLocaleDateString('sv');
+    const del = D.diario.filter(p => esFecha(p.d) && +p.d.slice(0, 4) === A && p.d <= hoyIso);
+    if (del.length >= 10) {
+      const dia = d => new Date(d + 'T12:00:00');
+      const fecha = d => +d.slice(8) + ' de ' + MESES[+d.slice(5, 7) - 1];
+      const contar = (arr, f) => { const c = new Map(); for (const x of arr) { const k = f(x); c.set(k, (c.get(k) || 0) + 1); } return c; };
+      const deMayor = m => [...m.entries()].sort((a, b) => b[1] - a[1]);
+      const meses = Array(12).fill(0);
+      for (const p of del) meses[+p.d.slice(5, 7) - 1]++;
+      const mesTope = meses.indexOf(Math.max(...meses));
+      const diaTope = deMayor(contar(del, p => dia(p.d).getDay()))[0][0];
+      const [maraton, enUnDia] = deMayor(contar(del, p => p.d))[0];
+      const unicos = [...new Set(del.map(p => p.d))].sort();
+      let racha = 1, desde = unicos[0], corrida = 1, inicio = unicos[0];
+      for (let i = 1; i < unicos.length; i++) {
+        if (Math.round((dia(unicos[i]) - dia(unicos[i - 1])) / 864e5) === 1) corrida++; else { corrida = 1; inicio = unicos[i]; }
+        if (corrida > racha) { racha = corrida; desde = inicio; }
+      }
+      // Una ficha por película: si la viste dos veces en el año, vale la última nota.
+      const porPeli = new Map();
+      for (const p of [...del].sort((a, b) => a.d < b.d ? -1 : 1)) porPeli.set(clave(p.t, p.y), p);
+      const pelis = [...porPeli.values()];
+      const conNota = pelis.filter(p => p.r);
+      const promedio = conNota.length ? conNota.reduce((a, p) => a + p.r, 0) / conNota.length : 0;
+      const reciente = (a, b) => a.d < b.d ? 1 : -1;
+      const mejores = [...conNota].sort((a, b) => b.r - a.r || reciente(a, b)).slice(0, 5);
+      const peores = [...conNota].sort((a, b) => a.r - b.r || reciente(a, b)).filter(p => !mejores.includes(p)).slice(0, 5);
+      const repes = del.filter(p => p.rw).length;
+      const estrenos = pelis.filter(p => p.y === A).length;
+      const vieja = pelis.filter(p => p.y).reduce((a, p) => !a || p.y < a.y ? p : a, null);
+      const decada = deMayor(contar(pelis.filter(p => p.y), p => Math.floor(p.y / 10) * 10))[0];
+      const G = (D.anio || {}).g || {};
+      const generos = deMayor(contar(pelis.flatMap(p => (G[clave(p.t, p.y)] || []).filter(g => GENEROS[g])), g => g)).slice(0, 5);
+      const conGenero = pelis.filter(p => (G[clave(p.t, p.y)] || []).length).length;
+      const corazones = D.vistas.filter(p => p.l && esFecha(p.d) && +p.d.slice(0, 4) === A).length;
+      const antes = D.diario.filter(p => esFecha(p.d) && +p.d.slice(0, 4) === A - 1 && (enero || p.d.slice(5) <= hoyIso.slice(5))).length;
+
+      const caja = $('an-caja');
+      const titulo = t => el('h3', '', t);
+      const linea = (rotulo, valor) => { const f = el('div', 'an-linea'); f.append(el('span', '', rotulo), el('i'), el('b', '', valor)); return f; };
+      const mini = p => {
+        const a = el('a', 'an-peli'), c = el('div', 'poster');
+        a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
+        llenarPoster(c, p, 230, 345, true);   // Letterboxd solo sirve algunos tamaños; este es el de las tarjetas
+        a.append(c, el('span', 'estrellas', estrellas(p.r)), el('small', '', p.t));
+        return a;
+      };
+      const fila = lista => { const f = el('div', 'an-fila'); f.append(...lista.map(mini)); return f; };
+      function pintar() {
+        const h = el('h2', 'cartel', 'Tu ' + A + ' en el videoclub');
+        h.id = 'an-titulo';
+        const numeros = el('div', 'an-numeros');
+        for (const [n, t] of [[nf.format(del.length), 'pelis en el diario'], ['★ ' + promedio.toFixed(1).replace('.', ','), 'les pusiste en promedio'],
+          [nf.format(conNota.filter(p => p.r === 5).length), 'con cinco estrellas']]) {
+          const c = el('div');
+          c.append(el('b', 'cartel', n), el('span', '', t));
+          numeros.append(c);
+        }
+        const barras = el('div', 'an-meses'), max = Math.max(...meses);
+        barras.setAttribute('role', 'img');
+        barras.setAttribute('aria-label', 'Pelis por mes: ' + meses.map((n, i) => MESES[i] + ' ' + n).join(', ') + '.');
+        meses.forEach((n, i) => {
+          const c = el('div', i === mesTope ? 'tope' : ''), b = el('i');
+          b.style.height = Math.round(96 * n / max) + 'px';
+          c.append(el('small', '', n ? String(n) : ''), b, el('span', '', MESES[i].slice(0, 3)));
+          barras.append(c);
+        });
+        const lineas = el('div', 'an-lineas');
+        lineas.append(
+          linea('Mes récord', MESES[mesTope] + ', con ' + meses[mesTope]),
+          linea('Día preferido', DIAS[diaTope]),
+          ...(racha > 1 ? [linea('Racha más larga', racha + ' días seguidos, desde el ' + fecha(desde))] : []),
+          ...(enUnDia > 2 ? [linea('Maratón', enUnDia + ' en un día, el ' + fecha(maraton))] : []),
+          linea('Estrenos de ' + A, nf.format(estrenos)),
+          ...(vieja ? [linea('La más vieja', vieja.t + ' (' + vieja.y + ')')] : []),
+          ...(decada ? [linea('Década más visitada', 'los ' + decada[0])] : []),
+          ...(repes ? [linea('Repetidas', nf.format(repes))] : []),
+          ...(corazones ? [linea('Con ♥', nf.format(corazones))] : []),
+          linea(enero ? 'En ' + (A - 1) + ' fueron' : 'A esta altura de ' + (A - 1), nf.format(antes)));
+        const partes = [
+          el('p', 'an-cab', apodo + '’s videoclub · resumen de cuenta · socio n.º 0001'), h,
+          el('p', 'an-baja', enero ? 'Del 1 de enero al 31 de diciembre.' : 'Del 1 de enero al ' + fecha(hoyIso) + '. El año todavía no cerró.'),
+          numeros, titulo('Alquileres por mes'), barras, titulo('El detalle'), lineas];
+        if (generos.length) {
+          const lista = el('div', 'an-generos');
+          for (const [g, n] of generos) {
+            const f = el('div', 'an-genero'), b = el('i');
+            b.style.width = Math.max(3, Math.round(100 * n / generos[0][1])) + '%';
+            f.append(el('span', '', GENEROS[g]), b, el('b', '', String(n)));
+            lista.append(f);
+          }
+          partes.push(titulo('Lo que más alquilaste'), lista);
+          if (conGenero < pelis.length) partes.push(el('p', 'an-nota', 'Los géneros salen de TMDB: encontré los de ' + conGenero + ' de las ' + pelis.length + ' pelis.'));
+        }
+        if (mejores.length) partes.push(titulo('Las que más te gustaron'), fila(mejores));
+        if (peores.length) partes.push(titulo('Las que menos'), fila(peores));
+        partes.push(el('p', 'an-pie', 'recargo por atraso: $ 0,00 · gracias por rebobinar'));
+        caja.replaceChildren(...partes);
+      }
+      $('an-barra').textContent = 'resumen_' + A + '.exe';
+      const abrir = () => { if (!caja.childElementCount) pintar(); $('dlg-anio').showModal(); caja.parentNode.scrollTop = 0; };
+      const boton = el('button', 'salon-ir an-abrir', 'tu ' + A + ' →');
+      boton.type = 'button';
+      boton.addEventListener('click', abrir);
+      $('resumen').append(' · ', boton);
+      $('uv-anio').textContent = 'tu ' + A + ' en números →';
+      $('uv-anio').hidden = false;
+      $('uv-anio').addEventListener('click', abrir);
+      if (/[?&]anio\b/.test(location.search)) abrir();   // para probar: ?anio lo abre de entrada
+    }
+  }
+
   // ---------- eventos
   for (const d of document.querySelectorAll('dialog')) {
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); });
@@ -2051,7 +2208,8 @@
   plataforma.addEventListener('change', () => {
     if (plataforma.value === '*') return;
     plats.clear();
-    if (plataforma.value !== '') plats.add(+plataforma.value);
+    if (plataforma.value === 'm') for (const i of MIAS) plats.add(i);
+    else if (plataforma.value !== '') plats.add(+plataforma.value);
     llenarPlataformas();
     dibujar();
   });
