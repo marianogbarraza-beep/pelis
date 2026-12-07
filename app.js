@@ -1709,6 +1709,174 @@
     }
   }
 
+  // ---------- recuerdos: lo que pasó un día como hoy, sacado de las fechas de tu Letterboxd
+  // Sale solo una vez por día (una foto vieja, abajo a la derecha) y después queda el botón "recuerdos" arriba.
+  // Para probar: ?recuerdo lo abre siempre y ?hoy=2026-06-07 simula otra fecha.
+  {
+    const esFecha = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    const iso = x => x.toLocaleDateString('sv');
+    const dia = d => new Date(d + 'T12:00:00');
+    const hoy = iso(HOY), anio = HOY.getFullYear(), md = hoy.slice(5);
+    const largo = d => +d.slice(8) + ' de ' + MESES[+d.slice(5, 7) - 1] + ' de ' + d.slice(0, 4);
+    const conDia = d => DIAS[dia(d).getDay()] + ' ' + largo(d);
+    const hace = n => n === 1 ? 'hace un año' : 'hace ' + n + ' años';
+    const sello = d => d.slice(8) + ' ' + d.slice(5, 7) + ' ’' + d.slice(2, 4);   // como la fecha naranja de las fotos viejas
+    const nota = p => p.r ? [el('span', 'estrellas', estrellas(p.r))] : ['sin nota'];
+    // Todo lo visto con fecha: las vistas (desde que abriste la cuenta) más el diario, que suma las repetidas.
+    const fichas = new Map(D.vistas.map(p => [clave(p.t, p.y), p]));
+    const visto = new Map();
+    for (const p of D.vistas) if (esFecha(p.d)) visto.set(clave(p.t, p.y) + '|' + p.d, p);
+    for (const p of D.diario) if (esFecha(p.d)) {
+      const k = clave(p.t, p.y), f = fichas.get(k) || {};
+      visto.set(k + '|' + p.d, { ...f, ...p, r: p.r || f.r });
+    }
+    const todo = [...visto.values()].filter(p => p.d < hoy).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+    const porDia = new Map();
+    for (const p of todo) { if (!porDia.has(p.d)) porDia.set(p.d, []); porDia.get(p.d).push(p); }
+    const despues = d => todo.filter(p => p.d > d).length;
+    const alta = D.vistas.map(p => p.d).filter(esFecha).sort()[0];   // el día que abriste la cuenta: la primera carga
+    // Un día con muchas cargadas juntas no es una función: es una tarde pasando en limpio lo ya visto.
+    const SAQUE = 6;
+    const valor = p => (p.x ? 10 : 0) + (p.r || 0) + (p.l ? 1 : 0);
+    const mejores = lista => [...lista].sort((a, b) => valor(b) - valor(a));
+    const semillaHoy = semilla(hoy);
+
+    const recuerdos = [], usadas = new Set();
+    const sumar = r => {
+      const k = clave(r.p.t, r.p.y);
+      if (usadas.has(k) || recuerdos.length >= 6) return false;
+      usadas.add(k); recuerdos.push(r);
+      return true;
+    };
+    const deVista = (p, ante) => ({
+      p, ante, sello: sello(p.d), verbo: p.rw ? 'volviste a ver' : 'viste',
+      mas: [conDia(p.d), ...nota(p), ...(p.l ? [el('span', 'like', '♥')] : [])],
+      pie: despues(p.d) ? 'Desde entonces viste ' + nf.format(despues(p.d)) + ' más.' : '',
+      cita: p.x || '',
+    });
+
+    // 1. Un día como hoy: lo que viste en esta misma fecha, de más cerca a más lejos.
+    const primerAnio = todo.length ? +todo[0].d.slice(0, 4) : anio;
+    for (let y = anio - 1; y >= primerAnio; y--) {
+      const d = y + '-' + md, lista = porDia.get(d) || [];
+      if (lista.length >= SAQUE) {
+        const p = mejores(lista)[0];
+        sumar({ p, sello: sello(d), ante: 'Un día como hoy, ' + hace(anio - y), verbo: 'cargaste ' + lista.length + ' pelis de un saque. Una fue',
+          mas: [conDia(d), ...nota(p)], pie: d === alta ? 'Ese día abriste la cuenta.' : 'Tarde de pasar en limpio.', cita: '' });
+      } else for (const p of mejores(lista).slice(0, 2)) sumar(deVista(p, 'Un día como hoy, ' + hace(anio - y)));
+    }
+    const hayDeHoy = recuerdos.length > 0;
+
+    // 2. Lo que anotaste en la lista en esta fecha y sigue esperando.
+    {
+      const porAnio = new Map();
+      for (const p of D.watchlist) if (esFecha(p.a) && p.a.slice(5) === md && p.a < hoy) {
+        if (!porAnio.has(p.a)) porAnio.set(p.a, []);
+        porAnio.get(p.a).push(p);
+      }
+      let puestas = 0;
+      for (const [d, lista] of [...porAnio.entries()].sort((a, b) => a[0] < b[0] ? 1 : -1)) {
+        if (puestas >= 2) break;
+        const p = lista[semillaHoy % lista.length], n = anio - +d.slice(0, 4);
+        const varias = lista.length > 1;
+        if (sumar({ p, sello: sello(d), ante: 'Un día como hoy, ' + hace(n),
+          verbo: varias ? 'anotaste ' + lista.length + ' pelis que todavía no viste. Una es' : 'anotaste',
+          mas: [conDia(d)], pie: varias ? 'Siguen todas esperando turno.' : 'Sigue esperando turno en tu lista.', cita: '' })) puestas++;
+      }
+    }
+
+    // 3. Si hoy no hay nada, lo de estos días (tres para atrás y tres para adelante) en otros años.
+    if (!hayDeHoy) {
+      const cerca = [];
+      for (let y = anio - 1; y >= primerAnio; y--) for (const corre of [-3, -2, -1, 1, 2, 3]) {
+        const x = new Date(y, HOY.getMonth(), HOY.getDate() + corre, 12);
+        const lista = porDia.get(iso(x)) || [];
+        if (lista.length && lista.length < SAQUE) cerca.push(...lista);
+      }
+      for (const p of mejores(cerca).slice(0, 2)) sumar(deVista(p, 'Por estos días, ' + hace(anio - +p.d.slice(0, 4))));
+    }
+
+    // 4. Días redondos: hace exactamente 100, 500, 1.000...
+    for (const n of [100, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]) {
+      const x = new Date(HOY); x.setDate(x.getDate() - n);
+      const lista = porDia.get(iso(x)) || [];
+      if (lista.length && lista.length < SAQUE && sumar(deVista(mejores(lista)[0], 'Hace exactamente ' + nf.format(n) + ' días'))) break;
+    }
+
+    // 5. Y para cerrar, un dato: va uno por día, siempre el mismo ese día.
+    {
+      const datos = [];
+      const cumple = D.vistas.filter(p => p.y && p.r >= 4 && [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100].includes(anio - p.y));
+      if (cumple.length) {
+        const p = cumple[semillaHoy % cumple.length];
+        datos.push({ p, sello: String(p.y), ante: 'Este año cumple ' + (anio - p.y) + ' años', verbo: '', mas: ['salió en ' + p.y, ...nota(p)],
+          pie: esFecha(p.d) ? 'La viste el ' + largo(p.d) + '.' : '', cita: p.x || '' });
+      }
+      const enOrden = D.vistas.filter(p => esFecha(p.d)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+      const cientos = Math.floor(enOrden.length / 100);
+      if (cientos >= 2) {
+        const m = (2 + semillaHoy % (cientos - 1)) * 100, p = enOrden[m - 1];
+        datos.push({ p, sello: sello(p.d), ante: 'La n.º ' + nf.format(m) + ' que marcaste como vista', verbo: 'fue', mas: [conDia(p.d), ...nota(p)],
+          pie: 'Ya vas ' + nf.format(D.totales.vistas ?? D.vistas.length) + '.', cita: p.x || '' });
+      }
+      const corte = (anio - 1) + '-' + md;
+      const antes = todo.filter(p => p.d.slice(0, 4) === String(anio - 1) && p.d <= corte), ahora = todo.filter(p => p.d.slice(0, 4) === String(anio));
+      if (antes.length && ahora.length) {
+        const p = antes[antes.length - 1], dif = ahora.length - antes.length;
+        datos.push({ p, sello: sello(p.d), ante: 'A esta altura del año pasado',
+          verbo: 'llevabas ' + antes.length + ' pelis y este año vas ' + ahora.length + '. La última de aquel entonces era',
+          mas: [conDia(p.d), ...nota(p)], pie: dif > 0 ? 'Venís ' + dif + ' arriba.' : dif < 0 ? 'Venís ' + (-dif) + ' abajo.' : 'Venís igualito.', cita: '' });
+      }
+      for (let i = 0; i < datos.length; i++) if (sumar(datos[(semillaHoy + i) % datos.length])) break;
+    }
+
+    const caja = $('recuerdo'), boton = $('recuerdos');
+    if (recuerdos.length) {
+      let n = 0;
+      const pintar = () => {
+        const r = recuerdos[n];
+        $('rc-n').textContent = recuerdos.length > 1 ? (n + 1) + ' de ' + recuerdos.length : '';
+        llenarPoster($('rc-poster'), r.p, 230, 345, true);
+        $('rc-foto').href = enlace(r.p);
+        $('rc-foto').title = r.p.t + ' en Letterboxd';
+        $('rc-sello').textContent = r.sello;
+        $('rc-ante').textContent = r.ante;
+        $('rc-titulo').replaceChildren(r.verbo ? r.verbo + ' ' : '', el('b', '', r.p.t));
+        const mas = $('rc-mas');
+        mas.replaceChildren();
+        for (const x of r.mas) { if (mas.childNodes.length) mas.append(' · '); mas.append(x); }
+        $('rc-pie').textContent = r.pie;
+        $('rc-pie').hidden = !r.pie;
+        const cita = r.cita.length > 150 ? r.cita.slice(0, 147).replace(/\s+\S*$/, '') + '…' : r.cita;
+        $('rc-cita').textContent = cita ? '«' + cita + '»' : '';
+        $('rc-cita').hidden = !cita;
+        $('rc-otro').hidden = recuerdos.length < 2;
+        caja.style.setProperty('--giro', ((semilla(r.p.t) % 7) - 3) * 0.8 + 'deg');
+        caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
+      };
+      const marcar = () => guardado.poner('recuerdo', hoy);
+      const mostrar = () => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); son('recuerdo'); };
+      const cerrar = () => { caja.hidden = true; boton.setAttribute('aria-expanded', 'false'); marcar(); };
+      rotular(boton, 'calendario', 'recuerdos: ' + recuerdos.length);
+      boton.title = 'Lo que pasó un día como hoy';
+      boton.setAttribute('aria-expanded', 'false');
+      boton.hidden = false;
+      boton.addEventListener('click', () => { if (caja.hidden) mostrar(); else cerrar(); });
+      $('rc-x').addEventListener('click', cerrar);
+      $('rc-otro').addEventListener('click', () => { n = (n + 1) % recuerdos.length; pintar(); son('foto', n); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caja.hidden && !document.querySelector('dialog[open]')) cerrar(); });
+      if (/[?&]recuerdo\b/.test(location.search) || guardado.leer('recuerdo', '') !== hoy) {
+        // Espera a que termine la entrada de la página y a que no haya ninguna ventana abierta.
+        const salir = () => {
+          if (document.querySelector('dialog[open]')) { setTimeout(salir, 1500); return; }
+          mostrar();
+          setTimeout(() => { if (!caja.hidden) marcar(); }, 4000);
+        };
+        setTimeout(salir, 2900);
+      }
+    }
+  }
+
   // ---------- eventos
   for (const d of document.querySelectorAll('dialog')) {
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-cerrar]')) d.close(); });
