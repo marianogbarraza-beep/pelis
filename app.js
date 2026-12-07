@@ -404,7 +404,7 @@
     function armarCaja(p, n) {
       const a = el('a', 'carta');
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
-      a.title = p.t + (p.y ? ' (' + p.y + ')' : '');
+      a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : ''));   // sin cartelito del navegador: tapaba la tapa
       a.style.setProperty('--n', n);
       a.style.setProperty('--z', (2 - azar(15)) + 'px');   // no todas quedan igual de metidas
       const info = posterInfo(p), s = semilla(p.t);
@@ -437,7 +437,7 @@
       const cinta = el('span', 'c-cinta'), canto = el('span', 'k-canto');
       cinta.dataset.t = p.t;
       canto.append(el('b', '', 'sea amable, rebobine'));
-      cinta.append(canto);
+      cinta.append(el('i', 'k-rollo'), el('i', 'k-rollo b'), canto);
       const caras = [tapa, el('span', 'c-der'), el('span', 'c-arr'), cinta];
       for (const c of caras) c.setAttribute('aria-hidden', 'true');
       const bulto = el('span', 'c3d');   // lo que se mueve; el enlace se queda en su lugar para que el clic no se escape
