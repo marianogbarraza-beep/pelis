@@ -37,7 +37,7 @@
   function fondoIcono(nodo, id) {
     const simbolo = document.getElementById('i-' + id);
     if (!simbolo) return;
-    const dibujo = '<svg xmlns="' + SVG + '" viewBox="0 0 16 16" fill="#39ff14" shape-rendering="crispEdges">' + simbolo.innerHTML + '</svg>';
+    const dibujo = '<svg xmlns="' + SVG + '" viewBox="0 0 16 16" fill="#ffcc00" shape-rendering="crispEdges">' + simbolo.innerHTML + '</svg>';
     nodo.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(dibujo) + '")';
     nodo.classList.add('con-icono');
   }
@@ -53,6 +53,21 @@
     leer(k, def) { try { const v = JSON.parse(localStorage.getItem('pelis.' + k)); return v ?? def; } catch (e) { return def; } },
     poner(k, v) { try { localStorage.setItem('pelis.' + k, JSON.stringify(v)); } catch (e) { /* sin memoria igual funciona */ } },
   };
+  // La primera vez del día la página arranca como un VHS: pantalla azul, PLAY y la barra de tracking.
+  // Es un segundo y no tapa los clics. Con ?vhs en la dirección sale siempre (para probarla).
+  {
+    const dia = new Date().toDateString();
+    if (!quieto && (/[?&]vhs\b/.test(location.search) || guardado.leer('vhs', '') !== dia)) {
+      guardado.poner('vhs', dia);
+      const v = el('div', 'vhs'), play = el('b', '', 'PLAY');
+      play.append(ico('play'));
+      v.append(play, el('span', '', 'SP 0:00:00'));
+      v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('animationend', e => { if (e.animationName === 'vhs-sale') v.remove(); });
+      document.body.append(v);
+      setTimeout(() => v.remove(), 2600);
+    }
+  }
   // Dónde está cada película (plataformas con abono o gratis en Argentina).
   const PLATS = D.plataformas || [];
   const enDonde = p => (p.w || []).map(i => PLATS[i]).filter(Boolean);
@@ -207,6 +222,12 @@
       catch (e) { $('reloj').textContent = new Date().toTimeString().slice(0, 5); }
     };
     hora(); setInterval(hora, 20000);
+    // El contador de la videocasetera: cuánto hace que tenés la página abierta.
+    const arranque = Date.now();
+    setInterval(() => {
+      const s = Math.floor((Date.now() - arranque) / 1000);
+      $('osd-t').textContent = Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
     const frases = ['pasen al videoclub de ' + nombre.toLowerCase(), nf.format(D.watchlist.length) + ' pelis esperando turno', 'ningún póster fue maltratado',
       'se ve mejor a oscuras', 'no hace falta rebobinar', 'prohibido spoilear', 'puede causar exceso de pochoclo', 'una sucursal de nano\'s internet',
       'buenos aires → tu sillón', 'best viewed at 1024×768 (mentira, en el celu también anda)'];
@@ -1352,8 +1373,13 @@
       const ficha = D.vistas.find(v => clave(v.t, v.y) === k) || {};
       const p = { ...ficha, ...ult, r: ult.r || ficha.r };   // del diario: fecha y nota; de las vistas: reseña y ♥
       const dias = /^\d{4}-\d{2}-\d{2}$/.test(p.d || '') ? Math.round((HOY - new Date(p.d + 'T12:00:00')) / 864e5) : 0;
-      $('uv-cuando').textContent = (cuando(p.d) ? 'la viste ' + cuando(p.d) : 'la última que cargaste') + (p.rw ? ' · otra vez' : '')
-        + (dias >= 10 ? ' · hace ' + dias + ' días que no cargás nada' : '');
+      // Es el comprobante de devolución del videoclub: número (las entradas del diario), sello y recargo.
+      $('uv-cab').textContent = 'comprobante n.º ' + String(D.diario.length).padStart(6, '0') + ' · socio n.º 0001';
+      $('uv-cuando').textContent = (cuando(p.d) ? 'la viste ' + cuando(p.d) : 'la última que cargaste') + (p.rw ? ' · otra vez' : '');
+      $('uv-pie').textContent = dias >= 10 ? 'recargo por atraso: ' + dias + ' días sin cargar nada. zafaste, acá no se cobra.'
+        : 'recargo por atraso: $ 0,00 · gracias por rebobinar';
+      $('uv-sello').replaceChildren(p.rw ? 'Reincidente' : 'Devuelta',
+        el('small', '', /^\d{4}-\d{2}-\d{2}$/.test(p.d || '') ? p.d.slice(8) + '.' + p.d.slice(5, 7) + '.' + p.d.slice(2, 4) : 'sin fecha'));
       $('uv-titulo').textContent = p.t;
       $('uv-poster').href = $('uv-link').href = enlace(p);
       llenarPoster($('uv-poster'), p, 230, 345, true);
@@ -1412,7 +1438,7 @@
   // ---------- el archivo: la lista completa (por ver, vistas y diario) queda cerrada hasta que la pedís
   const barra = document.querySelector('.barra');
   const archivoCerrado = () => document.body.classList.contains('archivo-cerrado');
-  $('carpetas').textContent = '// c:\\' + apodo + '\\pelis\\ · abrí una carpeta:';
+  $('carpetas').textContent = '// toda la colección · elegí un pasillo:';
   function abrirArchivo(cual, llevar) {
     const cerrado = archivoCerrado();
     if (!cerrado && (!cual || cual === vista)) return;
