@@ -666,6 +666,8 @@
   .f-luces { display: flex; justify-content: space-between; height: 30px; padding: 0 14px; border-top: 2px solid #030a3a; pointer-events: none; }
   .f-luces i { position: relative; width: 10px; height: 15px; margin-top: 4px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: bombita 1.6s steps(1) infinite; animation-delay: calc(var(--k) * -.4s); }
   .f-luces i:nth-child(odd) { margin-top: 10px; }
+  .f-luces i::after { content: ""; position: absolute; inset: -8px -12px; pointer-events: auto; }   /* para tocarlas con el mouse: cada una suena */
+  .f-figura { cursor: pointer; }
   .f-luces i::before { content: ""; position: absolute; left: 3px; bottom: 100%; width: 4px; height: 4px; background: #030a3a; }
   .f-luces i:nth-child(odd)::before { height: 10px; }
   @keyframes bombita { 0%, 100% { opacity: 1; } 50% { opacity: .3; box-shadow: none; } }
@@ -884,6 +886,8 @@
   <symbol id="i-calabaza" viewBox="0 0 16 16"><rect x="7" y="1" width="2" height="3"/><rect x="4" y="4" width="8" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="6" y="6" width="4" height="2"/><rect x="12" y="6" width="2" height="2"/><rect x="2" y="8" width="12" height="2"/><rect x="2" y="10" width="3" height="2"/><rect x="7" y="10" width="2" height="1"/><rect x="11" y="10" width="3" height="2"/><rect x="3" y="12" width="10" height="2"/></symbol>
   <symbol id="i-luna" viewBox="0 0 16 16"><rect x="6" y="1" width="5" height="2"/><rect x="4" y="3" width="4" height="2"/><rect x="3" y="5" width="3" height="6"/><rect x="4" y="11" width="4" height="2"/><rect x="6" y="13" width="6" height="2"/><rect x="11" y="11" width="3" height="2"/></symbol>
   <symbol id="i-nota" viewBox="0 0 16 16"><rect x="3" y="1" width="8" height="2"/><rect x="3" y="1" width="2" height="14"/><rect x="3" y="13" width="10" height="2"/><rect x="11" y="3" width="2" height="12"/><rect x="6" y="6" width="4" height="1"/><rect x="6" y="8" width="4" height="1"/><rect x="6" y="10" width="3" height="1"/></symbol>
+  <symbol id="i-parlante" viewBox="0 0 16 16"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="3" width="2" height="10"/><rect x="10" y="6" width="1" height="4"/><rect x="12" y="4" width="1" height="8"/><rect x="14" y="2" width="1" height="12"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 16 16"><rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="3" width="2" height="10"/><rect x="10" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="12" y="7" width="1" height="2"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/></symbol>
 </svg>
 
 <header class="hero">
@@ -901,6 +905,7 @@
       <span>por ver <b class="contador" id="contador">000000</b></span>
       <span>bs.as. <b id="reloj">--:--</b></span>
       <button id="noche" type="button"></button>
+      <button id="sonido" type="button"></button>
       <button id="adornos" type="button" hidden></button>
       <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
       <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
@@ -1154,6 +1159,7 @@
   </div>
 </dialog>
 
+<script src="sonidos.js" charset="utf-8"></script>
 <script src="datos.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
 </body>
