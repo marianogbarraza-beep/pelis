@@ -368,25 +368,50 @@
     $('dato').addEventListener('click', otroDato);
     otroDato();
 
-    // Estantería: un exhibidor de videoclub con 27 de la lista guardadas de lomo, distintas cada vez,
-    // en tres estantes de nueve, separadas para que se pueda elegir tranquilo. El póster va en el costado de cada caja: se ve cuando la sacás.
-    const POR_ESTANTE = 9;
+    // Estantería: un exhibidor de videoclub con unas doce de la lista guardadas de lomo, distintas cada vez.
+    // Cada estante tiene siete lugares bien separados y se ocupan entre tres y cinco, al azar: quedan huecos,
+    // como en un videoclub de verdad. El póster va en el costado de cada caja: se ve cuando la sacás.
+    const LUGARES = 7;
     const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
+    const estantes = [0, 1, 2].map(() => {
+      const lleno = Array(LUGARES).fill(false);
+      for (let faltan = 3 + azar(3); faltan;) { const i = azar(LUGARES); if (!lleno[i]) { lleno[i] = true; faltan--; } }
+      return lleno;
+    });
     const elegidas = [];
-    while (elegidas.length < Math.min(POR_ESTANTE * 3, conPoster.length)) {
+    while (elegidas.length < Math.min(estantes.flat().filter(Boolean).length, conPoster.length)) {
       const p = conPoster[azar(conPoster.length)];
       if (!elegidas.includes(p)) elegidas.push(p);
     }
     $('est-nombre').textContent = apodo + '’s videoclub';
-    let repisa;
-    elegidas.forEach((p, n) => {
-      if (n % POR_ESTANTE === 0) { repisa = el('div', 'repisa'); $('est-cuerpo').append(repisa); }
+    const libres = [];   // los huecos, para dejar en uno el cartelito de "alquilada"
+    let puestas = 0;
+    estantes.forEach(lleno => {
+      const repisa = el('div', 'repisa');
+      $('est-cuerpo').append(repisa);
+      let caida = false;
+      lleno.forEach((hay, i) => {
+        const p = hay ? elegidas[puestas] : null;
+        if (!p) { const v = el('i', 'vacio'); v.setAttribute('aria-hidden', 'true'); repisa.append(v); libres.push(v); return; }
+        const a = armarCaja(p, puestas++);
+        // Alguna queda recostada contra la de al lado, si del otro costado tiene un hueco.
+        const izq = !!lleno[i - 1], der = !!lleno[i + 1];
+        if (!caida && izq !== der && azar(5) < 2) { caida = true; a.classList.add('cae'); a.style.setProperty('--cae', izq ? -1 : 1); }
+        repisa.append(a);
+      });
+    });
+    if (libres.length && elegidas.length) { const v = libres[azar(libres.length)]; v.classList.add('alquilada'); v.append(el('b', '', 'alquilada')); }
+    function armarCaja(p, n) {
       const a = el('a', 'carta');
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
       a.title = p.t + (p.y ? ' (' + p.y + ')' : '');
       a.style.setProperty('--n', n);
+      a.style.setProperty('--z', (2 - azar(15)) + 'px');   // no todas quedan igual de metidas
       const info = posterInfo(p), s = semilla(p.t);
-      // La tapa: el póster entero, en el costado de la caja.
+      // El estuche: de plástico blanco, de plástico negro o de cartón, para que no sean todas iguales.
+      const estuche = ['blanca', 'blanca', 'blanca', 'negra', 'negra', 'carton'][(s >>> 3) % 6];
+      a.classList.add(estuche);
+      // La tapa: el póster entero en el costado de la caja, con la faja de alquiler abajo y, a veces, una pegatina.
       const tapa = el('span', 'c-tapa'), caja = el('div', 'poster');
       ponerTapa(caja, p);
       if (info) {
@@ -396,28 +421,36 @@
         img.src = posterUrl(info, 230, 345);
         caja.append(img);
       }
-      tapa.append(caja);
+      const faja = el('span', 't-faja');
+      faja.append(el('b', '', 'VHS'), el('small', '', 'alquiler 48 hs nº ' + (1000 + s % 9000)), el('span', 't-barras'));
+      tapa.append(caja, faja);
+      if ((s >>> 7) % 5 < 2) tapa.append(el('span', 't-pegatina' + ((s >>> 11) % 2 ? ' roja' : ''), ['sea amable, rebobine', 'devolver rebobinada', 'alquiler 3 días'][(s >>> 9) % 3]));
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
-      // El lomo: la mitad lleva una franja del póster; el resto, liso, negro o blanco, para que no sean todos iguales.
-      const estilo = ['', '', '', 'liso', 'negro', 'blanco'][(s >>> 3) % 6];
-      const lomo = el('span', 'c-lomo' + (estilo ? ' ' + estilo : ''));
-      lomo.append(el('b', '', p.t), el('i', '', p.y ?? '★'));
-      const franja = !estilo && info ? posterUrl(info, 70, 105) : '';
-      if (franja) lomo.style.setProperty('--franja', 'url("' + franja + '")');
-      const caras = [tapa, el('span', 'c-der'), el('span', 'c-arr')];
+      // El lomo: la marquita, la etiqueta con el título y el género, el código de barras y el año.
+      const lomo = el('span', 'c-lomo'), papel = el('span', 'l-papel');
+      const genero = (D.generos || {})[(p.g || [])[0]];
+      papel.append(el('b', '', p.t), el('em', '', (genero ? genero + ' · ' : '') + 'alquiler vhs'));
+      lomo.append(el('span', 'l-marca', 'VHS'), papel, el('span', 'l-barras'), el('i', '', p.y ?? '★'));
+      a.style.setProperty('--papel-l', ['#fffdf4', '#fffdf4', '#fff3a8', '#d7f0ff', '#ffd9e6'][(s >>> 5) % 5]);
+      if (estuche === 'carton' && info) lomo.style.setProperty('--franja', 'url("' + posterUrl(info, 70, 105) + '")');
+      // El casete que va adentro: asoma cuando la caja ya está afuera.
+      const cinta = el('span', 'c-cinta'), canto = el('span', 'k-canto');
+      cinta.dataset.t = p.t;
+      canto.append(el('b', '', 'sea amable, rebobine'));
+      cinta.append(canto);
+      const caras = [tapa, el('span', 'c-der'), el('span', 'c-arr'), cinta];
       for (const c of caras) c.setAttribute('aria-hidden', 'true');
       const bulto = el('span', 'c3d');   // lo que se mueve; el enlace se queda en su lugar para que el clic no se escape
       bulto.append(lomo, ...caras);
       a.append(bulto);
-      repisa.append(a);
-    });
+      return a;
+    }
     if (!elegidas.length) $('escena').hidden = true;
-    // Qué caja está afuera lo decide esto y no el mouse a secas: espera un instante antes de sacarla (así,
-    // pasar de largo no las saca a todas), no la guarda si el mouse cae en un hueco y la deja afuera
-    // mientras sigas sobre su tapa. Recién al salir del mueble se guarda sola.
+    // Qué caja está afuera: sale en el acto al tocar su lomo y queda afuera mientras sigas sobre el lomo
+    // o sobre su tapa. Al pasar a un hueco o salir del mueble, se guarda.
     {
       const cuerpo = $('est-cuerpo');
-      let afuera = null, esperaCaja = 0;
+      let afuera = null, guardar = 0;
       const sacar = a => {
         if (afuera === a) return;
         if (afuera) afuera.classList.remove('afuera');
@@ -426,11 +459,11 @@
       };
       cuerpo.addEventListener('pointerover', e => {
         const a = e.target.closest('.carta');
-        if (!a) return;
-        clearTimeout(esperaCaja);
-        if (a !== afuera) esperaCaja = setTimeout(() => sacar(a), afuera ? 140 : 70);
+        clearTimeout(guardar);
+        if (a) sacar(a);
+        else guardar = setTimeout(() => sacar(null), 90);   // un respiro mínimo, solo para guardar: cruzar de una caja a otra no la hace parpadear
       });
-      cuerpo.addEventListener('pointerleave', () => { clearTimeout(esperaCaja); esperaCaja = setTimeout(() => sacar(null), 200); });
+      cuerpo.addEventListener('pointerleave', () => { clearTimeout(guardar); sacar(null); });
     }
     // El mueble gira un poco para mirar hacia donde está el mouse; al salir de la portada vuelve a su pose.
     if (elegidas.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
