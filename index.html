@@ -107,10 +107,11 @@
      en tres estantes (las elige app.js de tu lista, distintas cada vez).
      Es un mueble en 3D de verdad: laterales, techo, fondo, tablas con profundidad y cada caja con su lomo,
      su tapa y su parte de arriba. Entra girando y después acompaña al mouse (app.js mueve --ry, --rx y --luz).
-     Al pasar el mouse por un lomo, esa caja sale del estante y gira para mostrar la tapa.
+     Al pasar el mouse por un lomo, esa caja sale del estante y gira para mostrar la tapa (app.js le pone la clase
+     "afuera": espera un instante antes de sacarla y la deja afuera mientras el mouse siga sobre su tapa).
      Ojo: nada de overflow, opacity, filter ni clip-path en la cadena del 3D, porque lo aplastan. */
-  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 40px 10px 110px; }
-  .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .17); --fondo: calc(var(--alto) * .6667); --prof: calc(var(--fondo) + 16px); --pared: 12px;
+  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 30px 10px 60px; }
+  .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .22); --hueco: calc(var(--alto) * .1); --fondo: calc(var(--alto) * .6667); --prof: calc(var(--fondo) + 16px); --pared: 12px;
     --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --ry: 30deg; --rx: -7deg; --luz: -.2;
     position: relative; width: max-content; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--prof) / -2); transform: rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega 1.2s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -120,7 +121,7 @@
   .est-cartel { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 10px 6px; background: var(--mostaza); color: var(--azul); line-height: 1; transform-style: preserve-3d; transform: translateZ(calc(var(--prof) * -.42)); }
   .est-cartel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; transform-origin: 0 50%; transform: translateZ(-12px) rotateY(-90deg); background: linear-gradient(90deg, #a87c00, #d9a600); }
   .est-cartel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; transform-origin: 50% 0; transform: rotateX(-90deg); background: #ffe36b; }
-  .est-placa { align-self: stretch; text-align: center; white-space: nowrap; background: var(--azul); color: var(--mostaza); padding: 5px 10px 2px; font-size: calc(var(--alto) * .23); letter-spacing: .02em; outline: 3px solid var(--azul); outline-offset: 3px; margin: 6px 6px 4px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
+  .est-placa { align-self: stretch; text-align: center; white-space: nowrap; background: var(--azul); color: var(--mostaza); padding: 5px 10px 2px; font-size: calc(var(--alto) * .28); letter-spacing: .02em; outline: 3px solid var(--azul); outline-offset: 3px; margin: 6px 6px 4px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
   .est-cartel small { font: 10px var(--mono); text-transform: lowercase; letter-spacing: 0; white-space: nowrap; }
   /* El cuerpo: los bordes son el frente de los laterales y del techo; las demás caras van aparte. */
   .est-cuerpo { position: relative; border: solid var(--mueble); border-width: var(--pared) var(--pared) 16px; transform-style: preserve-3d; }
@@ -132,25 +133,27 @@
   .est-lado.d { left: calc(100% + var(--pared)); transform-origin: 0 50%; transform: rotateY(90deg); background: var(--mueble-sombra); }
   .est-techo { position: absolute; left: calc(var(--pared) * -1); right: calc(var(--pared) * -1); top: calc(var(--pared) * -1); height: var(--prof); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, var(--mueble-luz), #2a59ee); }
   /* Cada estante: las cajas apoyadas en una tabla amarilla. */
-  .repisa { position: relative; display: flex; align-items: flex-end; gap: 1px; padding: 16px 5px 0; border-bottom: 9px solid #e0b100; transform-style: preserve-3d; }
+  .repisa { position: relative; display: flex; align-items: flex-end; gap: var(--hueco); padding: 16px calc(var(--hueco) * .8) 0; border-bottom: 9px solid #e0b100; transform-style: preserve-3d; }
   .repisa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--prof); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(0deg, #ffd83a, #b98e00); }
   .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; transform: translateZ(-3px); background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent); pointer-events: none; }
   /* El enlace se queda quieto en su lugar (así el clic nunca se escapa); lo que sale del estante es la caja de adentro. */
-  .carta { position: relative; display: block; flex: none; width: var(--lomo); height: var(--alto); text-decoration: none; transform-style: preserve-3d; }
+  /* Va 3 px adelante del estante: si queda en el mismo plano que el mueble, el navegador a veces no sabe cuál de los dos está bajo el mouse. */
+  .carta { position: relative; display: block; flex: none; width: var(--lomo); height: var(--alto); text-decoration: none; transform-style: preserve-3d; transform: translateZ(3px); }
   /* Sale derecho y recién afuera gira; al volver, primero se endereza y después entra. */
   .c3d { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; translate: 0 0 -5px; rotate: y 0deg; scale: 1;
     animation: guarda .5s cubic-bezier(.2, .8, .3, 1) calc(.75s + var(--n) * 26ms) backwards;
-    transition: rotate .24s ease-in, scale .24s ease-in, translate .26s ease-in-out .16s; }
+    transition: rotate .26s ease-in, scale .26s ease-in, translate .3s ease-in-out .18s; }
   @keyframes guarda { from { translate: 0 0 calc(var(--fondo) * 1.5); } }
-  .carta:hover, .carta:focus-visible { z-index: 2; }
   /* Se corre un poco a la izquierda para que la tapa quede justo debajo del mouse: lo que ves es lo que abrís al hacer clic. */
-  .carta:hover .c3d, .carta:focus-visible .c3d { translate: calc(var(--fondo) * -.42) calc(var(--alto) * -.04) calc(var(--fondo) + 54px); rotate: y 56deg; scale: 1.28;
-    transition: translate .26s cubic-bezier(.2, .8, .3, 1), rotate .34s cubic-bezier(.3, 1.3, .5, 1) .15s, scale .34s ease-out .15s; }
+  .carta.afuera .c3d, .carta:focus-visible .c3d { translate: calc(var(--fondo) * -.42) calc(var(--alto) * -.04) calc(var(--fondo) + 54px); rotate: y 56deg; scale: 1.28;
+    transition: translate .34s cubic-bezier(.2, .8, .3, 1), rotate .44s cubic-bezier(.3, 1.25, .5, 1) .2s, scale .44s ease-out .2s; }
+  /* Mientras está afuera, la tapa agarra el mouse: podés moverte por arriba sin que salte otra, y el clic abre esa. */
+  .carta.afuera .c-tapa { pointer-events: auto; cursor: pointer; }
   /* El lomo: lo que se ve en el estante. Lleva una franja del póster, el título de arriba abajo y el año en la etiqueta. */
   .c-lomo { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; background: var(--color); color: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 2px 0 0 rgba(255, 255, 255, .22); }
   .c-lomo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .28) 45%, rgba(0, 0, 0, .7)), var(--franja, none) center / auto 100% no-repeat; }
-  .c-lomo b { position: relative; flex: 1; min-height: 0; writing-mode: vertical-rl; padding: 7px 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 calc(var(--lomo) * .56)/var(--lomo) var(--cartel); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
-  .c-lomo i { position: relative; flex: none; width: 100%; padding: 3px 0 2px; text-align: center; background: #fffbea; color: #071366; font: 700 calc(var(--lomo) * .3)/1 var(--mono); font-style: normal; letter-spacing: -.04em; }
+  .c-lomo b { position: relative; flex: 1; min-height: 0; writing-mode: vertical-rl; padding: 7px 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 calc(var(--lomo) * .5)/var(--lomo) var(--cartel); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+  .c-lomo i { position: relative; flex: none; width: 100%; padding: 3px 0 2px; text-align: center; background: #fffbea; color: #071366; font: 700 calc(var(--lomo) * .27)/1 var(--mono); font-style: normal; letter-spacing: -.04em; }
   /* Para que no sean todos iguales: lomo de color liso, negro con franja y blanco con franja. */
   .c-lomo.liso::before { background: linear-gradient(180deg, rgba(255, 255, 255, .18), transparent 30%, rgba(0, 0, 0, .25)); }
   .c-lomo.liso { color: var(--tinta); }
