@@ -368,9 +368,9 @@
     $('dato').addEventListener('click', otroDato);
     otroDato();
 
-    // Estantería: un exhibidor de videoclub con 39 de la lista guardadas de lomo, distintas cada vez,
-    // en tres estantes de trece. El póster va en el costado de cada caja: se ve cuando la sacás.
-    const POR_ESTANTE = 13;
+    // Estantería: un exhibidor de videoclub con 27 de la lista guardadas de lomo, distintas cada vez,
+    // en tres estantes de nueve, separadas para que se pueda elegir tranquilo. El póster va en el costado de cada caja: se ve cuando la sacás.
+    const POR_ESTANTE = 9;
     const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
     const elegidas = [];
     while (elegidas.length < Math.min(POR_ESTANTE * 3, conPoster.length)) {
@@ -412,13 +412,34 @@
       repisa.append(a);
     });
     if (!elegidas.length) $('escena').hidden = true;
+    // Qué caja está afuera lo decide esto y no el mouse a secas: espera un instante antes de sacarla (así,
+    // pasar de largo no las saca a todas), no la guarda si el mouse cae en un hueco y la deja afuera
+    // mientras sigas sobre su tapa. Recién al salir del mueble se guarda sola.
+    {
+      const cuerpo = $('est-cuerpo');
+      let afuera = null, esperaCaja = 0;
+      const sacar = a => {
+        if (afuera === a) return;
+        if (afuera) afuera.classList.remove('afuera');
+        afuera = a;
+        if (a) a.classList.add('afuera');
+      };
+      cuerpo.addEventListener('pointerover', e => {
+        const a = e.target.closest('.carta');
+        if (!a) return;
+        clearTimeout(esperaCaja);
+        if (a !== afuera) esperaCaja = setTimeout(() => sacar(a), afuera ? 140 : 70);
+      });
+      cuerpo.addEventListener('pointerleave', () => { clearTimeout(esperaCaja); esperaCaja = setTimeout(() => sacar(null), 200); });
+    }
     // El mueble gira un poco para mirar hacia donde está el mouse; al salir de la portada vuelve a su pose.
     if (elegidas.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const mueble = $('abanico'), escena = $('escena'), hero = document.querySelector('.hero');
       const entre = (v, a, b) => Math.max(a, Math.min(b, v));
       let pendiente = 0;
       hero.addEventListener('pointermove', e => {
-        if (pendiente) return;
+        // Con el mouse sobre el mueble, el mueble se queda quieto: si no, las cajas se corren de abajo del puntero.
+        if (pendiente || escena.contains(e.target)) return;
         pendiente = requestAnimationFrame(() => {
           pendiente = 0;
           const c = escena.getBoundingClientRect();
@@ -1670,14 +1691,14 @@
     else son(n.matches('a') && n.querySelector('.poster') ? 'estuche' : 'clic');
   });
   document.addEventListener('change', e => { if (e.target.matches('select, input[type=checkbox]')) son('chip', semilla(e.target.value || 'x')); });
-  // Con mouse, además: cada caja de la estantería hace ruido al salir, los botones grandes hacen un
-  // roce al pasarles por arriba (como en los sitios en Flash) y la guirnalda se toca como un xilofón.
+  // Con mouse, además: los botones grandes hacen un roce al pasarles por arriba (como en los sitios
+  // en Flash) y la guirnalda se toca como un xilofón. Las cajas de la estantería salen calladas.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.addEventListener('pointerover', e => {
-      const n = e.target.closest ? e.target.closest('.carta, .sticker, #random-hero, .pestanas button, .f-luces i') : null;
+      const n = e.target.closest ? e.target.closest('.sticker, #random-hero, .pestanas button, .f-luces i') : null;
       if (!n || (e.relatedTarget && n.contains(e.relatedTarget))) return;
       if (n.matches('.f-luces i')) son('luz', [...n.parentNode.children].indexOf(n), FIESTA ? FIESTA.id : '');
-      else son(n.matches('.carta') ? 'caja' : 'roce');
+      else son('roce');
     }, { passive: true });
   }
   $('abrir-ayuda').addEventListener('click', () => $('dlg-ayuda').showModal());
