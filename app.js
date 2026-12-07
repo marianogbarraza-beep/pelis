@@ -213,7 +213,12 @@
   $('perfil').href = 'https://letterboxd.com/' + encodeURIComponent(D.usuario) + '/';
   // Marca de la casa: logo, contador como los de visitas, la hora de Buenos Aires y la marquesina.
   const apodo = norm(nombre).replace(/[^a-z0-9]+/g, '') || 'nano';
-  $('logo').replaceChildren(apodo + '://videoclub ', el('small', '', 'est. on earth'));
+  {
+    // El logo lleva tu nombre; si es largo se aprieta para entrar en el ticket.
+    const n = $('logo-nombre');
+    n.textContent = apodo.toUpperCase() + '’S';
+    if (n.getComputedTextLength() > 240) { n.setAttribute('textLength', '240'); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  }
   $('logo').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
   $('contador').textContent = String(D.watchlist.length).padStart(6, '0');
   {
@@ -326,28 +331,29 @@
     $('dato').addEventListener('click', otroDato);
     otroDato();
 
-    // Abanico: cinco de la lista, distintas cada vez.
+    // Estantería: diez de la lista, distintas cada vez, en dos estantes de cinco. Una queda torcida.
     const conPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
-    const giros = [-13, -6, 1, 7, 13];
     const elegidas = [];
-    while (elegidas.length < Math.min(5, conPoster.length)) {
+    while (elegidas.length < Math.min(10, conPoster.length)) {
       const p = conPoster[azar(conPoster.length)];
       if (!elegidas.includes(p)) elegidas.push(p);
     }
+    const torcida = elegidas.length > 4 ? 1 + azar(Math.min(elegidas.length, 5) - 1) + (elegidas.length > 5 && azar(2) ? 5 : 0) : -1;
+    let repisa;
     elegidas.forEach((p, n) => {
-      const a = el('a', 'carta');
+      if (n % 5 === 0) { repisa = el('div', 'repisa'); $('abanico').append(repisa); }
+      const a = el('a', 'carta' + (n === torcida ? ' torcida' : ''));
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
       a.title = p.t + (p.y ? ' (' + p.y + ')' : '');
       a.style.setProperty('--n', n);
-      a.style.setProperty('--r', giros[n] + 'deg');
-      a.style.setProperty('--z', n === 2 ? 3 : 2 - Math.abs(2 - n) + 1);
+      a.style.setProperty('--giro', (n % 2 ? 2 : -2) + 'deg');
       const caja = el('div', 'poster');
       llenarPoster(caja, p, 230, 345, true);
-      caja.style.borderRadius = '0';
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
       a.append(caja);
-      $('abanico').append(a);
+      repisa.append(a);
     });
+    if (!elegidas.length) $('abanico').hidden = true;
   }
 
   // ---------- filtros
