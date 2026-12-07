@@ -220,6 +220,26 @@
     if (n.getComputedTextLength() > 240) { n.setAttribute('textLength', '240'); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }
   $('logo').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
+  // Modo noche: el botón de la luna pasa por auto (de 20 a 7 se pone sola), siempre y nunca.
+  // Cómo arranca la página lo decide tema.js, que se carga antes que todo.
+  {
+    const N = window.PELIS_NOCHE || { modo: 'auto', esDeNoche: false };
+    const orden = N.esDeNoche ? ['auto', 'no', 'si'] : ['auto', 'si', 'no'];   // el primer clic siempre cambia lo que estás viendo
+    let modoNoche = orden.includes(N.modo) ? N.modo : 'auto';
+    const pintarNoche = () => {
+      const oscuro = modoNoche === 'si' || (modoNoche !== 'no' && N.esDeNoche);
+      document.documentElement.classList.toggle('noche', oscuro);
+      document.querySelector('meta[name="theme-color"]').content = oscuro ? '#050b38' : '#0b2fc0';
+      rotular($('noche'), 'luna', 'noche: ' + { auto: 'auto', si: 'siempre', no: 'nunca' }[modoNoche]);
+      $('noche').title = { auto: 'Se pone sola de 20 a 7', si: 'Queda de noche todo el día', no: 'Queda de día aunque sea de noche' }[modoNoche];
+    };
+    $('noche').addEventListener('click', () => {
+      modoNoche = orden[(orden.indexOf(modoNoche) + 1) % 3];
+      guardado.poner('noche', modoNoche);
+      pintarNoche();
+    });
+    pintarNoche();
+  }
   $('contador').textContent = String(D.watchlist.length).padStart(6, '0');
   {
     const hora = () => {
@@ -353,7 +373,9 @@
       // Las otras caras de la caja: el lomo con el título, el costado y la tapa de arriba.
       const caras = [el('span', 'c-izq', p.t), el('span', 'c-der'), el('span', 'c-arr')];
       for (const c of caras) c.setAttribute('aria-hidden', 'true');
-      a.append(caja, ...caras);
+      const bulto = el('span', 'c3d');   // lo que se mueve; el enlace se queda en su lugar para que el clic no se escape
+      bulto.append(caja, ...caras);
+      a.append(bulto);
       repisa.append(a);
     });
     if (!elegidas.length) $('escena').hidden = true;
@@ -1039,6 +1061,22 @@
     $('r-mudo').textContent = avisoFiesta().mudo ? 'Avisos apagados. Volver a prenderlos' : 'No avisarme más';
   }
   // Mientras el especial está abierto nieva (o caen calabazas, o suben corazones: lo que toque).
+  // La nieve: copos redondos de distinto tamaño. Los de cerca son grandes, borrosos y caen rápido; los de
+  // lejos, chiquitos, nítidos y lentos. Todos se hamacan mientras bajan. "hasta" es cuánto caen ('106vh', '500px').
+  function nevar(capa, total, hasta) {
+    const anims = [], viento = (azar(2) ? 1 : -1) * (40 + azar(70));   // toda la nevada se va un poco para el mismo lado
+    for (let i = 0; i < total; i++) {
+      const cerca = Math.random(), lado = 3 + cerca * cerca * 11, s = el('span', 'copo-n');
+      s.style.cssText = 'left:' + (Math.random() * 108 - 4).toFixed(1) + '%;width:' + lado.toFixed(1) + 'px;height:' + lado.toFixed(1) + 'px;opacity:' + (0.95 - cerca * 0.45).toFixed(2)
+        + (cerca > 0.72 ? ';filter:blur(' + ((cerca - 0.6) * 3.4).toFixed(1) + 'px)' : '');
+      capa.append(s);
+      const T = 17000 - cerca * 10000 + azar(3000), vaiven = 8 + cerca * 30;
+      anims.push(s.animate([{ translate: '0 -24px' }, { translate: (viento * (0.4 + cerca)).toFixed(0) + 'px ' + hasta }], { duration: T, delay: -Math.random() * T, iterations: Infinity }));
+      anims.push(s.animate([{ transform: 'translateX(-' + vaiven.toFixed(0) + 'px)' }, { transform: 'translateX(' + vaiven.toFixed(0) + 'px)' }],
+        { duration: 2200 + azar(2800), delay: -azar(3000), iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
+    }
+    return anims;
+  }
   let efecto = [];
   function pararEfecto() {
     for (const a of efecto) a.cancel();
@@ -1051,6 +1089,7 @@
     const capa = $('r-efecto'), marco = capa.getBoundingClientRect();
     const [forma, cuantos, sube] = FIESTA.efecto;
     const total = Math.round(cuantos * Math.min(1, 0.45 + marco.width / 1800));   // en pantallas chicas, menos
+    if (forma === 'nieve') { efecto = nevar(capa, Math.round(total * 1.3), Math.round(marco.height + 30) + 'px'); return; }
     for (let i = 0; i < total; i++) {
       const nieve = forma === 'nieve';
       const s = nieve ? el('span') : ico(forma);
@@ -1167,12 +1206,13 @@
         const cielo = mudo(el('div', 'f-cielo'));
         cuerpo.append(cielo);
         const [forma, cuantos, sube] = FIESTA.efecto, nieve = forma === 'nieve';
-        for (let i = 0, total = Math.round(cuantos * Math.min(1, 0.3 + innerWidth / 2400) * 0.8); i < total; i++) {
-          const s = nieve ? el('span') : figura('', 0);
-          const lado = nieve ? 3 + azar(6) : 12 + azar(14);
-          s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;opacity:' + (0.35 + Math.random() * 0.5).toFixed(2) + ';' + (nieve ? 'background:#fff' : 'color:' + colores[azar(colores.length)]);
+        const total = Math.round(cuantos * Math.min(1, 0.3 + innerWidth / 2400) * 0.8);
+        if (nieve) nevar(cielo, Math.min(260, Math.max(40, Math.round(innerWidth * innerHeight / 8500))), '106vh');   // según el tamaño de la pantalla
+        for (let i = 0; !nieve && i < total; i++) {
+          const s = figura('', 0), lado = 12 + azar(14);
+          s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;opacity:' + (0.35 + Math.random() * 0.5).toFixed(2) + ';color:' + colores[azar(colores.length)];
           cielo.append(s);
-          const x = Math.random() * 100, T = (nieve ? 8000 : 10000) + azar(8000);
+          const x = Math.random() * 100, T = 10000 + azar(8000);
           const arriba = 'translate(' + x.toFixed(1) + 'vw,-30px)', abajo = 'translate(' + (x + Math.random() * 8 - 4).toFixed(1) + 'vw,105vh)';
           s.animate(sube ? [{ transform: abajo }, { transform: arriba }] : [{ transform: arriba }, { transform: abajo }], { duration: T, delay: -Math.random() * T, iterations: Infinity });
         }
@@ -1183,9 +1223,10 @@
             const t = performance.now();
             if (t - ultima < 55 || vivas > 26) return;
             ultima = t; vivas++;
-            const s = nieve && azar(2) ? el('span', 'f-estela') : figura('f-estela', 0);
-            const lado = 8 + azar(11);
-            s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;left:' + e.clientX + 'px;top:' + e.clientY + 'px;color:' + colores[azar(colores.length)] + (s.tagName === 'SPAN' ? ';background:#fff' : '');
+            const copo = nieve && azar(3) > 0;   // con nieve, la mayoría de la estela son copos
+            const s = copo ? el('span', 'f-estela copo-n') : figura('f-estela', 0);
+            const lado = copo ? 4 + azar(6) : 8 + azar(11);
+            s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;left:' + e.clientX + 'px;top:' + e.clientY + 'px;color:' + colores[azar(colores.length)];
             cielo.append(s);
             s.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: 'translate(' + (azar(50) - 25) + 'px,' + (26 + azar(40)) + 'px) rotate(' + (azar(180) - 90) + 'deg)', opacity: 0 }],
               { duration: 650 + azar(400), easing: 'ease-in' }).onfinish = () => { s.remove(); vivas--; };
