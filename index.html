@@ -403,10 +403,40 @@
   .dato i { font-style: normal; font-size: .78em; color: var(--cielo); white-space: nowrap; }
   .dato:hover small { color: var(--chicle); }
   .dato.cambia { animation: salta .45s var(--rebote); }
-  .ultima { display: block; margin: 10px 0 0; background: none; border: 0; padding: 0; cursor: pointer; font: 12px var(--mono); color: var(--gris); text-align: left; text-transform: lowercase; }
-  .ultima b { color: var(--papel); font-weight: 400; text-transform: none; }
-  .ultima u { color: var(--cielo); }
-  .ultima:hover u { color: #fff; }
+  /* ---------- El salón: lo último que viste y lo recién anotado. La lista completa queda en el archivo de abajo. */
+  .salon { padding: 44px 0 36px; }
+  .salon-r { font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  .salon-ir { border: 0; background: none; padding: 0; cursor: pointer; font: 12px var(--mono); color: var(--cielo); text-decoration: underline; text-transform: lowercase; text-align: left; }
+  .salon-ir:hover { color: #fff; }
+  .uv { position: relative; display: grid; grid-template-columns: clamp(120px, 9vw, 170px) minmax(0, 1fr) auto; gap: 14px clamp(22px, 2.4vw, 44px); align-items: center; background: var(--panel); border: 2px solid var(--linea); border-radius: 16px; padding: 30px clamp(20px, 2.2vw, 40px) 24px; }
+  .uv-etiqueta { position: absolute; top: -17px; left: 24px; background: var(--mostaza); color: #000; font-family: var(--cartel); font-stretch: 75%; font-weight: 700; font-size: 21px; line-height: 1; text-transform: uppercase; padding: 7px 13px 6px; border-radius: 8px; rotate: -2deg; box-shadow: 3px 3px 0 var(--tomate); }
+  .uv > .poster { display: block; rotate: -2deg; border-radius: 6px; box-shadow: 6px 6px 0 var(--chicle); }
+  .uv > .poster:hover { transform: translate(-3px, -4px) rotate(1deg); }
+  .uv h2 { margin: 6px 0 8px; font-size: clamp(32px, 2.8vw, 58px); line-height: .96; overflow-wrap: anywhere; }
+  .uv-nota { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  .uv-nota b { font: 400 32px/1 var(--texto); letter-spacing: 3px; }
+  .uv-dijo { margin: 12px 0 2px; max-width: 62ch; font: 700 clamp(19px, 1.3vw, 24px)/1.2 var(--mano); color: var(--menta); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .uv-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .uv-acciones .enlace { height: 44px; padding: 0 16px; font-size: 14px; background: none; cursor: pointer; }
+  .uv-antes { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-left: 2px dashed var(--linea); padding-left: clamp(20px, 2.2vw, 40px); }
+  .uv-fila { display: flex; gap: 12px; }
+  .uv-fila a { width: clamp(64px, 4.6vw, 92px); text-decoration: none; }
+  .uv-fila .poster { border-radius: 5px; }
+  .uv-fila .tapa > * { display: none; }
+  .uv-fila a:hover .poster { transform: translateY(-4px); }
+  .uv-fila .estrellas { display: block; margin-top: 6px; font-size: 11px; letter-spacing: 0; text-align: center; min-height: 1.4em; }
+  .estante { margin-top: 40px; }
+  .estante-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 16px; }
+  .estante-cab h2 { margin: 0; font: 700 26px/1 var(--mano); color: var(--papel); }
+  /* ---------- El archivo: la lista completa se abre cuando la pedís */
+  .carpetas { display: none; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
+  body.archivo-cerrado .carpetas { display: block; }
+  body.archivo-cerrado main { display: none; }
+  body.archivo-cerrado .barra { position: static; }
+  body.archivo-cerrado .barra .filtros, body.archivo-cerrado #ver-filtros, body.archivo-cerrado .pildora { display: none; }
+  body.archivo-cerrado .pestanas button[aria-selected="true"] { color: var(--gris); }
+  body.archivo-cerrado .pestanas button:hover { color: var(--papel); }
+  #cerrar-archivo { margin-left: auto; }
   .dijo { margin-top: 5px; font: 700 12.5px/1.3 var(--mano); color: var(--menta); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .fav { position: absolute; z-index: 1; top: 8px; left: -3px; background: var(--mostaza); color: var(--tinta); font: 700 12px/1 var(--mano); padding: 4px 8px 4px 9px; rotate: -5deg; box-shadow: 2px 2px 0 var(--tomate); }
 
@@ -476,6 +506,21 @@
     .ticket-talon { width: 104px; font-size: 15px; }
     .ticket-talon b { font-size: 24px; }
     .sticker { height: 50px; font-size: 21px; padding: 0 16px; }
+    .salon { padding: 36px 0 24px; }
+    .uv { grid-template-columns: 96px minmax(0, 1fr); gap: 14px 16px; align-items: start; padding: 26px 16px 18px; }
+    .uv-etiqueta { left: 14px; font-size: 19px; }
+    .uv > .poster { box-shadow: 4px 4px 0 var(--chicle); }
+    .uv h2 { font-size: 30px; margin-top: 4px; }
+    .uv-nota b { font-size: 26px; letter-spacing: 2px; }
+    .uv-dijo { font-size: 18px; margin-top: 8px; }
+    .uv-acciones { margin-top: 12px; gap: 8px; }
+    .uv-acciones .enlace { height: 42px; padding: 0 12px; font-size: 13px; }
+    .uv-antes { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 2px dashed var(--linea); padding-top: 14px; }
+    .uv-fila { gap: 8px; }
+    .uv-fila a { width: auto; flex: 1 1 0; min-width: 0; }
+    .estante { margin-top: 30px; }
+    .estante-cab h2 { font-size: 23px; }
+    .carpetas { flex: 1 1 100%; }
     .r-banda { padding: 8px 14px 6px; }
     .r-banda b { font-size: 23px; }
     .r-banda span { font-size: 14px; }
@@ -549,7 +594,7 @@
   }
 </style>
 </head>
-<body>
+<body class="archivo-cerrado">
 
 <!-- Íconos pixelados de 16×16, como los de nano's internet. Toman el color del texto que tienen al lado. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -599,7 +644,6 @@
       <h1 class="cartel wordart"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><span class="wa">¿Qué vemos</span> <span class="junto"><span class="hoy">hoy</span><span class="wa">?</span></span></h1>
       <p class="lema">~*~ el videoclub de nano's internet ~ <em>abierto las 24 hs</em> ~ buenos aires → tu sillón ~*~</p>
       <p class="resumen" id="resumen"></p>
-      <button class="ultima" id="ultima" type="button" hidden></button>
       <div class="hero-acciones">
         <button class="ticket" id="random-hero" type="button" aria-label="Random: elegir una película de mi lista">
           <span class="ticket-cuerpo">
@@ -621,8 +665,41 @@
   <div class="marquesina" aria-hidden="true"><div class="tira" id="tira"></div></div>
 </header>
 
+<section class="salon" id="salon" aria-label="Lo último">
+  <div class="ancho">
+    <article class="uv" id="uv" hidden>
+      <span class="uv-etiqueta" aria-hidden="true">Lo último que viste</span>
+      <a class="poster" id="uv-poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+      <div class="uv-texto">
+        <div class="salon-r" id="uv-cuando"></div>
+        <h2 class="cartel" id="uv-titulo"></h2>
+        <div class="uv-nota" id="uv-nota"></div>
+        <p class="uv-dijo" id="uv-dijo"></p>
+        <div class="salon-r" id="uv-de"></div>
+        <div class="uv-acciones">
+          <button class="enlace" id="uv-festejo" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-estrella"/></svg>Ver el festejo</button>
+          <a class="enlace" id="uv-link" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>Letterboxd</a>
+        </div>
+      </div>
+      <div class="uv-antes" id="uv-antes-caja">
+        <div class="salon-r">antes de esa</div>
+        <div class="uv-fila" id="uv-antes"></div>
+        <button class="salon-ir" id="uv-diario" type="button">ver todo el diario →</button>
+      </div>
+    </article>
+    <div class="estante" id="estante" hidden>
+      <div class="estante-cab">
+        <h2>Recién anotadas</h2>
+        <button class="salon-ir" id="ver-lista" type="button"></button>
+      </div>
+      <div class="grilla" id="recien"></div>
+    </div>
+  </div>
+</section>
+
 <div class="barra">
   <div class="ancho">
+    <span class="carpetas" id="carpetas"></span>
     <div class="pestanas" role="tablist" aria-label="Secciones">
       <span class="pildora" aria-hidden="true"></span>
       <button role="tab" data-vista="watchlist" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg>Por ver<small></small></button>
@@ -664,7 +741,7 @@
 <main>
   <div class="ancho">
     <div class="aviso" id="aviso" hidden></div>
-    <div class="indice"><span id="indice"></span><button id="limpiar" type="button" hidden>[ sacar filtros ]</button></div>
+    <div class="indice"><span id="indice"></span><button id="limpiar" type="button" hidden>[ sacar filtros ]</button><button id="cerrar-archivo" type="button">[ cerrar carpeta ]</button></div>
     <div id="lista"></div>
     <div id="centinela"></div>
   </div>
