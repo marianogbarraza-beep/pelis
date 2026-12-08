@@ -128,17 +128,32 @@
   }
 
   // ---------- cosas de nano: frases, chistes y referencias. Se editan acá.
-  // Los veredictos son palabras tuyas: cada uno sale de una reseña que escribiste en Letterboxd.
-  // [nota mínima, [[frase, película de la que lo dijiste], ...]], de la nota más alta a la más baja.
-  const VEREDICTOS = [
-    [5, [['Masterpiece.', 'What We Do in the Shadows'], ['Ke buena película lpm', 'The Naked Gun'], ['No words.', 'Spider-Man: No Way Home'], ['Que pedazo de película.', 'Coco']]],
-    [4.5, [['Directo al corazón.', 'Snack Shack'], ['Pedazo de peli.', 'The Last Duel'], ['LA AMÉ.', 'The Maze Runner'], ['lovely.', 'La La Land']]],
-    [4, [['Es por acá.', 'Free Guy'], ['Increíble.', 'Talk to Me'], ['Divina.', 'Red Nose Day Actually'], ['Suaveeeee.', 'Finding Nemo']]],
-    [3, [['Jfjfkfkflglgl', 'Kung Pow: Enter the Fist'], ['Que hermosa bizarreada.', 'Sausage Party']]],
-    [2, [['Tiene sus momentos.', '22 Jump Street'], ['Ya la quemaron...', 'Kick-Ass 2'], ['Estaba de moda actuar mal.', 'Final Destination']]],
-    [1, [['Un bodrio.', 'The Final Destination'], ['Wtf todo.', 'Escape Room'], ['No.', 'V/H/S: Viral'], ['bleh', 'The Spectacular Now'], ['enough.', 'Star Wars: The Last Jedi'], ['dejen de lavar plata.', 'Resident Evil: Welcome to Raccoon City']]],
-    [0.5, [['Una verguenza.', 'Dragonball Evolution'], ['Dejen de robar por favor.', 'Tin & Tina'], ['No sirve ni para ver fumado.', 'Winnie the Pooh: Blood and Honey'], ['Ni loco pega', 'Dumb and Dumber To']]],
-  ];
+  // Debajo de la nota de una película que viste va tu reseña, si la escribiste. Si no, algo de otros y
+  // dicho de quién es: una reseña en castellano de TMDB cuando hay, o la frase del afiche. Y cuánto le
+  // puso el público. Nunca palabras tuyas sobre otra película: parecían comentarios que no hiciste.
+  const CITAS = D.citas || {};
+  function loQueSeDijo(p, dijo, de) {
+    const c = CITAS[clave(p.t, p.y)] || {};
+    const ajena = c.r && c.r.x && /^https:\/\/www\.themoviedb\.org\/review\/[0-9a-f]+$/.test(c.r.u || '') ? c.r : null;
+    const texto = p.x || (ajena ? ajena.x : c.f) || '';
+    dijo.textContent = texto ? '«' + texto + '»' : '';
+    dijo.hidden = !texto;
+    dijo.classList.toggle('ajena', !p.x && !!texto);
+    de.replaceChildren();
+    if (p.x) de.append('tu reseña');
+    else if (ajena) {
+      const a = el('a', '', ajena.a + ' en TMDB →');
+      a.href = ajena.u; a.target = '_blank'; a.rel = 'noopener';
+      de.append('reseña de ', a);
+    } else if (c.f) de.append('la frase del afiche');
+    if (p.r && c.n) {
+      const publico = c.n / 2, dif = Math.round((p.r - publico) * 10) / 10;
+      const coma = x => x.toFixed(1).replace('.', ',');
+      de.append((de.childNodes.length ? ' · ' : '') + 'el público le puso ' + coma(publico) + ' de 5. '
+        + (Math.abs(dif) < 0.3 ? 'Casi lo mismo que vos.' : 'Vos, ' + coma(Math.abs(dif)) + (dif > 0 ? ' más.' : ' menos.')));
+    }
+    de.hidden = !de.childNodes.length;
+  }
   // Datos que no salen de los números: tu perfil, tus listas y un par de reseñas memorables.
   const DATOS_DE_NANO = D.usuario !== 'nanogbarraza' ? [] : [
     'Tu bio de Letterboxd sigue pidiendo "One human alcohol beer, please."',
@@ -1670,11 +1685,7 @@
       const nota = $('f-nota');
       if (f.r) nota.replaceChildren('tu nota', el('b', 'estrellas', estrellas(f.r)), String(f.r).replace('.', ',') + ' de 5');
       else nota.replaceChildren('todavía sin nota');
-      // El veredicto: tu reseña si la escribiste; si no, lo que dijiste de otra con esa misma nota.
-      const fila = f.r ? VEREDICTOS.find(([minimo]) => f.r >= minimo) : null;
-      const [frase, de] = fila ? fila[1][azar(fila[1].length)] : [];
-      $('f-veredicto').textContent = f.x ? '«' + f.x + '»' : frase ? '«' + frase + '»' : 'Falta ponerle nota.';
-      $('f-de').textContent = f.x ? 'tu reseña' : frase ? 'lo mismo que dijiste de ' + de : '';
+      loQueSeDijo(f, $('f-veredicto'), $('f-de'));
       const quedan = $('f-quedan');
       quedan.replaceChildren();
       // Desde cuándo estaba anotada y cuánto esperó.
@@ -1733,12 +1744,7 @@
       else nota.replaceChildren('todavía sin nota');
       if (p.y) nota.append(' · ' + p.y);
       if (p.l) nota.append(' · ', el('span', 'like', '♥'));
-      // Tu reseña si la escribiste; si no, lo que dijiste de otra con la misma nota (siempre la misma frase para esta peli).
-      const fila = p.r ? VEREDICTOS.find(([minimo]) => p.r >= minimo) : null;
-      const [frase, de] = fila ? fila[1][semilla(p.t) % fila[1].length] : [];
-      $('uv-dijo').textContent = p.x ? '«' + p.x + '»' : frase ? '«' + frase + '»' : '';
-      $('uv-dijo').hidden = !p.x && !frase;
-      $('uv-de').textContent = p.x ? 'tu reseña' : frase ? 'lo mismo que dijiste de ' + de : '';
+      loQueSeDijo(p, $('uv-dijo'), $('uv-de'));
       const suyos = festejos.filter(f => clave(f.t, f.y) === k);
       $('uv-festejo').hidden = !suyos.length;
       $('uv-festejo').addEventListener('click', () => abrirFestejo(suyos.slice(0, 1)));
