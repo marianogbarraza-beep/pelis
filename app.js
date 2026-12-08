@@ -2268,6 +2268,57 @@
     const porTitulo = new Map();
     for (const v of D.vistas) { const k = v.t.toLowerCase(); porTitulo.set(k, porTitulo.has(k) ? null : v); }   // null: hay dos con ese título, no se arriesga
     const fichas = new Map(D.vistas.map(v => [clave(v.t, v.y), v]));
+    // Dónde sacar entradas en Capital. De cada cine: cómo viene en los datos (p.en), el nombre, los barrios,
+    // la forma que tiene que tener el dato y la dirección que se arma con él. Los datos los junta actualizar.py.
+    const guiones = /^[a-z0-9-]{2,90}$/;
+    const CINES = [
+      ['cm', 'Cinemark · Hoyts', 'Palermo, Puerto Madero, Caballito, Abasto, Dot', guiones, x => 'https://www.cinemark.com.ar/pelicula/' + x],
+      ['at', 'Atlas', 'Alcorta, Patio Bullrich, Caballito, Flores, Liniers', guiones, x => 'https://www.atlascines.com/pelicula/' + x],
+      ['mx', 'Multiplex', 'Belgrano, Lavalle', guiones, x => 'https://multiplex.com.ar/peliculas/' + x],
+      ['sh', 'Showcase', 'Belgrano', /^\d{1,7}\.\d{1,7}$/, x => 'https://entradas.todoshowcase.com/showcase/pelicula?filmid=' + x.split('.')[0] + '&house_id=' + x.split('.')[1]],
+      ['dv', 'Cinema Devoto', 'Villa Devoto', guiones, x => 'https://cinemadevoto.com.ar/' + x + '/'],
+    ];
+    const cinesDe = p => {
+      const en = p.en || (p.cm ? { cm: p.cm } : {});   // p.cm: como se guardaba cuando solo estaba Cinemark
+      return CINES.filter(c => c[3].test(en[c[0]] || '')).map(c => ({ nombre: c[1], barrios: c[2], href: c[4](en[c[0]]) }));
+    };
+    const renglon = (c, aparte) => {
+      const a = el('a', aparte ? 'ct-cine aparte' : 'ct-cine');
+      a.href = c.href; a.target = '_blank'; a.rel = 'noopener';
+      a.append(el('b', '', c.nombre), el('span', '', c.barrios));
+      return a;
+    };
+    let cartelitos = 0;
+    // El botón de entradas abre un cartelito con los cines que ya tienen la película. Abajo va siempre Cinépolis,
+    // que no publica sus películas de una forma que se pueda leer: ahí el enlace es a su cartelera.
+    const entradas = (p, cines) => {
+      const titulo = p.tl || p.t;
+      if (!('popover' in HTMLElement.prototype)) {   // navegador viejo: directo al primer cine
+        const e = renglon(cines[0]); e.className = 'ct-entradas'; e.replaceChildren(ico('ticket'), 'entradas');
+        return [e];
+      }
+      const b = el('button', 'ct-entradas'), caja = el('div', 'ct-cines');
+      b.type = 'button'; b.title = 'Entradas para ' + titulo + ' en ' + (cines.length > 1 ? cines.length + ' cines' : '1 cine') + ' de Capital';
+      b.append(ico('ticket'), 'entradas');
+      caja.id = 'ct-cines-' + (++cartelitos); caja.popover = 'auto'; b.setAttribute('popovertarget', caja.id);
+      caja.append(el('p', 'ct-cines-t', 'entradas en capital'), ...cines.map(c => renglon(c)),
+        renglon({ nombre: 'Cinépolis', barrios: 'Recoleta, Houssay · fijate en su cartelera', href: 'https://cinepolis.com/ar' }, true));
+      const ubicar = () => {   // pegado al botón: abajo si entra, si no arriba; nunca fuera de la pantalla
+        const r = b.getBoundingClientRect(), ancho = caja.offsetWidth || Math.min(280, innerWidth - 16), alto = caja.offsetHeight || 44 + 50 * (cines.length + 1);
+        caja.style.left = Math.max(8, Math.min(r.left, innerWidth - ancho - 14)) + 'px';
+        caja.style.top = Math.max(8, r.bottom + alto + 14 > innerHeight && r.top - alto - 10 > 0 ? r.top - alto - 10 : r.bottom + 8) + 'px';
+      };
+      const cerrar = () => { if (caja.matches(':popover-open')) caja.hidePopover(); };
+      caja.addEventListener('beforetoggle', e => { if (e.newState === 'open') ubicar(); });
+      caja.addEventListener('toggle', e => {
+        if (e.newState !== 'open') return;
+        ubicar(); son('chip', semilla(titulo));
+        addEventListener('scroll', cerrar, { passive: true, once: true, capture: true });   // si la página se mueve, el cartelito quedaría colgado
+        addEventListener('resize', cerrar, { once: true });
+      });
+      caja.addEventListener('click', e => { if (e.target.closest('a')) cerrar(); });
+      return [b, caja];
+    };
     const cartel = (p, n, jueves) => {
       const mia = fichas.get(clave(p.t, p.y)) || (p.re ? porTitulo.get(p.t.toLowerCase()) : null);
       const a = tarjeta({ id: p.id, tp: p.tp, t: p.tl || p.t, m: p.m }, n);
@@ -2280,15 +2331,10 @@
       const genero = (D.generos || {})[(p.g || [])[0]];
       if (genero) meta.prepend(el('span', '', genero));
       if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
-      // Abajo de cada una: el tráiler y, si Cinemark ya la tiene, el enlace a su página para sacar entradas.
+      // Abajo de cada una: las entradas (si algún cine de Capital ya la tiene en su página) y el tráiler.
       const celda = el('div', p.re ? 'ct-celda re' : 'ct-celda'), botones = el('div', 'ct-botones');
-      if (/^[a-z0-9-]{2,90}$/.test(p.cm || '')) {
-        const e = el('a', 'ct-entradas');
-        e.href = 'https://www.cinemark.com.ar/pelicula/' + p.cm; e.target = '_blank'; e.rel = 'noopener';
-        e.title = 'Entradas para ' + (p.tl || p.t) + ' en Cinemark';
-        e.append(ico('ticket'), 'entradas en Cinemark');
-        botones.append(e);
-      }
+      const cines = cinesDe(p);
+      if (cines.length) botones.append(...entradas(p, cines));
       // El tráiler que tiene TMDB (en castellano si hay); si no tiene, la búsqueda en YouTube.
       const v = el('a', 'ct-trailer');
       v.href = /^[\w-]{6,20}$/.test(p.yt || '') ? 'https://www.youtube.com/watch?v=' + p.yt : trailer(p);
