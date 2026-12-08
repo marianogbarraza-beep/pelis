@@ -245,7 +245,7 @@
   {
     const hace = {
       random: () => $('random-hero').click(),
-      noche: () => $('noche').click(),
+      noche: () => $(document.documentElement.classList.contains('noche') ? 'tema-dia' : 'tema-noche').click(),
       bizarro: () => $('sorpresa-bizarra').click(),
       arriba: () => scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }),
     };
@@ -270,25 +270,27 @@
     // La ayuda y los recuerdos abren otra cosa: el menú se guarda. Noche, sonido y adornos se pueden ir probando.
     for (const id of ['abrir-ayuda', 'recuerdos']) $(id).addEventListener('click', () => abrir(false));
   }
-  // Modo noche: el botón de la luna pasa por auto (de 20 a 7 se pone sola), siempre y nunca.
-  // Cómo arranca la página lo decide tema.js, que se carga antes que todo.
+  // Día o noche: arriba hay un sol y una luna, y queda marcado el modo que estás viendo. El que elegís queda fijo.
+  // En ajustes, "día y noche" la devuelve al reloj (de 20 a 7, noche). Se guarda como "auto", "si" (noche) o "no" (día).
+  // Cómo arranca la página lo decide tema.js, que se carga antes que todo. Los colores de cada modo están en el CSS ("DÍA Y NOCHE").
   {
     const N = window.PELIS_NOCHE || { modo: 'auto', esDeNoche: false };
-    const orden = N.esDeNoche ? ['auto', 'no', 'si'] : ['auto', 'si', 'no'];   // el primer clic siempre cambia lo que estás viendo
-    let modoNoche = orden.includes(N.modo) ? N.modo : 'auto';
+    let modoNoche = ['auto', 'si', 'no'].includes(N.modo) ? N.modo : 'auto';
+    const oscuro = () => modoNoche === 'si' || (modoNoche !== 'no' && N.esDeNoche);
     const pintarNoche = () => {
-      const oscuro = modoNoche === 'si' || (modoNoche !== 'no' && N.esDeNoche);
-      document.documentElement.classList.toggle('noche', oscuro);
-      document.querySelector('meta[name="theme-color"]').content = oscuro ? '#050b38' : '#0b2fc0';
-      rotular($('noche'), 'luna', 'noche: ' + { auto: 'auto', si: 'siempre', no: 'nunca' }[modoNoche]);
-      $('noche').title = { auto: 'Se pone sola de 20 a 7', si: 'Queda de noche todo el día', no: 'Queda de día aunque sea de noche' }[modoNoche];
+      const o = oscuro(), raiz = document.documentElement;
+      raiz.classList.toggle('noche', o);
+      raiz.classList.toggle('dia', !o);
+      document.querySelector('meta[name="theme-color"]').content = o ? '#050b38' : '#0b2fc0';
+      $('tema-dia').setAttribute('aria-pressed', !o);
+      $('tema-noche').setAttribute('aria-pressed', o);
+      rotular($('tema-auto'), 'reloj', 'día y noche: ' + (modoNoche === 'auto' ? 'cambia sola' : 'fija'));
+      $('tema-auto').title = modoNoche === 'auto' ? 'De 20 a 7 se pone de noche sola. Tocá para dejarla fija como está ahora.' : 'Tocá para que vuelva a cambiar sola (de 20 a 7, noche).';
     };
-    $('noche').addEventListener('click', () => {
-      modoNoche = orden[(orden.indexOf(modoNoche) + 1) % 3];
-      guardado.poner('noche', modoNoche);
-      pintarNoche();
-      son(document.documentElement.classList.contains('noche') ? 'noche' : 'dia');
-    });
+    const elegir = m => { modoNoche = m; guardado.poner('noche', m); pintarNoche(); son(oscuro() ? 'noche' : 'dia'); };
+    $('tema-dia').addEventListener('click', () => elegir('no'));
+    $('tema-noche').addEventListener('click', () => elegir('si'));
+    $('tema-auto').addEventListener('click', () => elegir(modoNoche === 'auto' ? (oscuro() ? 'si' : 'no') : 'auto'));
     pintarNoche();
   }
   // El parlante: prende y apaga todos los sonidos. Queda guardado en este aparato.
