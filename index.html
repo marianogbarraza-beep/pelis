@@ -56,7 +56,7 @@
   .arriba { display: flex; justify-content: flex-end; gap: 18px; padding-top: 18px; font-size: 14px; }
   .arriba a, .arriba button { background: none; border: 0; padding: 0; cursor: pointer; color: var(--gris); text-decoration: underline; text-decoration-color: var(--linea); text-underline-offset: 4px; }
   .arriba a:hover, .arriba button:hover { color: var(--papel); text-decoration-color: var(--mostaza); }
-  .saludo { font: 700 clamp(20px, 1.5vw, 28px)/1 var(--mano); color: var(--menta); margin: 0 0 10px; transform: rotate(-2deg); transform-origin: left; }
+  .saludo { font: 700 clamp(20px, 1.5vw, 28px)/1.15 var(--mano); color: var(--menta); margin: 0 0 10px; transform: rotate(-2deg); transform-origin: left; }
   h1 { margin: 0; font-size: clamp(64px, 7.4vw, 150px); line-height: .88; }
   h1 .hoy { display: inline-block; background: var(--mostaza); color: var(--tinta); padding: 0 .12em; border-radius: .08em; transform: rotate(-3deg); animation: pega .7s var(--rebote) .15s both; }
   @keyframes pega { from { transform: rotate(14deg) scale(1.9); opacity: 0; } }
@@ -421,7 +421,7 @@
   .sys b { color: var(--menta); font-weight: 400; font-variant-numeric: tabular-nums; }
   .sys .contador { background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .15em; font-weight: 700; }
   .arriba a:not(.logo), .arriba button { font: inherit; text-transform: inherit; color: var(--cielo); text-decoration-color: currentColor; }
-  .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: var(--chicle); }
+  .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: currentColor; }
   /* El buscador de arriba es un botón con cara de campo: te lleva al buscador de la colección y lo deja listo para escribir. */
   .arriba .sys-buscar { display: inline-flex; align-items: center; padding: 5px 8px 5px 9px; border: 1px solid currentColor; background: rgba(0, 0, 0, .28); color: #fff; text-decoration: none; }
   .arriba .sys-buscar:hover { background: rgba(0, 0, 0, .5); border-color: var(--mostaza); }
@@ -456,9 +456,6 @@
   .chispa:nth-child(2) { right: -.12em; top: 30%; animation-delay: .5s; }
   .chispa:nth-child(3) { left: 42%; bottom: -.08em; animation-delay: 1s; }
   @keyframes chispa { 0%, 100% { transform: scale(.3) rotate(0); opacity: 0; } 50% { transform: scale(1.2) rotate(45deg); opacity: 1; } }
-  .lema { text-wrap: balance; margin: 14px 0 0; font: 13px var(--texto); color: var(--menta); text-shadow: 0 0 6px var(--menta); text-transform: lowercase; }
-  .lema em { font-style: normal; color: var(--chicle); text-shadow: 0 0 6px var(--chicle); }
-  .saludo { color: var(--mostaza); }
   .resumen { font-family: var(--mono); }
   .marquesina { overflow: hidden; background: #000; border-top: 1px solid rgba(57, 255, 20, .45); padding: 7px 0; font: 700 13px var(--mono); color: var(--menta); text-shadow: 0 0 6px rgba(57, 255, 20, .6); text-transform: lowercase; white-space: nowrap; }
   .tira { display: inline-flex; animation: pasa 60s linear infinite; }
@@ -541,7 +538,7 @@
   .dato { display: block; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; max-width: 62ch; min-height: 3.4em; }
   .dato small { display: block; font: 12px var(--mono); color: var(--menta); text-transform: lowercase; letter-spacing: .04em; margin-bottom: 4px; }
   .dato i { font-style: normal; font-size: .78em; color: var(--cielo); white-space: nowrap; }
-  .dato:hover small { color: var(--chicle); }
+  .dato:hover small { color: var(--cielo); }
   .dato.cambia { animation: salta .45s var(--rebote); }
   /* ---------- El salón: lo último que viste y lo recién anotado. La lista completa queda en el archivo de abajo. */
   .salon { padding: 44px 0 36px; }
@@ -564,7 +561,7 @@
   .uv-acciones .enlace { height: 44px; padding: 0 16px; font-size: 14px; background: none; cursor: pointer; }
   .uv-antes { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 12px; border-left: 2px dashed var(--linea); padding-left: clamp(20px, 2.2vw, 40px); }
   .uv-fila { display: flex; gap: 12px; }
-  .uv-fila a { width: clamp(64px, 4.6vw, 92px); text-decoration: none; }
+  .uv-fila a { width: clamp(72px, 5.6vw, 108px); text-decoration: none; }
   .uv-fila .poster { border-radius: 4px; }
   .uv-fila .tapa > * { display: none; }
   .uv-fila a:hover .poster { transform: translateY(-4px); }
@@ -574,7 +571,11 @@
   .estante-cab h2 { margin: 0; font: 700 24px/1 var(--mano); color: var(--papel); }
   /* ---------- El archivo: la lista completa se abre cuando la pedís */
   .carpetas { display: none; font: 12px var(--mono); color: var(--gris); text-transform: lowercase; }
-  body.archivo-cerrado .carpetas { display: block; }
+  body.archivo-cerrado .carpetas { display: flex; flex: 1 1 100%; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; }
+  .carpetas h2 { margin: 0; background: var(--mostaza); color: var(--azul); font: 400 30px/1 var(--cartel); text-transform: uppercase; letter-spacing: .02em; padding: 8px 16px 6px; border-radius: 4px; box-shadow: 4px 4px 0 var(--cielo); rotate: -1deg; }
+  /* Cerrada, la barra es una sección más del salón (con aire arriba y abajo), no una tira pegada al pie. */
+  body.archivo-cerrado .barra .ancho { padding-top: 44px; padding-bottom: 48px; }
+  @media (min-width: 701px) { body.archivo-cerrado .pestanas button { font-size: 24px; } }
   body.archivo-cerrado main { display: none; }
   body.archivo-cerrado .barra { position: static; }
   body.archivo-cerrado .barra .filtros, body.archivo-cerrado #ver-filtros, body.archivo-cerrado .pildora { display: none; }
@@ -610,10 +611,11 @@
   .clip p { margin: 0; }
   .clip .cerrar { position: absolute; top: 4px; right: 4px; width: 20px; height: 18px; font-size: 12px; }
 
-  /* ---------- recuerdos: una foto vieja pegada con cinta, abajo a la derecha. La arma app.js con las fechas de Letterboxd. */
-  .recuerdo { --giro: -2deg; position: fixed; z-index: 6; right: 26px; bottom: 26px; width: 252px; padding: 10px 12px 12px; background: #fffdf4; color: #1b1b26; rotate: var(--giro);
-    box-shadow: 0 1px 0 #d9d3bf, 6px 8px 0 rgba(0, 0, 0, .28), 0 18px 40px rgba(0, 0, 0, .35); animation: rc-cae .6s cubic-bezier(.2, .9, .3, 1.15) backwards; }
-  @keyframes rc-cae { from { translate: 130% -40px; rotate: 16deg; } }
+  /* ---------- recuerdos: una foto vieja pegada con cinta en el salón, al lado de "Recién anotadas". La arma app.js con las fechas de Letterboxd. */
+  .con-recuerdo:has(> .recuerdo:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 0 clamp(28px, 3.4vw, 64px); align-items: start; }
+  .recuerdo { --giro: -2deg; position: relative; width: 252px; margin-top: 64px; padding: 10px 12px 12px; background: #fffdf4; color: #1b1b26; rotate: var(--giro);
+    box-shadow: 0 1px 0 #d9d3bf, 6px 8px 0 rgba(0, 0, 0, .28), 0 18px 40px rgba(0, 0, 0, .35); }
+  .recuerdo[hidden] { display: none; }
   .rc-cinta { position: absolute; left: 50%; top: -13px; width: 92px; height: 26px; translate: -50% 0; rotate: -3deg; background: rgba(255, 221, 64, .78); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); clip-path: polygon(0 0, 4% 18%, 0 36%, 4% 54%, 0 72%, 4% 100%, 96% 100%, 100% 82%, 96% 64%, 100% 46%, 96% 28%, 100% 0); }
   .rc-cab { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .rc-cab b { font: 400 20px/1 var(--cartel); text-transform: uppercase; letter-spacing: .03em; color: var(--azul); }
@@ -639,10 +641,12 @@
   .rc-otro:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--azul); }
   .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: rc-pasa .34s cubic-bezier(.2, .8, .3, 1) backwards; }
   @keyframes rc-pasa { from { opacity: 0; translate: 14px 0; } }
-  @media (max-width: 700px) {
-    .recuerdo { right: 12px; bottom: 84px; width: 214px; padding: 8px 10px 10px; }
-    .clip:not([hidden]) ~ .recuerdo { bottom: 190px; }
-    .rc-texto { font-size: 14px; }
+  /* En pantallas angostas va debajo del estante, acostada: la foto a un costado y el texto al lado. */
+  @media (max-width: 900px) {
+    .con-recuerdo:has(> .recuerdo:not([hidden])) { display: block; }
+    .recuerdo { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; align-items: start; width: auto; max-width: 460px; margin: 38px 6px 0; --giro: -1deg !important; }
+    .rc-cab, .rc-otro { grid-column: 1 / -1; }
+    .rc-texto { margin-top: 0; font-size: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .recuerdo, .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: none; } }
   .error { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 22px 24px 20px; max-width: 520px; background: var(--gris98); color: #000; font: 12px/1.5 var(--texto); }
@@ -685,20 +689,18 @@
 
   /* El cartel: letras amarillas con volumen, que prenden parpadeando, y una tira de lamparitas abajo */
   h1.wordart { font-style: italic; animation: tracking 40s steps(1) 12s infinite; }
-  .wa { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--mostaza); filter: none;
-    text-shadow: 1px 1px 0 #041060, 2px 2px 0 #041060, 3px 3px 0 #041060, 4px 4px 0 #041060, 5px 5px 0 #041060, 6px 6px 0 #041060, 0 0 34px rgba(255, 204, 0, .35);
+  .wa { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--papel); filter: none;
+    text-shadow: 1px 1px 0 #041060, 2px 2px 0 #041060, 3px 3px 0 #041060, 4px 4px 0 #041060, 5px 5px 0 #041060, 6px 6px 0 #041060, 0 0 34px rgba(255, 251, 234, .2);
     animation: enciende 1.1s steps(1) both; }
   @keyframes enciende { 0% { opacity: .15; } 18% { opacity: 1; } 26% { opacity: .3; } 34% { opacity: 1; } 52% { opacity: .55; } 60%, 100% { opacity: 1; } }
   @keyframes tracking { 0%, 3%, 100% { transform: none; } 1% { transform: translateX(5px) skewX(-9deg); } 2% { transform: translateX(-3px); } }
-  h1 .hoy { background: #fff; color: var(--azul); font-style: normal; }
+  h1 .hoy { background: var(--mostaza); color: var(--tinta); font-style: normal; }
   h1.wordart::after { content: ""; display: block; height: 12px; margin-top: .1em;
     background: radial-gradient(circle at 11px 6px, #fffbe0 0 3.5px, var(--mostaza) 4px 5px, transparent 5.5px) 0 0 / 44px 12px repeat-x,
                 radial-gradient(circle at 11px 6px, #8a7620 0 4px, transparent 4.5px) 0 0 / 22px 12px repeat-x;
     filter: drop-shadow(0 0 5px rgba(255, 204, 0, .8)); animation: luces .9s steps(2, jump-none) infinite paused; }
   h1.wordart:hover::after { animation-play-state: running; }
   @keyframes luces { to { background-position: 22px 0, 0 0; } }
-  .lema { color: var(--papel); text-shadow: none; }
-  .lema em { color: #ff8fc2; text-shadow: 0 0 6px var(--chicle), 0 0 16px var(--chicle); animation: neon 5s steps(1) infinite; }
   @keyframes neon { 0%, 92%, 95%, 100% { opacity: 1; } 91% { opacity: .35; } 94% { opacity: .5; } }
 
   /* Los carteles de pasillo: cuelgan de dos hilos y se hamacan */
@@ -745,6 +747,7 @@
   .uv-acciones .enlace { border-color: #17172b; color: #17172b; }
   .uv-acciones .enlace:hover { background: var(--mostaza); border-color: #17172b; }
   .uv-pie { margin-top: 14px; padding-top: 9px; border-top: 1px dashed #bdb79e; }
+  @media (min-width: 701px) { #uv-de, .uv-dijo { max-width: min(62ch, calc(100% - 170px)); } }   /* el renglón corta antes del sello */
   .uv-antes { border-left-color: #bdb79e; }
   .uv .salon-ir { color: var(--azul); }
   .uv .salon-ir:hover { color: var(--sello); }
@@ -792,7 +795,7 @@
   .an-peli:hover small { text-decoration: underline; }
   .an-pie { margin: 26px 0 0; padding-top: 10px; border-top: 1px dashed #bdb79e; font-size: 12px; color: #4c4c62; text-align: center; }
   .an-hoja :focus-visible { outline-color: var(--azul); }
-  .resumen .an-abrir { font: inherit; color: var(--mostaza); }
+  .resumen .an-abrir { font: inherit; color: var(--cielo); }
   #uv-anio { display: block; margin-top: 8px; }
 
   /* Recién anotadas: cajas con funda, paradas en un estante. Caen de a una y se sacan con el mouse. */
@@ -815,23 +818,20 @@
   .ct-dia b { display: block; font: 400 24px/.86 var(--cartel); }
   .ct-celda { min-width: 0; display: grid; grid-template-rows: 1fr auto; }   /* los botones de toda la fila quedan a la misma altura */
   .ct-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; margin-top: 9px; }
-  .ct-trailer { display: inline-flex; align-items: center; padding: 5px 9px 4px; border: 1px solid currentColor; color: var(--mostaza); font: 700 12px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; }
+  .ct-trailer { display: inline-flex; align-items: center; padding: 5px 9px 4px; border: 1px solid currentColor; color: var(--mostaza); font: 700 12px/1.2 var(--texto); text-transform: lowercase; text-decoration: none; }
   .ct-trailer:hover, .ct-trailer:focus-visible { background: var(--mostaza); border-color: var(--mostaza); color: var(--azul); }
   .ct-trailer .ico { margin-right: .4em; }
-  .ct-celda.re .ct-trailer { color: var(--chicle); }
-  .ct-celda.re .ct-trailer:hover, .ct-celda.re .ct-trailer:focus-visible { background: var(--chicle); border-color: var(--chicle); color: var(--tinta); }
-  .ct-entradas { display: inline-flex; align-items: center; padding: 5px 9px 4px; background: var(--mostaza); color: var(--azul); font: 700 12px/1.2 var(--mono); text-transform: lowercase; text-decoration: none; letter-spacing: -.02em; box-shadow: 3px 3px 0 var(--tomate); }
+  .ct-entradas { display: inline-flex; align-items: center; padding: 5px 9px 4px; background: var(--mostaza); color: var(--azul); font: 700 12px/1.2 var(--texto); text-transform: lowercase; text-decoration: none; box-shadow: 3px 3px 0 var(--tomate); }
   .ct-entradas:hover, .ct-entradas:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--tomate); }
   .ct-entradas:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--tomate); }
   .ct-entradas .ico { margin-right: .4em; }
-  /* Los reestrenos van en rosa (etiqueta, título y botón) para que no se confundan con los estrenos de verdad. */
-  .ct-celda.re .titulo { color: var(--chicle); }
-  .ct-celda.re .ct-entradas { background: var(--chicle); color: var(--tinta); box-shadow: 3px 3px 0 var(--cielo); }
-  .ct-celda.re .ct-entradas:hover, .ct-celda.re .ct-entradas:focus-visible { box-shadow: 4px 4px 0 var(--cielo); }
-  .ct-celda.re .ct-entradas:active { box-shadow: 1px 1px 0 var(--cielo); }
+  /* Los reestrenos se distinguen por la etiqueta rosa sobre el póster; el título y los botones son iguales a los de un estreno. */
   .ct-luego { margin-top: 36px; }
   /* La semana que viene va más chica: es un adelanto, y con dos o tres pelis no deja media pantalla vacía. */
-  .ct-luego .grilla { grid-template-columns: repeat(auto-fill, minmax(112px, 132px)); gap: 22px 16px; }
+  /* Los estrenos van más chicos que "Recién anotadas": lo tuyo manda, la cartelera acompaña. Y la semana que viene, más chica todavía. */
+  .cartelera .grilla { grid-template-columns: repeat(auto-fill, minmax(128px, 148px)); gap: 24px 18px; }
+  .cartelera .tarjeta .titulo { font-size: 13px; margin-top: 24px; }
+  .ct-luego .grilla { grid-template-columns: repeat(auto-fill, minmax(100px, 112px)); gap: 22px 16px; }
   .ct-luego .tarjeta .titulo { font-size: 13px; margin-top: 22px; }
   .ct-luego .ct-botones { gap: 7px 8px; }
   .ct-luego > .salon-r { margin-bottom: 20px; font-size: 14px; color: var(--papel); }
@@ -875,8 +875,8 @@
       radial-gradient(1.5px 1.5px at 160px 60px, var(--cielo) 50%, transparent 51%) 0 0 / 320px 300px, radial-gradient(1px 1px at 230px 190px, #fff 50%, transparent 51%) 0 0 / 320px 300px,
       radial-gradient(2px 2px at 300px 100px, var(--menta) 50%, transparent 51%) 0 0 / 320px 300px, radial-gradient(1px 1px at 60px 240px, #fff 50%, transparent 51%) 0 0 / 320px 300px,
       radial-gradient(ellipse 46% 60% at 24% 36%, rgba(255, 204, 0, .17), transparent 70%), linear-gradient(180deg, #050b38, #020620); }
-  html.noche .wa { color: #fff7cf; text-shadow: 0 0 3px #fff, 0 0 10px var(--mostaza), 0 0 26px var(--mostaza), 0 0 58px rgba(255, 204, 0, .55); }
-  html.noche h1 .hoy { background: none; color: #ffe1f0; box-shadow: 0 0 0 3px #ff9fcb, 0 0 16px 3px var(--chicle), inset 0 0 14px rgba(255, 95, 168, .55); text-shadow: 0 0 4px #fff, 0 0 12px var(--chicle), 0 0 28px var(--chicle); }
+  html.noche .wa { color: #fff; text-shadow: 0 0 3px #fff, 0 0 10px #cfe6ff, 0 0 26px rgba(138, 218, 255, .75), 0 0 58px rgba(138, 218, 255, .35); }
+  html.noche h1 .hoy { background: none; color: #fff7cf; box-shadow: 0 0 0 3px #ffe36b, 0 0 16px 3px var(--mostaza), inset 0 0 14px rgba(255, 204, 0, .45); text-shadow: 0 0 4px #fff, 0 0 12px var(--mostaza), 0 0 28px var(--mostaza); }
   html.noche .logo svg { filter: drop-shadow(0 0 10px rgba(255, 204, 0, .7)); }
   html.noche .logo path { fill: #030821; }
   html.noche .est-escena { background: radial-gradient(ellipse at 50% 46%, rgba(255, 241, 160, .16), transparent 66%); }
@@ -902,7 +902,8 @@
   .f-luces i::before { content: ""; position: absolute; left: 3px; bottom: 100%; width: 4px; height: 4px; background: #030a3a; }
   .f-luces i:nth-child(odd)::before { height: 10px; }
   @keyframes bombita { 0%, 100% { opacity: 1; } 50% { opacity: .3; box-shadow: none; } }
-  .f-saludo { margin: 10px 0 0; font: 700 clamp(19px, 1.5vw, 27px)/1.15 var(--mano); color: var(--f-c1); text-shadow: 2px 2px 0 #000; rotate: -1deg; transform-origin: left; }
+  .f-saludo { color: var(--f-c1); text-shadow: 2px 2px 0 #000; }
+  .firma span { white-space: nowrap; }
   .f-saludo:hover { animation: arcoiris 2s steps(1) infinite; }
   @keyframes arcoiris { 0% { color: var(--f-c1); } 25% { color: var(--f-c2); } 50% { color: var(--f-c3); } 75% { color: var(--f-c4); } }
   .adorno { position: absolute; z-index: 3; top: -19px; right: -17px; width: 36px; height: 36px; margin: 0; color: var(--f-tinte); filter: drop-shadow(2px 2px 0 #000); pointer-events: none; }
@@ -1024,8 +1025,12 @@
     .sys-buscar kbd { display: none; }
     #uv-diario, #ver-lista, #uv-anio, .resumen .an-abrir, .resumen-ir, .tambien .salon-ir { padding: 13px 0; margin: -13px 0; }
     #uv-anio { margin-top: -5px; }
-    /* Estrenos en el celu: de a dos por fila, con los botones a lo ancho y tamaño de dedo. */
-    .cartelera .grilla, .ct-luego .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+    /* Estrenos en el celu: una sola fila que se desliza de costado (eran tres pantallas), con los botones a lo ancho y tamaño de dedo. */
+    .cartelera .grilla, .ct-luego .grilla { display: flex; gap: 18px; overflow-x: auto; margin: 0 -14px; padding: 18px 14px 12px; scroll-snap-type: x proximity; scroll-padding-left: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .cartelera .grilla::-webkit-scrollbar { display: none; }
+    .cartelera .ct-celda { flex: 0 0 150px; scroll-snap-align: start; }
+    .ct-luego .ct-celda { flex-basis: 132px; }
+    .estante-cab + .grilla { margin-top: -18px; }
     .cartelera .tarjeta .titulo, .ct-luego .tarjeta .titulo { font-size: 14px; }
     .ct-botones { flex-direction: column; align-items: stretch; gap: 8px; }
     .ct-entradas, .ct-trailer { min-height: 44px; justify-content: center; padding: 0 8px; font-size: 13px; }
@@ -1059,7 +1064,6 @@
     .modo button { padding: 7px 10px; font-size: 13px; }
     .cerrar { width: 30px; height: 26px; }
     .arriba { padding-top: 10px; font-size: 12px; }
-    .lema { font-size: 12px; margin-top: 12px; }
     .marquesina { font-size: 12px; padding: 6px 0; }
     .blinkie { flex: 1 1 calc(50% - 3px); width: auto; height: 44px; }
     .elegida .texto { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; padding: 14px 18px 18px; }
@@ -1192,7 +1196,6 @@
     <div>
       <p class="saludo" id="saludo"></p>
       <h1 class="cartel wordart"><i class="chispa"></i><i class="chispa"></i><i class="chispa"></i><span class="wa">¿Qué vemos</span> <span class="junto"><span class="hoy">hoy</span><span class="wa">?</span></span></h1>
-      <p class="lema">~*~ el videoclub de nano's internet ~ <em>abierto las 24 hs</em> ~ buenos aires → tu sillón ~*~</p>
       <p class="resumen" id="resumen"></p>
       <div class="hero-acciones">
         <button class="ticket" id="random-hero" type="button" aria-label="Random: elegir una película de mi lista">
@@ -1252,6 +1255,7 @@
         <button class="salon-ir" id="uv-anio" type="button" hidden></button>
       </div>
     </article>
+    <div class="con-recuerdo">
     <div class="estante" id="estante" hidden>
       <div class="estante-cab">
         <h2>Recién anotadas</h2>
@@ -1259,6 +1263,20 @@
         <button class="salon-ir" id="ver-lista" type="button"></button>
       </div>
       <div class="grilla" id="recien"></div>
+    </div>
+<aside class="recuerdo" id="recuerdo" aria-label="Recuerdos" hidden>
+  <i class="rc-cinta" aria-hidden="true"></i>
+  <div class="rc-cab"><b>Recuerdos</b><span id="rc-n"></span><button class="rc-x" type="button" id="rc-x" aria-label="Cerrar los recuerdos">×</button></div>
+  <a class="rc-foto" id="rc-foto" target="_blank" rel="noopener"><div class="poster" id="rc-poster"></div><b class="rc-sello" id="rc-sello" aria-hidden="true"></b></a>
+  <div class="rc-texto" aria-live="polite">
+    <p class="rc-ante" id="rc-ante"></p>
+    <p class="rc-titulo" id="rc-titulo"></p>
+    <p class="rc-mas" id="rc-mas"></p>
+    <p class="rc-cita" id="rc-cita" hidden></p>
+    <p class="rc-pie" id="rc-pie" hidden></p>
+  </div>
+  <button class="rc-otro" type="button" id="rc-otro" hidden>otro recuerdo ›</button>
+</aside>
     </div>
     <div class="estante cartelera" id="cartelera" hidden>
       <div class="estante-cab">
@@ -1278,7 +1296,7 @@
 
 <div class="barra">
   <div class="ancho">
-    <span class="carpetas" id="carpetas"></span>
+    <div class="carpetas"><h2>Toda la colección</h2><span id="carpetas"></span></div>
     <div class="pestanas" role="tablist" aria-label="Secciones">
       <span class="pildora" aria-hidden="true"></span>
       <button role="tab" data-vista="watchlist" aria-selected="true"><svg class="ico" aria-hidden="true"><use href="#i-reloj"/></svg>Por ver<small></small></button>
@@ -1333,7 +1351,7 @@
     <button class="blinkie b1" type="button" data-hace="random" title="Tirar el Random">I ♥ pelis</button><button class="blinkie b2" type="button" data-hace="noche" title="Cambiar entre día y noche">se ve mejor a oscuras</button><span class="blinkie b3" aria-hidden="true">hecho en bs.as.</span><button class="blinkie b4" type="button" data-hace="arriba" title="Volver arriba de todo">no hace falta rebobinar</button><span class="blinkie b5" aria-hidden="true">prohibido spoilear</span><a class="blinkie b6" id="pie-perfil" target="_blank" rel="noopener" title="Abrir mi Letterboxd">letterboxd: online</a><button class="blinkie b2" type="button" data-hace="bizarro" title="Que salga algo bizarro">terror falopa</button><span class="blinkie b3" aria-hidden="true">the office, otra vez</span><span class="blinkie b1" aria-hidden="true">rita cortese fan</span><span class="blinkie b5" aria-hidden="true">one human alcohol beer</span><span class="blinkie b6" aria-hidden="true">mai 4k bluray collection (:</span><span class="blinkie b4" aria-hidden="true">elliott smith ♥</span>
   </div>
   <p id="pie"></p>
-  <p class="firma">© 2001–2026 nano's internet, sucursal videoclub · buenos aires → tu sillón · <span>✦ seguís acá. bien. ✦</span></p>
+  <p class="firma">© 2001–2026 nano's internet, sucursal videoclub · abierto las 24 hs · buenos aires → tu sillón · <span>✦ seguís acá. bien. ✦</span></p>
 </div></footer>
 
 <dialog id="dlg-random" aria-labelledby="r-titulo">
@@ -1436,19 +1454,6 @@
   <button class="cerrar" type="button" id="clip-x" aria-label="Cerrar">×</button>
 </div>
 
-<aside class="recuerdo" id="recuerdo" aria-label="Recuerdos" hidden>
-  <i class="rc-cinta" aria-hidden="true"></i>
-  <div class="rc-cab"><b>Recuerdos</b><span id="rc-n"></span><button class="rc-x" type="button" id="rc-x" aria-label="Cerrar los recuerdos">×</button></div>
-  <a class="rc-foto" id="rc-foto" target="_blank" rel="noopener"><div class="poster" id="rc-poster"></div><b class="rc-sello" id="rc-sello" aria-hidden="true"></b></a>
-  <div class="rc-texto" aria-live="polite">
-    <p class="rc-ante" id="rc-ante"></p>
-    <p class="rc-titulo" id="rc-titulo"></p>
-    <p class="rc-mas" id="rc-mas"></p>
-    <p class="rc-cita" id="rc-cita" hidden></p>
-    <p class="rc-pie" id="rc-pie" hidden></p>
-  </div>
-  <button class="rc-otro" type="button" id="rc-otro" hidden>otro recuerdo ›</button>
-</aside>
 
 <dialog id="dlg-anio" aria-labelledby="an-titulo">
   <div class="wbar"><svg class="ico" aria-hidden="true"><use href="#i-calendario"/></svg><span id="an-barra">resumen.exe</span><button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button></div>
