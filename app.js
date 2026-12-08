@@ -335,6 +335,7 @@
     }
     if (H && ahora.getDay() === H.diaTope) saludos.push(mayuscula(DIAS[H.diaTope]) + ': según tu diario, el día que más pelis ves.');
     $('saludo').textContent = saludos[azar(2) ? 0 : azar(saludos.length)];
+    $('saludo').dataset.base = saludos[0];   // si hay una fiesta cerca, el saludo es este más el aviso de la fiesta
 
     const totalVistas = D.totales.vistas ?? D.vistas.length;
     const porVer = el('b', '', '0'), vistas = el('b', '', '0');
@@ -1427,8 +1428,8 @@
         luces.append(b);
       }
       hero.prepend(tope, luces);
-      // 2. El saludo con brillitos, debajo del lema.
-      document.querySelector('.lema').after(el('p', 'f-saludo', '~*~ ' + anuncio + ' ~*~'));
+      // 2. El aviso de la fiesta va en el mismo renglón del saludo: "Buen día, Nano. Faltan 17 días para Navidad."
+      $('saludo').replaceChildren($('saludo').dataset.base + ' ', el('span', 'f-saludo', anuncio + (/[.!?]$/.test(anuncio) ? '' : '.')));
       // 3. Un ícono pegado en cada cartel y, si la fiesta chorrea algo (nieve, sangre, baba), el chorreado.
       for (const n of document.querySelectorAll('h1 .hoy, #random-hero, .uv-etiqueta, .estante-cab h2, .est-cartel')) { fijar(n); n.append(mudo(figura('adorno', 0))); }
       if (A.gota) for (const n of document.querySelectorAll('h1 .hoy, .uv-etiqueta, .estante-cab h2, .est-cartel, .pestanas button')) { fijar(n); n.append(mudo(el('i', 'f-gota'))); }
@@ -1994,40 +1995,20 @@
         caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
       };
       const marcar = () => guardado.poner('recuerdo', hoy);
-      let sola = false;   // salió sin que la pidas: en ese caso también se va sola
-      const mostrar = () => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); son('recuerdo'); };
-      const cerrar = () => { caja.hidden = true; sola = false; boton.setAttribute('aria-expanded', 'false'); marcar(); };
-      caja.addEventListener('click', () => { sola = false; });   // si la tocás, se queda hasta que la cierres
+      // La polaroid vive en el salón, al lado de "Recién anotadas": no flota ni tapa nada. Si la cerrás, por hoy no vuelve
+      // (queda en ajustes). Al aparecer o irse cambia el ancho del estante, así que se vuelve a contar cuántas tapas entran.
+      const mostrar = pedida => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); if (pedida) { pintarEstante(); son('recuerdo'); caja.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); } };
+      const cerrar = () => { caja.hidden = true; boton.setAttribute('aria-expanded', 'false'); marcar(); pintarEstante(); };
       rotular(boton, 'calendario', 'recuerdos: ' + recuerdos.length);
       boton.title = 'Lo que pasó un día como hoy';
       boton.setAttribute('aria-expanded', 'false');
       boton.hidden = false;
-      boton.addEventListener('click', () => { if (caja.hidden) mostrar(); else cerrar(); });
+      boton.addEventListener('click', () => { if (caja.hidden) mostrar(true); else cerrar(); });
       $('rc-x').addEventListener('click', cerrar);
       $('rc-otro').addEventListener('click', () => { n = (n + 1) % recuerdos.length; pintar(); son('foto', n); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caja.hidden && !document.querySelector('dialog[open]')) cerrar(); });
       if (/[?&]recuerdo\b/.test(location.search) || guardado.leer('recuerdo', '') !== hoy) {
-        // Espera a que termine la entrada de la página. De a una cosa por visita: si hay una ventana abierta
-        // (un festejo, el Random), el recuerdo queda para la próxima vez que entres.
-        // No te sigue por la página: a los 12 segundos se guarda sola, y también si bajás. Queda en el botón de arriba.
-        const irse = () => {
-          if (!sola || caja.hidden) return;
-          if (caja.matches(':hover, :focus-within')) { setTimeout(irse, 4000); return; }
-          cerrar();
-        };
-        const alBajar = () => {
-          if (scrollY < innerHeight * 0.5) return;
-          removeEventListener('scroll', alBajar);
-          irse();
-        };
-        setTimeout(() => {
-          if (document.querySelector('dialog[open]')) return;
-          mostrar();
-          sola = true;
-          setTimeout(() => { if (!caja.hidden) marcar(); }, 4000);
-          setTimeout(irse, 12000);
-          addEventListener('scroll', alBajar, { passive: true });
-        }, 2900);
+        // Mientras no la cierres hoy, está en su lugar del salón cada vez que entrás. El estante se arma después, ya con ella puesta.
+        mostrar(false);
       }
     }
   }
@@ -2180,7 +2161,7 @@
   // ---------- el archivo: la lista completa (por ver, vistas y diario) queda cerrada hasta que la pedís
   const barra = document.querySelector('.barra');
   const archivoCerrado = () => document.body.classList.contains('archivo-cerrado');
-  $('carpetas').textContent = '// toda la colección · elegí un pasillo:';
+  $('carpetas').textContent = nf.format(D.watchlist.length + D.vistas.length) + ' pelis entre las que esperan y las que ya viste · elegí un pasillo:';
   function abrirArchivo(cual, llevar) {
     const cerrado = archivoCerrado();
     if (!cerrado && (!cual || cual === vista)) return;
