@@ -838,6 +838,24 @@
   // depende de cómo quedó mezclada y de la fuerza con que la tiraste.
   const dlg = $('dlg-random'), caja = $('r-caja'), cinta = $('r-cinta'), puntero = $('r-puntero');
   const SORPRESAS = D.sorpresas || {};
+  // Las de afuera de la lista no se repiten: lo que ya salió queda anotado en este aparato
+  // y no vuelve a la cinta hasta que se agota la bolsa. Ahí se olvida y arranca de nuevo.
+  const YA_SALIO = new Set(guardado.leer('yasalio', []));
+  const idDe = p => p.id ? 'i' + p.id : clave(p.t, p.y);
+  const esDeAfuera = (p, m) => m !== 'lista' && (m !== 'fiesta' || p.de === 'afuera');
+  function sinRepetir(pozo, m) {
+    if (m === 'lista') return pozo;
+    const nuevas = pozo.filter(p => !esDeAfuera(p, m) || !YA_SALIO.has(idDe(p)));
+    if (nuevas.length >= Math.min(8, pozo.length)) return nuevas;
+    for (const p of pozo) YA_SALIO.delete(idDe(p));
+    guardado.poner('yasalio', [...YA_SALIO]);
+    return pozo;
+  }
+  function anotarSalida(p, m) {
+    if (!esDeAfuera(p, m)) return;
+    YA_SALIO.add(idDe(p));
+    guardado.poner('yasalio', [...YA_SALIO].slice(-2000));
+  }
   const FRASES = {
     lista: ['Hoy toca', 'Salió esta', 'Te tocó', 'Preparen los pochoclos', 'No se discute', 'Es por acá'],
     buenas: ['No la tenías anotada', 'De afuera de tu lista', 'Probá con esta', 'Capaz es una joya'],
@@ -1100,6 +1118,7 @@
   if (!window.LB_SINOPSIS && $('sinopsis-js')) $('sinopsis-js').addEventListener('load', () => { if ($('r-sinopsis').hidden && $('dlg-random').open) ponerSinopsis(); });
   function anunciar(p) {
     elegida = p;
+    anotarSalida(p, modo);
     $('r-titulo').textContent = p.t;
     $('r-link').href = enlace(p);
     $('r-trailer').href = trailer(p);
@@ -1279,7 +1298,7 @@
     const todas = modo === 'lista' ? actuales
       : modo === 'fiesta' ? POZO_FIESTA.filter(p => (!fiestaDe || p.de === fiestaDe) && pasaExtras(p))
       : (SORPRESAS[modo] || []).filter(pasaExtras);
-    const pozo = filtraMias() ? todas.filter(esMia) : todas;
+    const pozo = sinRepetir(filtraMias() ? todas.filter(esMia) : todas, modo);
     if (!dlg.open) editandoMias = false;
     dibujarChips();
     pintarModo();
@@ -2057,6 +2076,43 @@
       const corazones = D.vistas.filter(p => p.l && esFecha(p.d) && +p.d.slice(0, 4) === A).length;
       const antes = D.diario.filter(p => esFecha(p.d) && +p.d.slice(0, 4) === A - 1 && (enero || p.d.slice(5) <= hoyIso.slice(5))).length;
 
+      // ---- datos curiosos: todo sale del diario, no hace falta pedir nada más
+      const coma = (n, d = 1) => n.toFixed(d).replace('.', ',');
+      const finAnio = enero ? A + '-12-31' : hoyIso;
+      const diasCorridos = Math.round((dia(finAnio) - dia(A + '-01-01')) / 864e5) + 1;
+      const diasDelAnio = Math.round((dia(A + '-12-31') - dia(A + '-01-01')) / 864e5) + 1;
+      let sequia = 0, sequiaDesde = '';
+      for (let i = 1; i < unicos.length; i++) {
+        const hueco = Math.round((dia(unicos[i]) - dia(unicos[i - 1])) / 864e5) - 1;
+        if (hueco > sequia) { sequia = hueco; sequiaDesde = unicos[i - 1]; }
+      }
+      const porDiaSemana = Array(7).fill(0);
+      for (const p of del) porDiaSemana[dia(p.d).getDay()]++;
+      const diaFlojo = porDiaSemana.indexOf(Math.min(...porDiaSemana));
+      const finde = porDiaSemana[5] + porDiaSemana[6] + porDiaSemana[0];
+      const dobles = [...contar(del, p => p.d).values()].filter(n => n >= 2).length;
+      const viernes13 = del.filter(p => { const x = dia(p.d); return x.getDate() === 13 && x.getDay() === 5; });
+      const notaModa = conNota.length ? deMayor(contar(conNota, p => p.r))[0] : null;
+      const bodrios = conNota.filter(p => p.r <= 1.5).length;
+      const sinNota = pelis.length - conNota.length;
+      const masVista = deMayor(contar(del, p => clave(p.t, p.y)))[0];
+      const peliMasVista = masVista && masVista[1] > 1 ? porPeli.get(masVista[0]) : null;
+      const conAnio = pelis.filter(p => p.y);
+      const anioMedio = conAnio.length ? Math.round(conAnio.reduce((a, p) => a + p.y, 0) / conAnio.length) : 0;
+      const largo = pelis.reduce((a, p) => !a || p.t.length > a.t.length ? p : a, null);
+      const corto = pelis.reduce((a, p) => !a || p.t.length < a.t.length ? p : a, null);
+      const secuelas = pelis.filter(p => /\s(?:[2-9]|1\d)(?=$|:|\s)|\b(?:II|III|IV|Part|Parte|Chapter|Vol)\b/.test(p.t)).length;
+      const VACIAS = new Set('the and for with from that this part una uno las los del con por para que como into your what when'.split(' '));
+      const palabra = deMayor(contar(pelis.flatMap(p => [...new Set(p.t.toLowerCase().split(/[^a-záéíóúñü]+/).filter(w => w.length > 3 && !VACIAS.has(w)))]), w => w))[0];
+      // Con qué mes y con qué género fuiste más generoso y más duro (solo donde hay varias notas para comparar).
+      const promedios = (grupos, minimo) => [...grupos.entries()].filter(([, l]) => l.length >= minimo)
+        .map(([k, l]) => [k, l.reduce((a, r) => a + r, 0) / l.length]).sort((a, b) => b[1] - a[1]);
+      const agrupar = pares => { const m = new Map(); for (const [k, r] of pares) { if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+      const notasMes = promedios(agrupar(del.filter(p => p.r).map(p => [+p.d.slice(5, 7) - 1, p.r])), 4);
+      const notasGenero = promedios(agrupar(conNota.flatMap(p => (G[clave(p.t, p.y)] || []).filter(g => GENEROS[g]).map(g => [g, p.r]))), 5);
+      const tibios = D.vistas.filter(p => p.l && p.r && p.r < 3 && esFecha(p.d) && +p.d.slice(0, 4) === A).length;
+      const primera = [...del].sort((a, b) => a.d < b.d ? -1 : 1)[0];
+
       const caja = $('an-caja');
       const titulo = t => el('h3', '', t);
       const linea = (rotulo, valor) => { const f = el('div', 'an-linea'); f.append(el('span', '', rotulo), el('i'), el('b', '', valor)); return f; };
@@ -2103,6 +2159,33 @@
           el('p', 'an-cab', apodo + '’s videoclub · resumen de cuenta · socio n.º 0001'), h,
           el('p', 'an-baja', enero ? 'Del 1 de enero al 31 de diciembre.' : 'Del 1 de enero al ' + fecha(hoyIso) + '. El año todavía no cerró.'),
           numeros, titulo('Alquileres por mes'), barras, titulo('El detalle'), lineas];
+        const curiosos = el('div', 'an-lineas');
+        const si = (cond, rotulo, valor) => { if (cond) curiosos.append(linea(rotulo, valor)); };
+        si(true, 'Ritmo', 'una peli cada ' + coma(diasCorridos / del.length) + ' días');
+        si(!enero && diasCorridos > 30, 'Si seguís así, cerrás el año con', nf.format(Math.round(del.length / diasCorridos * diasDelAnio)));
+        si(true, 'Días con peli', unicos.length + ' de ' + diasCorridos);
+        si(sequia > 6, 'La sequía', sequia + ' días sin ver nada, desde el ' + fecha(sequiaDesde));
+        si(dobles > 0, 'Doble programa', dobles === 1 ? '1 día con dos o más' : dobles + ' días con dos o más');
+        si(true, 'De viernes a domingo', Math.round(100 * finde / del.length) + ' % de lo que viste');
+        si(porDiaSemana[diaFlojo] < porDiaSemana[diaTope], 'El día que menos', DIAS[diaFlojo] + ', con ' + porDiaSemana[diaFlojo]);
+        si(viernes13.length > 0, 'En viernes 13', viernes13.length === 1 ? viernes13[0].t : viernes13.length + ' pelis');
+        si(primera, 'La primera del año', primera && primera.t + ', el ' + fecha(primera.d));
+        si(notaModa, 'Tu nota de siempre', notaModa && estrellas(notaModa[0]) + ', ' + notaModa[1] + ' veces');
+        si(bodrios > 0, 'Bodrios (★½ o menos)', nf.format(bodrios));
+        si(sinNota > 0, 'Sin nota', nf.format(sinNota));
+        si(tibios > 0, 'Con ♥ y menos de ★★★', nf.format(tibios));
+        si(notasMes.length > 1, 'El mes más generoso', notasMes.length && MESES[notasMes[0][0]] + ', ★ ' + coma(notasMes[0][1]));
+        si(notasMes.length > 1, 'El mes más exigente', notasMes.length && MESES[notasMes[notasMes.length - 1][0]] + ', ★ ' + coma(notasMes[notasMes.length - 1][1]));
+        si(notasGenero.length > 1, 'El género que mejor puntuás', notasGenero.length && GENEROS[notasGenero[0][0]] + ', ★ ' + coma(notasGenero[0][1]));
+        si(notasGenero.length > 1, 'El que peor', notasGenero.length && GENEROS[notasGenero[notasGenero.length - 1][0]] + ', ★ ' + coma(notasGenero[notasGenero.length - 1][1]));
+        si(peliMasVista, 'La que más repetiste', peliMasVista && peliMasVista.t + ', ' + masVista[1] + ' veces');
+        si(anioMedio, 'Año promedio de lo que viste', anioMedio + ' (hace ' + (A - anioMedio) + ' años)');
+        si(vieja && vieja.y < A, 'De la más vieja a la más nueva', vieja && (A - vieja.y) + ' años de cine');
+        si(secuelas > 0, 'Secuelas y partes', nf.format(secuelas));
+        si(palabra && palabra[1] > 2, 'La palabra que más se repite en los títulos', palabra && '“' + palabra[0] + '”, ' + palabra[1] + ' veces');
+        si(largo && corto && largo !== corto, 'El título más largo', largo && largo.t);
+        si(largo && corto && largo !== corto, 'El más corto', corto && corto.t);
+        if (curiosos.childElementCount) partes.push(titulo('Datos curiosos'), curiosos);
         if (generos.length) {
           const lista = el('div', 'an-generos');
           for (const [g, n] of generos) {
