@@ -110,17 +110,17 @@
   /* Estantería de la portada: un exhibidor de videoclub visto de costado, con las pelis guardadas de lomo
      en tres estantes (las elige app.js de tu lista, distintas cada vez).
      Es un mueble en 3D de verdad: laterales, techo, fondo, tablas con profundidad y cada caja con su lomo,
-     su tapa y su parte de arriba. Entra girando y después acompaña al mouse (app.js mueve --ry, --rx y --luz).
+     su tapa y su parte de arriba. Está quieto, de frente; con el mouse solo se corre el brillo de las tapas (app.js mueve --luz).
      Al pasar el mouse por un lomo, esa caja sale del estante y gira para mostrar la tapa (app.js le pone la clase
      "afuera" en el acto y la deja afuera mientras el mouse siga sobre su lomo o su tapa). Los estantes no van
      llenos: quedan huecos, alguna caja recostada y un cartelito de "alquilada".
      Ojo: nada de overflow, opacity, filter ni clip-path en la cadena del 3D, porque lo aplastan. */
-  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 30px 10px 60px; }
+  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 40px; }
   .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .14); --hueco: calc(var(--alto) * .3); --fondo: calc(var(--alto) * .6); --prof: calc(var(--fondo) + 16px); --pared: 12px;
-    --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --ry: 30deg; --rx: -7deg; --luz: -.2;
+    --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --ry: 0deg; --rx: -5deg; --luz: -.2;
     position: relative; width: max-content; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--prof) / -2); transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega 1.2s cubic-bezier(.2, .8, .2, 1) backwards; }
-  @keyframes llega { from { transform: rotateX(0deg) rotateY(96deg); } }
+    transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes llega { from { transform: translateY(40px) rotateX(var(--rx)) rotateY(var(--ry)); } }
   .est-piso { position: absolute; left: -30%; right: -30%; bottom: -2px; height: calc(var(--prof) * 2.4); transform-origin: 50% 100%; transform: translateZ(calc(var(--prof) * .7)) rotateX(90deg); background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .55), transparent 68%); pointer-events: none; }
   /* El cartel de arriba: una tabla amarilla parada sobre el techo, con su canto y su parte de arriba. */
   .est-cartel { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 10px 6px; background: var(--mostaza); color: var(--azul); line-height: 1; transform-style: preserve-3d; transform: translateZ(calc(var(--prof) * -.42)); }
@@ -617,11 +617,10 @@
   .clip p { margin: 0; }
   .clip .cerrar { position: absolute; top: 4px; right: 4px; width: 20px; height: 18px; font-size: 12px; }
 
-  /* ---------- recuerdos: una foto vieja pegada con cinta en el salón, al lado de "Recién anotadas". La arma app.js con las fechas de Letterboxd. */
-  .con-recuerdo:has(> .recuerdo:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 0 clamp(28px, 3.4vw, 64px); align-items: start; }
-  .recuerdo { --giro: -2deg; position: relative; width: 252px; margin-top: 64px; padding: 10px 12px 12px; background: #fffdf4; color: #1b1b26; rotate: var(--giro);
-    box-shadow: 0 1px 0 #d9d3bf, 6px 8px 0 rgba(0, 0, 0, .28), 0 18px 40px rgba(0, 0, 0, .35); }
-  .recuerdo[hidden] { display: none; }
+  /* ---------- recuerdos: una foto vieja pegada con cinta, abajo a la derecha, flotando sobre la página. La arma app.js con las fechas de Letterboxd. */
+  .recuerdo { --giro: -2deg; position: fixed; z-index: 6; right: 26px; bottom: 26px; width: 252px; padding: 10px 12px 12px; background: #fffdf4; color: #1b1b26; rotate: var(--giro);
+    box-shadow: 0 1px 0 #d9d3bf, 6px 8px 0 rgba(0, 0, 0, .28), 0 18px 40px rgba(0, 0, 0, .35); animation: rc-cae .6s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+  @keyframes rc-cae { from { translate: 130% -40px; rotate: 16deg; } }
   .rc-cinta { position: absolute; left: 50%; top: -13px; width: 92px; height: 26px; translate: -50% 0; rotate: -3deg; background: rgba(255, 221, 64, .78); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); clip-path: polygon(0 0, 4% 18%, 0 36%, 4% 54%, 0 72%, 4% 100%, 96% 100%, 100% 82%, 96% 64%, 100% 46%, 96% 28%, 100% 0); }
   .rc-cab { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
   .rc-cab b { font: 400 20px/1 var(--cartel); text-transform: uppercase; letter-spacing: .03em; color: var(--azul); }
@@ -647,12 +646,11 @@
   .rc-otro:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--azul); }
   .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: rc-pasa .34s cubic-bezier(.2, .8, .3, 1) backwards; }
   @keyframes rc-pasa { from { opacity: 0; translate: 14px 0; } }
-  /* En pantallas angostas va debajo del estante, acostada: la foto a un costado y el texto al lado. */
-  @media (max-width: 900px) {
-    .con-recuerdo:has(> .recuerdo:not([hidden])) { display: block; }
-    .recuerdo { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 12px; align-items: start; width: auto; max-width: 460px; margin: 38px 6px 0; --giro: -1deg !important; }
-    .rc-cab, .rc-otro { grid-column: 1 / -1; }
-    .rc-texto { margin-top: 0; font-size: 14px; }
+  /* En el celu es más chica y queda arriba del botón de Random (y del clip, si está). */
+  @media (max-width: 700px) {
+    .recuerdo { right: 12px; bottom: 84px; width: 214px; padding: 8px 10px 10px; }
+    .clip:not([hidden]) ~ .recuerdo { bottom: 190px; }
+    .rc-texto { font-size: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .recuerdo, .recuerdo.cambia .rc-foto, .recuerdo.cambia .rc-texto { animation: none; } }
   .error { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 22px 24px 20px; max-width: 520px; background: var(--gris98); color: #000; font: 12px/1.5 var(--texto); }
@@ -1307,7 +1305,6 @@
         <button class="salon-ir" id="uv-anio" type="button" hidden></button>
       </div>
     </article>
-    <div class="con-recuerdo">
     <div class="estante" id="estante" hidden>
       <div class="estante-cab">
         <h2>Recién anotadas</h2>
@@ -1315,20 +1312,6 @@
         <button class="salon-ir" id="ver-lista" type="button"></button>
       </div>
       <div class="grilla" id="recien"></div>
-    </div>
-<aside class="recuerdo" id="recuerdo" aria-label="Recuerdos" hidden>
-  <i class="rc-cinta" aria-hidden="true"></i>
-  <div class="rc-cab"><b>Recuerdos</b><span id="rc-n"></span><button class="rc-x" type="button" id="rc-x" aria-label="Cerrar los recuerdos">×</button></div>
-  <a class="rc-foto" id="rc-foto" target="_blank" rel="noopener"><div class="poster" id="rc-poster"></div><b class="rc-sello" id="rc-sello" aria-hidden="true"></b></a>
-  <div class="rc-texto" aria-live="polite">
-    <p class="rc-ante" id="rc-ante"></p>
-    <p class="rc-titulo" id="rc-titulo"></p>
-    <p class="rc-mas" id="rc-mas"></p>
-    <p class="rc-cita" id="rc-cita" hidden></p>
-    <p class="rc-pie" id="rc-pie" hidden></p>
-  </div>
-  <button class="rc-otro" type="button" id="rc-otro" hidden>otro recuerdo ›</button>
-</aside>
     </div>
     <div class="estante cartelera" id="cartelera" hidden>
       <div class="estante-cab">
@@ -1505,6 +1488,20 @@
   <div><b>clip.exe</b><p id="clip-t"></p></div>
   <button class="cerrar" type="button" id="clip-x" aria-label="Cerrar">×</button>
 </div>
+
+<aside class="recuerdo" id="recuerdo" aria-label="Recuerdos" hidden>
+  <i class="rc-cinta" aria-hidden="true"></i>
+  <div class="rc-cab"><b>Recuerdos</b><span id="rc-n"></span><button class="rc-x" type="button" id="rc-x" aria-label="Cerrar los recuerdos">×</button></div>
+  <a class="rc-foto" id="rc-foto" target="_blank" rel="noopener"><div class="poster" id="rc-poster"></div><b class="rc-sello" id="rc-sello" aria-hidden="true"></b></a>
+  <div class="rc-texto" aria-live="polite">
+    <p class="rc-ante" id="rc-ante"></p>
+    <p class="rc-titulo" id="rc-titulo"></p>
+    <p class="rc-mas" id="rc-mas"></p>
+    <p class="rc-cita" id="rc-cita" hidden></p>
+    <p class="rc-pie" id="rc-pie" hidden></p>
+  </div>
+  <button class="rc-otro" type="button" id="rc-otro" hidden>otro recuerdo ›</button>
+</aside>
 
 
 <dialog id="dlg-anio" aria-labelledby="an-titulo">
