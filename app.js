@@ -23,6 +23,11 @@
     return e;
   };
   const azar = n => Math.floor(Math.random() * n);
+  // Las reseñas vienen con las marcas de Letterboxd (*cursiva*, **negrita**, _subrayado_): acá se muestran sin ellas.
+  {
+    const sinMarcas = s => s.replace(/(^|[^\w*_])([*_]{1,3})(\S(?:.*?\S)?)\2(?![\w*_])/g, '$1$3');
+    for (const grupo of [D.vistas, D.diario, D.festejos]) for (const p of grupo || []) if (p.x && /[*_]/.test(p.x)) p.x = sinMarcas(p.x);
+  }
   // Íconos pixelados del sprite que está al principio de la página.
   const SVG = 'http://www.w3.org/2000/svg';
   const ico = id => {
@@ -235,7 +240,17 @@
 
   // ---------- portada
   const nombre = D.nombre || D.usuario;
-  $('perfil').href = 'https://letterboxd.com/' + encodeURIComponent(D.usuario) + '/';
+  $('perfil').href = $('pie-perfil').href = 'https://letterboxd.com/' + encodeURIComponent(D.usuario) + '/';
+  // Los cartelitos del pie que son botón: cada uno hace lo que dice.
+  {
+    const hace = {
+      random: () => $('random-hero').click(),
+      noche: () => $('noche').click(),
+      bizarro: () => $('sorpresa-bizarra').click(),
+      arriba: () => scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }),
+    };
+    for (const b of document.querySelectorAll('.blinkie[data-hace]')) b.addEventListener('click', () => hace[b.dataset.hace]());
+  }
   // Marca de la casa: logo, contador como los de visitas, la hora de Buenos Aires y la marquesina.
   const apodo = norm(nombre).replace(/[^a-z0-9]+/g, '') || 'nano';
   {
@@ -245,6 +260,16 @@
     if (n.getComputedTextLength() > 240) { n.setAttribute('textLength', '240'); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   }
   $('logo').addEventListener('click', e => { e.preventDefault(); son('timbre'); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }); });
+  // Ajustes: el menú de arriba con lo que se toca de vez en cuando. Se cierra al tocar afuera o con Escape.
+  {
+    const boton = $('ajustes'), panel = $('aj-panel');
+    const abrir = si => { panel.hidden = !si; boton.setAttribute('aria-expanded', si); };
+    boton.addEventListener('click', () => abrir(panel.hidden));
+    document.addEventListener('pointerdown', e => { if (!panel.hidden && !$('aj').contains(e.target)) abrir(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { abrir(false); boton.focus(); } });
+    // La ayuda y los recuerdos abren otra cosa: el menú se guarda. Noche, sonido y adornos se pueden ir probando.
+    for (const id of ['abrir-ayuda', 'recuerdos']) $(id).addEventListener('click', () => abrir(false));
+  }
   // Modo noche: el botón de la luna pasa por auto (de 20 a 7 se pone sola), siempre y nunca.
   // Cómo arranca la página lo decide tema.js, que se carga antes que todo.
   {
@@ -314,7 +339,16 @@
     const totalVistas = D.totales.vistas ?? D.vistas.length;
     const porVer = el('b', '', '0'), vistas = el('b', '', '0');
     const r = $('resumen');
-    r.append(porVer, ' esperando turno · ', vistas, ' ya vistas');
+    // Los dos números son botones: abren la colección en "por ver" o en "vistas" y te llevan ahí.
+    const irA = (cual, titulo, ...nodos) => {
+      const b = el('button', 'resumen-ir');
+      b.type = 'button';
+      b.title = titulo;
+      b.append(...nodos);
+      b.addEventListener('click', () => { abrirArchivo(cual); barra.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); });
+      return b;
+    };
+    r.append(irA('watchlist', 'Abrir las que tenés por ver', porVer, ' esperando turno'), ' · ', irA('vistas', 'Abrir las que ya viste', vistas, ' ya vistas'));
     const conNota = D.vistas.filter(p => p.r);
     if (D.export && conNota.length) {
       const prom = conNota.reduce((a, p) => a + p.r, 0) / conNota.length;
@@ -483,6 +517,26 @@
       return a;
     }
     if (!elegidas.length) $('escena').hidden = true;
+    // En celu y tablet el mueble no entra: en su lugar va una fila de cintas de frente, que se desliza con el dedo.
+    {
+      const unas = elegidas.slice(0, 6);
+      if (esperan) unas.sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : 0);
+      for (const p of unas) {
+        const a = el('a', 'cs-caja');
+        a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
+        const desde = esperan && /^\d{4}-/.test(p.a || '') ? p.a.slice(0, 4) : '';
+        a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + (desde ? ', en tu lista desde ' + desde : ''));
+        a.style.setProperty('--giro', ((semilla(p.t) % 5) - 2) * 0.6 + 'deg');
+        const caja = el('div', 'poster'), faja = el('span', 'cs-faja');
+        llenarPoster(caja, p, 140, 210);
+        faja.append(el('b', '', 'VHS'), el('span', '', desde ? 'desde ' + desde : 'alquiler'));
+        faja.setAttribute('aria-hidden', 'true');
+        a.append(caja, faja);
+        $('cintas-fila').append(a);
+      }
+      $('cintas-cab').textContent = (esperan ? 'las que más esperan en tu lista' : 'de tu lista') + ' →';
+      $('cintas').hidden = !unas.length;
+    }
     // Qué caja está afuera: sale en el acto al tocar su lomo y queda afuera mientras sigas sobre el lomo
     // o sobre su tapa. Al pasar a un hueco o salir del mueble, se guarda.
     {
@@ -879,9 +933,22 @@
   const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
   const limitar = (x, a, b) => Math.max(a, Math.min(b, x));
 
-  for (const [id, m] of [['sorpresa-buena', 'buenas'], ['sorpresa-bizarra', 'bizarras'], ['sorpresa-estrenos', 'estrenos']]) {
-    $(id).hidden = !(SORPRESAS[m] || []).length;
-    $(id).addEventListener('click', () => preparar(m));
+  // En la portada van dos stickers fuertes: el especial del momento (si hay uno) y Sorprendeme. Los otros modos
+  // quedan en un renglón tranquilo debajo: siguen a un clic, pero no le pelean al Random.
+  {
+    const fuertes = FIESTA ? ['sorpresa-buena'] : ['sorpresa-buena', 'sorpresa-bizarra'], tambien = $('tambien');
+    for (const [id, m, nombre] of [['sorpresa-buena', 'buenas', 'sorprendeme'], ['sorpresa-bizarra', 'bizarras', 'algo bizarro'], ['sorpresa-estrenos', 'estrenos', 'estrenos']]) {
+      const hay = (SORPRESAS[m] || []).length > 0, fuerte = fuertes.includes(id);
+      $(id).hidden = !hay || !fuerte;
+      $(id).addEventListener('click', () => preparar(m));
+      if (!hay || fuerte) continue;
+      const b = el('button', 'salon-ir', nombre);
+      b.type = 'button';
+      b.addEventListener('click', () => { son('ticket'); preparar(m); });
+      if (!tambien.hidden) tambien.append(' · ');
+      tambien.append(b);
+      tambien.hidden = false;
+    }
   }
 
   function dibujarChips() {
@@ -1020,6 +1087,14 @@
   }
 
   // Deja escritos los datos de la película (quedan ocultos hasta que la cinta frena).
+  // Las sinopsis vienen en un archivo aparte (sinopsis.js) que carga después de la página, para que arranque más rápido.
+  // Si todavía no llegó cuando sale una película, se pone sola apenas llega.
+  function ponerSinopsis() {
+    const p = elegida, o = !p ? '' : p.o || (window.LB_SINOPSIS || {})[p.id ? 'i' + p.id : 's' + p.s] || '';
+    $('r-sinopsis').textContent = o;
+    $('r-sinopsis').hidden = !o;
+  }
+  if (!window.LB_SINOPSIS && $('sinopsis-js')) $('sinopsis-js').addEventListener('load', () => { if ($('r-sinopsis').hidden && $('dlg-random').open) ponerSinopsis(); });
   function anunciar(p) {
     elegida = p;
     $('r-titulo').textContent = p.t;
@@ -1044,8 +1119,8 @@
     const mios = sitios.filter(n => MIAS.has(PLATS.indexOf(n))), ajenos = sitios.filter(n => !MIAS.has(PLATS.indexOf(n)));
     rotular(donde, 'tv', mios.length ? 'La tenés en ' + enumerar(mios) + '.' + (ajenos.length ? ' También está en ' + enumerar(ajenos) + '.' : '')
       : sitios.length ? 'Está en ' + enumerar(sitios) + '.' + (MIAS.size ? ' En las tuyas no.' : '') : 'No la encontré en ninguna plataforma.');
-    $('r-sinopsis').textContent = p.o || '';
-    $('r-sinopsis').hidden = !p.o;
+    ponerSinopsis();
+    $('r-sinopsis').classList.remove('entera');   // cada peli arranca con la sinopsis recortada; se abre al tocarla
     const total = VISTAS.watchlist.datos.length;
     const soloGenero = genero.value && !decada.value && !buscar.value.trim() && !duracion.value && !plats.size;
     const salio = /^\d{4}-\d{2}/.test(p.f || '') ? 'Se estrenó en ' + MESES[+p.f.slice(5, 7) - 1] + '. ' : 'Salió hace poco. ';
@@ -1060,6 +1135,8 @@
       : soloGenero ? 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' de ' + GENEROS[genero.value].toLowerCase() + ' que tenés pendientes.'
       : 'Frenó ahí, entre las ' + nf.format(pozoTotal) + ' que filtraste.';
   }
+  $('r-sinopsis').title = 'Tocá para leerla entera';
+  $('r-sinopsis').addEventListener('click', e => e.currentTarget.classList.toggle('entera'));
   function aterrizar() {
     frenar();
     pos = Math.round(pos);
@@ -1219,8 +1296,7 @@
     invitar();
   }
 
-  // ---------- El especial de la fiesta que toca: la banda de arriba, el sticker de la portada y el aviso
-  const avisoFiesta = () => { const a = guardado.leer('fiesta', {}); return FIESTA && a.temporada === FIESTA.temporada ? a : {}; };
+  // ---------- El especial de la fiesta que toca: la banda de arriba y el sticker de la portada
   function pintarFiesta() {
     const es = modo === 'fiesta' && !!FIESTA;
     $('r-banda').hidden = !es;
@@ -1239,7 +1315,6 @@
       b.addEventListener('click', () => { fiestaDe = de; preparar(); });
       return b;
     }));
-    $('r-mudo').textContent = avisoFiesta().mudo ? 'Avisos apagados. Volver a prenderlos' : 'No avisarme más';
   }
   // Mientras el especial está abierto nieva (o caen calabazas, o suben corazones: lo que toque).
   // La nieve: copos redondos de distinto tamaño. Los de cerca son grandes, borrosos y caen rápido; los de
@@ -1297,22 +1372,9 @@
     st.replaceChildren(ico(FIESTA.icono), 'Especial ' + FIESTA.nombre, el('small', '', cuentaFiesta().toLowerCase() + ' · ' + nf.format(POZO_FIESTA.length) + ' pelis'));
     st.hidden = false;
     st.addEventListener('click', abrirFiesta);
-    $('r-mudo').addEventListener('click', () => {
-      guardado.poner('fiesta', { ...avisoFiesta(), temporada: FIESTA.temporada, mudo: !avisoFiesta().mudo });
-      pintarFiesta();
-    });
-    // Se abre sola la primera vez de cada día mientras dure la fiesta, salvo que la hayas apagado.
-    const hoy = HOY.toLocaleDateString('sv'), aviso = avisoFiesta();
-    if (PEDIDA || (!aviso.mudo && aviso.visto !== hoy)) {
-      // Si justo hay un festejo abierto, espera a que lo cierres. Si después abrís otra cosa, queda para la próxima.
-      const abrirSola = esperar => {
-        const otra = document.querySelector('dialog[open]');
-        if (otra) { if (esperar) otra.addEventListener('close', () => setTimeout(abrirSola, 450), { once: true }); return; }
-        guardado.poner('fiesta', { ...avisoFiesta(), temporada: FIESTA.temporada, visto: hoy });
-        abrirFiesta();
-      };
-      setTimeout(() => abrirSola(true), 950);
-    }
+    // El especial no se abre solo: tapaba la portada todos los días. Se entra por el sticker o la banda de arriba.
+    // Con ?fiesta=<id> en la dirección sí se abre de entrada, para probarlo.
+    if (PEDIDA) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrirFiesta(); }, 950);
   }
 
   // ---------- adornos de fiesta: mientras dura el especial, toda la página se disfraza, bien 2001
@@ -1375,7 +1437,13 @@
       bailarin.addEventListener('click', () => son('fiesta', FIESTA.id));   // tocalo y canta
       document.querySelector('.estante-cab').append(bailarin);
       for (const sigue of [document.querySelector('.barra'), document.querySelector('footer')]) sigue.before(mudo(el('div', 'f-cenefa')));
-      document.querySelector('.blinkies').prepend(...[FIESTA.nombre, anuncio, FIESTA.frases[0]].map(t => el('span', 'blinkie b-f', t)));
+      // El primero abre el especial; los otros dos son calcomanías.
+      document.querySelector('.blinkies').prepend(...[FIESTA.nombre, anuncio, FIESTA.frases[0]].map((t, i) => {
+        const b = el(i ? 'span' : 'button', 'blinkie b-f', t);
+        if (i) b.setAttribute('aria-hidden', 'true');
+        else { b.type = 'button'; b.title = 'Abrir el especial'; b.addEventListener('click', abrirFiesta); }
+        return b;
+      }));
       // 5. Íconos sueltos que titilan en los bordes de la portada y del salón.
       for (const caja of [hero, $('salon')]) {
         for (let i = 0; i < 12; i++) {
@@ -1389,8 +1457,9 @@
         const cielo = mudo(el('div', 'f-cielo'));
         cuerpo.append(cielo);
         const [forma, cuantos, sube] = FIESTA.efecto, nieve = forma === 'nieve';
-        const total = Math.round(cuantos * Math.min(1, 0.3 + innerWidth / 2400) * 0.8);
-        if (nieve) nevar(cielo, Math.min(260, Math.max(40, Math.round(innerWidth * innerHeight / 8500))), '106vh');   // según el tamaño de la pantalla
+        // Poca cantidad: es un fondo, no tiene que competir con la página (ni gastar batería en el celu).
+        const total = Math.round(cuantos * Math.min(1, 0.3 + innerWidth / 2400) * 0.4);
+        if (nieve) nevar(cielo, Math.min(110, Math.max(22, Math.round(innerWidth * innerHeight / 20000))), '106vh');   // según el tamaño de la pantalla
         for (let i = 0; !nieve && i < total; i++) {
           const s = figura('', 0), lado = 12 + azar(14);
           s.style.cssText = 'width:' + lado + 'px;height:' + lado + 'px;opacity:' + (0.35 + Math.random() * 0.5).toFixed(2) + ';color:' + colores[azar(colores.length)];
@@ -1925,8 +1994,10 @@
         caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
       };
       const marcar = () => guardado.poner('recuerdo', hoy);
+      let sola = false;   // salió sin que la pidas: en ese caso también se va sola
       const mostrar = () => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); son('recuerdo'); };
-      const cerrar = () => { caja.hidden = true; boton.setAttribute('aria-expanded', 'false'); marcar(); };
+      const cerrar = () => { caja.hidden = true; sola = false; boton.setAttribute('aria-expanded', 'false'); marcar(); };
+      caja.addEventListener('click', () => { sola = false; });   // si la tocás, se queda hasta que la cierres
       rotular(boton, 'calendario', 'recuerdos: ' + recuerdos.length);
       boton.title = 'Lo que pasó un día como hoy';
       boton.setAttribute('aria-expanded', 'false');
@@ -1936,13 +2007,27 @@
       $('rc-otro').addEventListener('click', () => { n = (n + 1) % recuerdos.length; pintar(); son('foto', n); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caja.hidden && !document.querySelector('dialog[open]')) cerrar(); });
       if (/[?&]recuerdo\b/.test(location.search) || guardado.leer('recuerdo', '') !== hoy) {
-        // Espera a que termine la entrada de la página y a que no haya ninguna ventana abierta.
-        const salir = () => {
-          if (document.querySelector('dialog[open]')) { setTimeout(salir, 1500); return; }
-          mostrar();
-          setTimeout(() => { if (!caja.hidden) marcar(); }, 4000);
+        // Espera a que termine la entrada de la página. De a una cosa por visita: si hay una ventana abierta
+        // (un festejo, el Random), el recuerdo queda para la próxima vez que entres.
+        // No te sigue por la página: a los 12 segundos se guarda sola, y también si bajás. Queda en el botón de arriba.
+        const irse = () => {
+          if (!sola || caja.hidden) return;
+          if (caja.matches(':hover, :focus-within')) { setTimeout(irse, 4000); return; }
+          cerrar();
         };
-        setTimeout(salir, 2900);
+        const alBajar = () => {
+          if (scrollY < innerHeight * 0.5) return;
+          removeEventListener('scroll', alBajar);
+          irse();
+        };
+        setTimeout(() => {
+          if (document.querySelector('dialog[open]')) return;
+          mostrar();
+          sola = true;
+          setTimeout(() => { if (!caja.hidden) marcar(); }, 4000);
+          setTimeout(irse, 12000);
+          addEventListener('scroll', alBajar, { passive: true });
+        }, 2900);
       }
     }
   }
@@ -2133,7 +2218,31 @@
   // En el celular el Random flotante se guarda mientras el ticket grande está en pantalla.
   {
     const ticket = $('random-hero');
-    const verTicket = () => { const r = ticket.getBoundingClientRect(); document.body.classList.toggle('ticket-a-la-vista', r.bottom > 0 && r.top < innerHeight); };
+    let yAntes = scrollY;
+    const verTicket = () => {
+      const r = ticket.getBoundingClientRect();
+      document.body.classList.toggle('ticket-a-la-vista', r.bottom > 0 && r.top < innerHeight);
+      // "bajando": el Random flotante se achica al ícono mientras bajás y vuelve entero cuando subís.
+      if (Math.abs(scrollY - yAntes) > 8) { document.body.classList.toggle('bajando', scrollY > yAntes && scrollY > 200); yAntes = scrollY; }
+      // Con la colección abierta y ya lejos del principio, aparece la flecha para volver arriba.
+      $('ir-arriba').hidden = archivoCerrado() || principal.getBoundingClientRect().top > -500;
+      // En el celu los filtros abiertos se guardan solos cuando seguís bajando: pegados arriba tapaban media pantalla.
+      if (barra.classList.contains('abierta') && celu.matches && Math.abs(scrollY - yFiltros) > 320) cerrarFiltros();
+    };
+    // Lo que no está en pantalla no se mueve: cada bloque pausa sus animaciones cuando sale de la vista.
+    if ('IntersectionObserver' in window) {
+      const vigia = new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('fuera', !e.isIntersecting); }, { rootMargin: '80px' });
+      for (const n of document.querySelectorAll('.hero, #salon, .barra, footer, .f-cenefa')) vigia.observe(n);
+    }
+    const principal = document.querySelector('main'), celu = matchMedia('(max-width: 700px)');
+    let yFiltros = 0;
+    const cerrarFiltros = () => { barra.classList.remove('abierta'); $('ver-filtros').setAttribute('aria-expanded', 'false'); };
+    $('ver-filtros').addEventListener('click', () => { yFiltros = scrollY; });
+    $('ir-arriba').addEventListener('click', () => scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }));
+    // Cuánto sube la barra al pegarse en el celu: justo el alto de las pestañas, para que quede solo el buscador.
+    const medirBarra = () => { if (!archivoCerrado()) barra.style.setProperty('--sube', Math.max(0, Math.round(buscar.getBoundingClientRect().top - barra.getBoundingClientRect().top - 8)) + 'px'); };
+    addEventListener('resize', medirBarra);
+    new MutationObserver(medirBarra).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     addEventListener('scroll', verTicket, { passive: true });
     addEventListener('resize', verTicket);
     verTicket();
