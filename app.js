@@ -753,7 +753,7 @@
     if (alDia(D.watchlist.length, D.totales.watchlist) && alDia(D.vistas.length, D.totales.vistas)) {
       pie.append(el('span', 'ok', '✓ '), 'Igual que en Letterboxd' + (fecha ? ' al ' + fecha : '') + '.');
     } else {
-      pie.append(el('span', 'mal', 'Letterboxd tiene películas que acá todavía no están. '), 'Entran solas a las 19, o ya mismo si abrís Actualizar.bat.');
+      pie.append(el('span', 'mal', 'Letterboxd tiene películas que acá todavía no están. '), 'Entran solas en un rato (se revisa cada media hora), o ya mismo si abrís Actualizar.bat.');
     }
     pie.append(' Pósters y datos de Letterboxd.');
     const usaTmdb = D.watchlist.some(p => p.tp) || Object.values(D.posters).some(v => typeof v === 'string');
