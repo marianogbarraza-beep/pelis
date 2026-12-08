@@ -559,26 +559,20 @@
       });
       cuerpo.addEventListener('pointerleave', () => { clearTimeout(guardar); sacar(null); });
     }
-    // El mueble gira un poco para mirar hacia donde está el mouse; al salir de la portada vuelve a su pose.
+    // El mueble queda quieto, de frente; con el mouse solo se corre el brillo de las tapas.
     if (elegidas.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const mueble = $('abanico'), escena = $('escena'), hero = document.querySelector('.hero');
-      const entre = (v, a, b) => Math.max(a, Math.min(b, v));
       let pendiente = 0;
       hero.addEventListener('pointermove', e => {
-        // Con el mouse sobre el mueble, el mueble se queda quieto: si no, las cajas se corren de abajo del puntero.
-        if (pendiente || escena.contains(e.target)) return;
+        if (pendiente) return;
         pendiente = requestAnimationFrame(() => {
           pendiente = 0;
           const c = escena.getBoundingClientRect();
           if (!c.width) return;
-          const dx = entre((e.clientX - (c.left + c.width / 2)) / (innerWidth * 0.5), -1, 1);
-          const dy = entre((e.clientY - (c.top + c.height / 2)) / (innerHeight * 0.5), -1, 1);
-          mueble.style.setProperty('--ry', (30 + dx * 13).toFixed(1) + 'deg');   // siempre de costado, un poco más o un poco menos
-          mueble.style.setProperty('--rx', (-7 - dy * 5).toFixed(1) + 'deg');
-          mueble.style.setProperty('--luz', dx.toFixed(2));
+          mueble.style.setProperty('--luz', Math.max(-1, Math.min(1, (e.clientX - (c.left + c.width / 2)) / (innerWidth * 0.5))).toFixed(2));
         });
       });
-      hero.addEventListener('pointerleave', () => { for (const v of ['--ry', '--rx', '--luz']) mueble.style.removeProperty(v); });
+      hero.addEventListener('pointerleave', () => mueble.style.removeProperty('--luz'));
     }
   }
 
@@ -2016,20 +2010,41 @@
         caja.classList.remove('cambia'); void caja.offsetWidth; caja.classList.add('cambia');
       };
       const marcar = () => guardado.poner('recuerdo', hoy);
-      // La polaroid vive en el salón, al lado de "Recién anotadas": no flota ni tapa nada. Si la cerrás, por hoy no vuelve
-      // (queda en ajustes). Al aparecer o irse cambia el ancho del estante, así que se vuelve a contar cuántas tapas entran.
-      const mostrar = pedida => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); if (pedida) { pintarEstante(); son('recuerdo'); caja.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' }); } };
-      const cerrar = () => { caja.hidden = true; boton.setAttribute('aria-expanded', 'false'); marcar(); pintarEstante(); };
+      // La polaroid es un pop up: flota abajo a la derecha, sobre la página.
+      let sola = false;   // salió sin que la pidas: en ese caso también se va sola
+      const mostrar = () => { n = 0; pintar(); caja.classList.remove('cambia'); caja.hidden = false; boton.setAttribute('aria-expanded', 'true'); son('recuerdo'); };
+      const cerrar = () => { caja.hidden = true; sola = false; boton.setAttribute('aria-expanded', 'false'); marcar(); };
+      caja.addEventListener('click', () => { sola = false; });   // si la tocás, se queda hasta que la cierres
       rotular(boton, 'calendario', 'recuerdos: ' + recuerdos.length);
       boton.title = 'Lo que pasó un día como hoy';
       boton.setAttribute('aria-expanded', 'false');
       boton.hidden = false;
-      boton.addEventListener('click', () => { if (caja.hidden) mostrar(true); else cerrar(); });
+      boton.addEventListener('click', () => { if (caja.hidden) mostrar(); else cerrar(); });
       $('rc-x').addEventListener('click', cerrar);
       $('rc-otro').addEventListener('click', () => { n = (n + 1) % recuerdos.length; pintar(); son('foto', n); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !caja.hidden && !document.querySelector('dialog[open]')) cerrar(); });
       if (/[?&]recuerdo\b/.test(location.search) || guardado.leer('recuerdo', '') !== hoy) {
-        // Mientras no la cierres hoy, está en su lugar del salón cada vez que entrás. El estante se arma después, ya con ella puesta.
-        mostrar(false);
+        // Espera a que termine la entrada de la página. De a una cosa por visita: si hay una ventana abierta
+        // (un festejo, el Random), el recuerdo queda para la próxima vez que entres.
+        // No te sigue por la página: a los 12 segundos se guarda sola, y también si bajás. Queda en el botón de ajustes.
+        const irse = () => {
+          if (!sola || caja.hidden) return;
+          if (caja.matches(':hover, :focus-within')) { setTimeout(irse, 4000); return; }
+          cerrar();
+        };
+        const alBajar = () => {
+          if (scrollY < innerHeight * 0.5) return;
+          removeEventListener('scroll', alBajar);
+          irse();
+        };
+        setTimeout(() => {
+          if (document.querySelector('dialog[open]')) return;
+          mostrar();
+          sola = true;
+          setTimeout(() => { if (!caja.hidden) marcar(); }, 4000);
+          setTimeout(irse, 12000);
+          addEventListener('scroll', alBajar, { passive: true });
+        }, 2900);
       }
     }
   }
