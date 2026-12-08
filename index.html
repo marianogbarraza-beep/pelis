@@ -833,6 +833,20 @@
   .ct-entradas:hover, .ct-entradas:focus-visible { translate: -1px -1px; box-shadow: 4px 4px 0 var(--tomate); }
   .ct-entradas:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--tomate); }
   .ct-entradas .ico { margin-right: .4em; }
+  button.ct-entradas { border: 0; cursor: pointer; }
+  button.ct-entradas::after { content: ""; margin-left: .55em; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+  /* El cartelito de entradas: los cines de Capital que ya tienen la película. Sale pegado al botón (lo ubica app.js).
+     Es de pared azul: igual de día y de noche. */
+  .ct-cines { position: fixed; inset: auto; margin: 0; width: min(280px, calc(100vw - 16px)); padding: 9px 0 0; border: 2px solid var(--mostaza); background: var(--azul); color: var(--papel); box-shadow: 5px 5px 0 var(--tomate); overflow: visible; }
+  .ct-cines-t { margin: 0 12px 8px; font: 12px/1.3 var(--mono); color: var(--cielo); }
+  .ct-cine { display: block; padding: 8px 12px 9px; border-top: 1px dashed rgba(255, 255, 255, .28); color: var(--papel); text-decoration: none; }
+  .ct-cine b { display: block; font: 700 13px/1.3 var(--texto); color: #fff; }
+  .ct-cine b::after { content: " →"; color: var(--mostaza); }
+  .ct-cine span { display: block; margin-top: 2px; font: 12px/1.3 var(--texto); color: var(--cielo); }
+  .ct-cine.aparte b { font-weight: 400; }
+  .ct-cine:hover, .ct-cine:focus-visible { outline: 0; background: var(--mostaza); }
+  .ct-cine:hover :is(b, span), .ct-cine:focus-visible :is(b, span) { color: var(--tinta); }
+  .ct-cine:hover b::after, .ct-cine:focus-visible b::after { color: var(--tinta); }
   /* Los reestrenos se distinguen por la etiqueta rosa sobre el póster; el título y los botones son iguales a los de un estreno. */
   .ct-luego { margin-top: 36px; }
   /* La semana que viene va más chica: es un adelanto, y con dos o tres pelis no deja media pantalla vacía. */
