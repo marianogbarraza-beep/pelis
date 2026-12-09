@@ -2417,9 +2417,11 @@
       $('ct-dia').replaceChildren(el('b', '', String(+una.jueves.slice(8))), MESES[+una.jueves.slice(5, 7) - 1].slice(0, 3));
       $('ct-nota').textContent = 'en los cines de argentina · jueves ' + largo(una.jueves);
       $('ct-fila').replaceChildren(...una.pelis.map((p, n) => cartel(p, n, una.jueves)));
+      $('ct-fila').style.setProperty('--n', una.pelis.length);   // el mueble se achica a las películas que hay
       if (otra) {
         $('ct-luego-t').replaceChildren('y el jueves ', el('b', '', largo(otra.jueves)), ' llega' + (otra.pelis.length > 1 ? 'n' : ''));
         $('ct-fila-2').replaceChildren(...otra.pelis.map((p, n) => cartel(p, n, otra.jueves)));
+        $('ct-fila-2').style.setProperty('--n', otra.pelis.length);
         $('ct-luego').hidden = false;
       }
       const fuente = el('a', '', 'Cines Argentinos');
