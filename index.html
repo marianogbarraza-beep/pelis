@@ -748,12 +748,20 @@
     clip-path: polygon(100% 50%, 88.6% 60.4%, 93.3% 75%, 78.3% 78.3%, 75% 93.3%, 60.4% 88.6%, 50% 100%, 39.6% 88.6%, 25% 93.3%, 21.7% 78.3%, 6.7% 75%, 11.4% 60.4%, 0 50%, 11.4% 39.6%, 6.7% 25%, 21.7% 21.7%, 25% 6.7%, 39.6% 11.4%, 50% 0, 60.4% 11.4%, 75% 6.7%, 78.3% 21.7%, 93.3% 25%, 88.6% 39.6%);
     animation: late 1.6s ease-in-out infinite alternate; }
   @keyframes late { to { scale: 1.12; rotate: 3deg; } }
+  /* Cada fila del salón es un mueble como el de la portada: paredes azules, fondo oscuro y las cajas paradas sobre una
+     tabla amarilla que va de pared a pared. Adentro el texto es claro siempre, también de día (el mueble no cambia).
+     --medio es la mitad del hueco entre cajas: cada caja trae su tramo de tabla y los tramos se tocan justo. */
+  .estante .grilla { --medio: 11px; --pared: 12px; --tabla: 14px; --gris: #b6c3f6; --tx: var(--papel); --enlace: var(--cielo); --realce: var(--mostaza); --estrella: var(--mostaza); --sala: #050c3a;
+    column-gap: calc(var(--medio) * 2); padding: 28px var(--medio) 18px; border: solid #1b4be0; border-width: var(--pared) var(--pared) 8px; color: var(--tx); overflow-x: clip;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .15)), var(--estante-fondo); box-shadow: inset 0 12px 12px -8px rgba(0, 0, 0, .7), 0 16px 18px -12px var(--sombra-estante); }
   .estante .tarjeta { position: relative; animation: none; }
-  .estante .tarjeta::after { content: ""; position: absolute; left: -9px; right: -9px; top: 0; height: 0; padding-top: 166.667%; box-sizing: content-box; border-bottom: 12px solid #ece8da; box-shadow: 0 4px 0 #a9a594, 0 20px 16px -8px var(--sombra-estante); pointer-events: none; }
+  .estante .tarjeta::after { content: ""; position: absolute; left: calc(var(--medio) * -1); right: calc(var(--medio) * -1); top: 0; height: 0; padding-top: 166.667%; box-sizing: content-box; border-bottom: var(--tabla) solid var(--mostaza); box-shadow: 0 3px 0 #b98e00, 0 20px 14px -8px rgba(0, 0, 0, .6); pointer-events: none; }
+  /* La última caja lleva la tabla hasta la pared de la derecha; lo que sobra lo recorta el mueble. */
+  .estante .grilla > .tarjeta:last-child::after, .estante .grilla > :last-child > .tarjeta::after { right: -200vw; }
   .estante .tarjeta .poster { animation: cae .6s var(--rebote) calc(.35s + var(--i) * 45ms) backwards; }
   @keyframes cae { from { opacity: 0; transform: translateY(-46px) rotate(var(--giro)); } }
   .estante .tarjeta:hover .poster, .estante .tarjeta:focus-visible .poster { transform: translateY(-16px) rotate(var(--giro)); }
-  .estante .tarjeta .titulo { margin-top: 28px; }
+  .estante .tarjeta .titulo { margin-top: 30px; }
   /* La cartelera: lo que se estrena el jueves en los cines de Argentina (lo trae actualizar.py). */
   .cartelera .estante-cab h2 { background: var(--tomate); color: #fff; box-shadow: 4px 4px 0 var(--mostaza); rotate: 1deg; }
   .ct-dia { align-content: center; background: var(--mostaza); color: var(--azul); font-size: 12px; line-height: 1; text-align: center; rotate: -8deg; }
@@ -785,10 +793,11 @@
   .ct-luego { margin-top: 36px; }
   /* La semana que viene va más chica: es un adelanto, y con dos o tres pelis no deja media pantalla vacía. */
   /* Los estrenos van más chicos que "Recién anotadas": lo tuyo manda, la cartelera acompaña. Y la semana que viene, más chica todavía. */
-  .cartelera .grilla { grid-template-columns: repeat(auto-fill, minmax(128px, 148px)); gap: 24px 18px; }
-  .cartelera .tarjeta .titulo { font-size: 13px; margin-top: 24px; }
-  .ct-luego .grilla { grid-template-columns: repeat(auto-fill, minmax(100px, 112px)); gap: 22px 16px; }
-  .ct-luego .tarjeta .titulo { font-size: 13px; margin-top: 22px; }
+  /* Con pocas películas el mueble se achica a lo que ocupan (--n, que pone app.js): no queda medio estante vacío. */
+  .cartelera .grilla { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); row-gap: 24px; max-width: calc(var(--n, 99) * (140px + var(--medio) * 2) + var(--pared) * 2); }
+  .cartelera .tarjeta .titulo { font-size: 13px; margin-top: 26px; }
+  .ct-luego .grilla { --medio: 9px; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); row-gap: 22px; max-width: calc(var(--n, 99) * (108px + var(--medio) * 2) + var(--pared) * 2); }
+  .ct-luego .tarjeta .titulo { font-size: 13px; margin-top: 24px; }
   .ct-luego .ct-botones { gap: 7px 8px; }
   .ct-luego > .salon-r { margin-bottom: 20px; font-size: 14px; color: var(--tx); }
   .ct-luego > .salon-r b { color: var(--realce); }
@@ -877,7 +886,6 @@
   html.noche .salon::before { background-image: radial-gradient(circle at 14px 0, #d9ad00 12.5px, #a88500 13px 14px, transparent 14.5px); }
   html.noche .ticket { filter: drop-shadow(7px 7px 0 var(--tomate)) drop-shadow(0 0 16px rgba(255, 204, 0, .35)); }
   html.noche body.archivo-cerrado .pestanas button, html.noche body.archivo-cerrado .pestanas button[aria-selected="true"] { background: #dcd8c8; }
-  html.noche .estante .tarjeta::after { border-bottom-color: #cfcbbb; }
   html.noche .cinta, html.noche .final { background: #01030f; }
 
   /* ---------- Adornos de fiesta: los pone app.js (ADORNOS) cuando hay un especial en curso. Colores en --f-*. */
@@ -1020,11 +1028,12 @@
     #uv-diario, #ver-lista, #uv-anio, .resumen .an-abrir, .resumen-ir, .tambien .salon-ir { padding: 13px 0; margin: -13px 0; }
     #uv-anio { margin-top: -5px; }
     /* Estrenos en el celu: una sola fila que se desliza de costado (eran tres pantallas), con los botones a lo ancho y tamaño de dedo. */
-    .cartelera .grilla, .ct-luego .grilla { display: flex; gap: 18px; overflow-x: auto; margin: 0 -14px; padding: 18px 14px 12px; scroll-snap-type: x proximity; scroll-padding-left: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .estante.cartelera .grilla { --medio: 9px; display: flex; overflow-x: auto; padding: 22px var(--medio) 14px; max-width: calc(var(--n, 99) * (122px + var(--medio) * 2) + var(--pared) * 2); scroll-snap-type: x proximity; scroll-padding-left: var(--medio); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .estante.cartelera .ct-luego .grilla { max-width: calc(var(--n, 99) * (118px + var(--medio) * 2) + var(--pared) * 2); }
     .cartelera .grilla::-webkit-scrollbar { display: none; }
-    .cartelera .ct-celda { flex: 0 0 150px; scroll-snap-align: start; }
-    .ct-luego .ct-celda { flex-basis: 132px; }
-    .estante-cab + .grilla { margin-top: -18px; }
+    .cartelera .grilla > :last-child > .tarjeta::after { right: calc(var(--medio) * -1); }   /* acá la fila se desliza: la tabla termina con la última caja */
+    .cartelera .ct-celda { flex: 0 0 122px; scroll-snap-align: start; }   /* entran dos y asoma la tercera: se nota que la fila sigue */
+    .ct-luego .ct-celda { flex-basis: 118px; }
     .cartelera .tarjeta .titulo, .ct-luego .tarjeta .titulo { font-size: 14px; }
     .ct-botones { flex-direction: column; align-items: stretch; gap: 8px; }
     .ct-entradas, .ct-trailer { min-height: 44px; justify-content: center; padding: 0 8px; font-size: 13px; }
@@ -1101,8 +1110,8 @@
     .estante { margin-top: 40px; }
     .estante-cab h2 { font-size: 24px; }
     .nuevo { width: 54px; height: 54px; font-size: 13px; margin: -12px 0 -12px -6px; }
-    .estante .grilla { row-gap: 22px; }
-    .estante .tarjeta::after { left: -5px; right: -5px; border-bottom-width: 9px; box-shadow: 0 3px 0 #a9a594, 0 16px 12px -8px var(--sombra-estante); }
+    .estante .grilla { --medio: 5px; --pared: 8px; --tabla: 10px; row-gap: 22px; padding: 20px var(--medio) 12px; border-bottom-width: 6px; }
+    .estante .tarjeta::after { box-shadow: 0 3px 0 #b98e00, 0 16px 12px -8px rgba(0, 0, 0, .6); }
     .estante .tarjeta .titulo { margin-top: 21px; }
     body.archivo-cerrado .pestanas { gap: 10px; flex-wrap: nowrap; }
     body.archivo-cerrado .pestanas button, body.archivo-cerrado .pestanas button[aria-selected="true"] { padding: 7px 4px 6px; }
