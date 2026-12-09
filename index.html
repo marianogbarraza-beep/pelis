@@ -749,7 +749,7 @@
     animation: late 1.6s ease-in-out infinite alternate; }
   @keyframes late { to { scale: 1.12; rotate: 3deg; } }
   .estante .tarjeta { position: relative; animation: none; }
-  .estante .tarjeta::after { content: ""; position: absolute; left: -9px; right: -9px; top: 0; height: 0; padding-top: 150%; box-sizing: content-box; border-bottom: 12px solid #ece8da; box-shadow: 0 4px 0 #a9a594, 0 20px 16px -8px var(--sombra-estante); pointer-events: none; }
+  .estante .tarjeta::after { content: ""; position: absolute; left: -9px; right: -9px; top: 0; height: 0; padding-top: 166.667%; box-sizing: content-box; border-bottom: 12px solid #ece8da; box-shadow: 0 4px 0 #a9a594, 0 20px 16px -8px var(--sombra-estante); pointer-events: none; }
   .estante .tarjeta .poster { animation: cae .6s var(--rebote) calc(.35s + var(--i) * 45ms) backwards; }
   @keyframes cae { from { opacity: 0; transform: translateY(-46px) rotate(var(--giro)); } }
   .estante .tarjeta:hover .poster, .estante .tarjeta:focus-visible .poster { transform: translateY(-16px) rotate(var(--giro)); }
@@ -802,6 +802,19 @@
   .tarjeta .poster::after, .carta .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
   /* En la estantería el brillo de la funda se corre con el mouse */
   .carta .poster::after { background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .34) 50%, transparent 68%) no-repeat; background-size: 260% 100%; background-position-x: calc(50% - var(--luz) * 55%); transition: background-position .4s; }
+  /* Todo el videoclub es de VHS: fuera de la estantería, cada tapa va en el mismo estuche (plástico blanco, negro o
+     cartón) con su faja de alquiler abajo. Es la misma caja .poster, más alta (3:5), con el póster adentro. La faja
+     es el ::before y el borde con el brillo de la funda, el ::after. Las medidas van en cqw: siguen el ancho de la caja. */
+  .poster.estuche { --plastico: #f2eee1; aspect-ratio: 3 / 5; container-type: inline-size; border-radius: 3px; background: var(--plastico); }
+  .poster.estuche.negra { --plastico: #17171d; }
+  .poster.estuche.carton { --plastico: color-mix(in srgb, var(--color) 55%, #0b0b12); }
+  .poster.estuche > img, .poster.estuche > .tapa { inset: 2.16% 3.6% auto; width: 92.8%; height: 83.52%; border-radius: 2px; }
+  .poster.estuche::before { content: "VHS" / ""; position: absolute; z-index: 1; left: 3.6%; right: 3.6%; bottom: 2.16%; height: 10.56%; box-sizing: border-box; display: flex; align-items: center; padding: .1em 0 0 6.8cqw; color: #fffdf4; font: italic 700 8.4cqw/1 Arial, Helvetica, sans-serif; letter-spacing: -.04em; white-space: nowrap; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3);
+    background: linear-gradient(#14141c, #14141c) 4.6cqw 50% / 20.6cqw 66% no-repeat,
+      repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 3px, #111 3px 5px, transparent 5px 6px, #111 6px 7px, transparent 7px 9px, #111 9px 10px, transparent 10px 11px) right 4.6cqw top 50% / 58cqw 62% no-repeat,
+      #fffdf4; }
+  .poster.estuche::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .05) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .16); }
+  .poster.estuche .ct-marca.re { bottom: calc(14.4% + 5px); }
 
   /* Los pasillos: con el archivo cerrado, cada sección es un cartel numerado */
   .pildora { background: var(--mostaza); }
@@ -1204,7 +1217,7 @@
   <div class="ancho">
     <article class="uv" id="uv" hidden>
       <span class="uv-etiqueta" aria-hidden="true">Lo último que viste</span>
-      <a class="poster" id="uv-poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+      <a class="poster estuche" id="uv-poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
       <div class="uv-texto">
         <div class="salon-r uv-cab" id="uv-cab"></div>
         <div class="salon-r" id="uv-cuando"></div>
@@ -1329,9 +1342,9 @@
       <div class="orilla izq"></div><div class="orilla der"></div>
     </div>
     <div class="final" id="r-final" hidden>
-      <button class="finalista" type="button" data-n="0"><span class="de"></span><span class="poster"></span></button>
+      <button class="finalista" type="button" data-n="0"><span class="de"></span><span class="poster estuche"></span></button>
       <span class="versus cartel" aria-hidden="true">vs</span>
-      <button class="finalista" type="button" data-n="1"><span class="de"></span><span class="poster"></span></button>
+      <button class="finalista" type="button" data-n="1"><span class="de"></span><span class="poster estuche"></span></button>
     </div>
     <div class="texto">
       <div class="info" aria-live="polite">
@@ -1372,7 +1385,7 @@
   <div class="festejo" id="f-caja">
     <div class="f-banda cartel" aria-hidden="true">★ Felicitaciones!!! ★</div>
     <div class="f-cuerpo">
-      <div class="poster" id="f-poster"></div>
+      <div class="poster estuche" id="f-poster"></div>
       <div>
         <div class="antetitulo" id="f-ante"></div>
         <h2 class="cartel" id="f-titulo"></h2>
