@@ -737,6 +737,7 @@
         vista === 'diario' ? ' entradas' : ' archivos');
     }
     lista.replaceChildren(el('div', vista === 'diario' ? 'diario' : 'grilla'));
+    lista.firstElementChild.style.setProperty('--n', actuales.length);   // con pocas películas el mueble se achica a lo que ocupan
     if (!actuales.length) {
       const nada = el('p', 'vacio');
       nada.append(el('b', '', 'error 404: peli not found'), VISTAS[vista].datos.length ? 'Con eso no encontré nada. Probá con otra palabra o sacá algún filtro.' : 'Acá todavía no hay nada.');
