@@ -751,17 +751,20 @@
   /* Cada fila del salón es un mueble como el de la portada: paredes azules, fondo oscuro y las cajas paradas sobre una
      tabla amarilla que va de pared a pared. Adentro el texto es claro siempre, también de día (el mueble no cambia).
      --medio es la mitad del hueco entre cajas: cada caja trae su tramo de tabla y los tramos se tocan justo. */
-  .estante .grilla { --medio: 11px; --pared: 12px; --tabla: 14px; --gris: #b6c3f6; --tx: var(--papel); --enlace: var(--cielo); --realce: var(--mostaza); --estrella: var(--mostaza); --sala: #050c3a;
+  .estante .grilla, #lista .grilla { --medio: 11px; --pared: 12px; --tabla: 14px; --gris: #b6c3f6; --tx: var(--papel); --enlace: var(--cielo); --realce: var(--mostaza); --estrella: var(--mostaza); --voz: var(--menta); --corazon: var(--tomate); --sala: #050c3a;
     column-gap: calc(var(--medio) * 2); padding: 28px var(--medio) 18px; border: solid #1b4be0; border-width: var(--pared) var(--pared) 8px; color: var(--tx); overflow-x: clip;
     background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .15)), var(--estante-fondo); box-shadow: inset 0 12px 12px -8px rgba(0, 0, 0, .7), 0 16px 18px -12px var(--sombra-estante); }
-  .estante .tarjeta { position: relative; animation: none; }
-  .estante .tarjeta::after { content: ""; position: absolute; left: calc(var(--medio) * -1); right: calc(var(--medio) * -1); top: 0; height: 0; padding-top: 166.667%; box-sizing: content-box; border-bottom: var(--tabla) solid var(--mostaza); box-shadow: 0 3px 0 #b98e00, 0 20px 14px -8px rgba(0, 0, 0, .6); pointer-events: none; }
+  .estante .tarjeta, #lista .grilla .tarjeta { position: relative; animation: none; }
+  .estante .tarjeta::after, #lista .grilla .tarjeta::after { content: ""; position: absolute; left: calc(var(--medio) * -1); right: calc(var(--medio) * -1); top: 0; height: 0; padding-top: 166.667%; box-sizing: content-box; border-bottom: var(--tabla) solid var(--mostaza); box-shadow: 0 3px 0 #b98e00, 0 20px 14px -8px rgba(0, 0, 0, .6); pointer-events: none; }
   /* La última caja lleva la tabla hasta la pared de la derecha; lo que sobra lo recorta el mueble. */
-  .estante .grilla > .tarjeta:last-child::after, .estante .grilla > :last-child > .tarjeta::after { right: -200vw; }
+  .estante .grilla > .tarjeta:last-child::after, .estante .grilla > :last-child > .tarjeta::after, #lista .grilla > .tarjeta:last-child::after { right: -200vw; }
   .estante .tarjeta .poster { animation: cae .6s var(--rebote) calc(.35s + var(--i) * 45ms) backwards; }
   @keyframes cae { from { opacity: 0; transform: translateY(-46px) rotate(var(--giro)); } }
   .estante .tarjeta:hover .poster, .estante .tarjeta:focus-visible .poster { transform: translateY(-16px) rotate(var(--giro)); }
-  .estante .tarjeta .titulo { margin-top: 30px; }
+  .estante .tarjeta .titulo, #lista .grilla .tarjeta .titulo { margin-top: 30px; }
+  /* La colección entera (por ver y vistas) es el mismo mueble, con un estante por fila. Las cajas caen de a una al cargar. */
+  #lista .grilla { row-gap: 30px; max-width: calc(var(--n, 99) * (170px + var(--medio) * 2) + var(--pared) * 2); }   /* con pocos resultados (--n, de app.js) no queda un estante vacío */
+  #lista .grilla .tarjeta .poster { animation: cae .5s var(--rebote) calc(var(--i) * 16ms) backwards; }
   /* La cartelera: lo que se estrena el jueves en los cines de Argentina (lo trae actualizar.py). */
   .cartelera .estante-cab h2 { background: var(--tomate); color: #fff; box-shadow: 4px 4px 0 var(--mostaza); rotate: 1deg; }
   .ct-dia { align-content: center; background: var(--mostaza); color: var(--azul); font-size: 12px; line-height: 1; text-align: center; rotate: -8deg; }
@@ -1110,9 +1113,10 @@
     .estante { margin-top: 40px; }
     .estante-cab h2 { font-size: 24px; }
     .nuevo { width: 54px; height: 54px; font-size: 13px; margin: -12px 0 -12px -6px; }
-    .estante .grilla { --medio: 5px; --pared: 8px; --tabla: 10px; row-gap: 22px; padding: 20px var(--medio) 12px; border-bottom-width: 6px; }
-    .estante .tarjeta::after { box-shadow: 0 3px 0 #b98e00, 0 16px 12px -8px rgba(0, 0, 0, .6); }
-    .estante .tarjeta .titulo { margin-top: 21px; }
+    .estante .grilla, #lista .grilla { --medio: 5px; --pared: 8px; --tabla: 10px; row-gap: 22px; padding: 20px var(--medio) 12px; border-bottom-width: 6px; }
+    .estante .tarjeta::after, #lista .grilla .tarjeta::after { box-shadow: 0 3px 0 #b98e00, 0 16px 12px -8px rgba(0, 0, 0, .6); }
+    .estante .tarjeta .titulo, #lista .grilla .tarjeta .titulo { margin-top: 21px; }
+    #lista .grilla { max-width: none; }   /* acá son siempre tres columnas: el mueble va a lo ancho */
     body.archivo-cerrado .pestanas { gap: 10px; flex-wrap: nowrap; }
     body.archivo-cerrado .pestanas button, body.archivo-cerrado .pestanas button[aria-selected="true"] { padding: 7px 4px 6px; }
     body.archivo-cerrado .pestanas button .ico { display: none; }
