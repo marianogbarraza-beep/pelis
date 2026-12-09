@@ -114,6 +114,12 @@
     const tapa = el('div', 'tapa');
     tapa.append(el('b', '', p.t), el('i', '', p.y ?? ''));
     caja.style.setProperty('--color', COLORES[semilla(p.t) % COLORES.length]);
+    // Si va en estuche de VHS, le toca uno de plástico blanco, de plástico negro o de cartón (igual que en la estantería).
+    if (caja.classList.contains('estuche')) {
+      caja.classList.remove('negra', 'carton');
+      const estuche = ['', '', '', 'negra', 'negra', 'carton'][(semilla(p.t) >>> 3) % 6];
+      if (estuche) caja.classList.add(estuche);
+    }
     caja.replaceChildren(tapa);
   }
   function llenarPoster(caja, p, w, h, ansioso) {
@@ -643,7 +649,7 @@
     const s = semilla(p.t);
     a.style.setProperty('--i', Math.min(n, 36));
     a.style.setProperty('--giro', (s % 2 ? 1 : -1) * (1 + (s % 3) * 0.6) + 'deg');
-    const caja = el('div', 'poster');
+    const caja = el('div', 'poster estuche');
     llenarPoster(caja, p, 230, 345);
     a.style.setProperty('--color', COLORES[s % COLORES.length]);
     a.append(caja, el('div', 'titulo', p.t));
@@ -1805,7 +1811,7 @@
         if (antes.length === 5) break;
       }
       $('uv-antes').replaceChildren(...antes.map(e => {
-        const a = el('a'), caja = el('div', 'poster');
+        const a = el('a'), caja = el('div', 'poster estuche');
         a.href = enlace(e); a.target = '_blank'; a.rel = 'noopener';
         a.title = e.t + (cuando(e.d) ? ' · ' + cuando(e.d) : '');
         a.setAttribute('aria-label', e.t + (e.r ? ', ' + String(e.r).replace('.', ',') + ' de 5' : ''));
@@ -2094,7 +2100,7 @@
       const titulo = t => el('h3', '', t);
       const linea = (rotulo, valor) => { const f = el('div', 'an-linea'); f.append(el('span', '', rotulo), el('i'), el('b', '', valor)); return f; };
       const mini = p => {
-        const a = el('a', 'an-peli'), c = el('div', 'poster');
+        const a = el('a', 'an-peli'), c = el('div', 'poster estuche');
         a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
         llenarPoster(c, p, 230, 345, true);   // Letterboxd solo sirve algunos tamaños; este es el de las tarjetas
         a.append(c, el('span', 'estrellas', estrellas(p.r)), el('small', '', p.t));
