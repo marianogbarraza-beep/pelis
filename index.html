@@ -65,6 +65,9 @@
   .resumen-ir { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
   .resumen-ir:hover, .resumen-ir:focus-visible { color: var(--papel); text-decoration-style: solid; }
   .tambien { flex: 1 1 100%; margin: 0; }
+  .hero .tambien { font-size: 14px; line-height: 1.7; }
+  .hero .tambien .salon-ir { font-size: inherit; }
+  .hero .tambien .ico { width: 1em; height: 1em; margin-right: .35em; vertical-align: -.14em; }
   .hero-acciones { display: flex; align-items: center; gap: 26px; margin-top: 30px; flex-wrap: wrap; }
   .dato { font: 700 clamp(17px, 1.15vw, 22px)/1.2 var(--mano); color: var(--gris); margin: 30px 0 0; transform: rotate(-1deg); transform-origin: left; }
 
@@ -101,115 +104,64 @@
   .ticket-talon { width: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-left: 3px dashed var(--tinta); font: 700 18px/1 var(--mano); }
   .ticket-talon b { font-family: var(--cartel); font-stretch: 75%; font-size: 30px; text-transform: uppercase; }
 
-  .sticker { border: 0; cursor: pointer; color: var(--tinta); background: var(--fondo); border-radius: 14px; height: 54px; padding: 0 20px; font-family: var(--cartel); font-stretch: 75%; font-weight: 700; text-transform: uppercase; font-size: 24px; rotate: var(--giro); box-shadow: 4px 4px 0 var(--sombra); transition: rotate .25s var(--rebote), translate .15s, box-shadow .15s; }
-  .sticker:hover { rotate: 0deg; translate: -2px -2px; box-shadow: 7px 7px 0 var(--sombra); }
-  .sticker:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--sombra); }
-  .otras { display: flex; gap: 18px; flex-wrap: wrap; }
-  .sticker small { display: block; font: 700 13px/1 var(--mano); text-transform: none; margin-top: 1px; }
 
-  /* Estantería de la portada: un exhibidor de videoclub visto de costado, con las pelis guardadas de lomo
-     en tres estantes (las elige app.js de tu lista, distintas cada vez).
-     Es un mueble en 3D de verdad: laterales, techo, fondo, tablas con profundidad y cada caja con su lomo,
-     su tapa y su parte de arriba. Está quieto, de frente; con el mouse solo se corre el brillo de las tapas (app.js mueve --luz).
-     Al pasar el mouse por un lomo, esa caja sale del estante y gira para mostrar la tapa (app.js le pone la clase
-     "afuera" en el acto y la deja afuera mientras el mouse siga sobre su lomo o su tapa). Los estantes no van
-     llenos: quedan huecos, alguna caja recostada y un cartelito de "alquilada".
+  /* Estantería de la portada: un exhibidor de videoclub visto de frente, con tres estantes llenos de cajas con la
+     tapa hacia adelante (las elige app.js, distintas cada vez): arriba las de tu lista, en el medio recomendadas y
+     abajo el especial de la fiesta que toca o las que más te gustaron. Cada estante dice qué tiene en el canto de su tabla.
+     Es un mueble en 3D de verdad (laterales, techo, fondo, tablas y cajas con espesor), apenas inclinado. Al pasar
+     el mouse por una caja, se adelanta; el brillo de las tapas se corre con el mouse (app.js mueve --luz).
      Ojo: nada de overflow, opacity, filter ni clip-path en la cadena del 3D, porque lo aplastan. */
-  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 40px; }
-  .abanico { --alto: clamp(112px, min(9.4vw, 16.5vh), 200px); --lomo: calc(var(--alto) * .14); --hueco: calc(var(--alto) * .3); --fondo: calc(var(--alto) * .6); --prof: calc(var(--fondo) + 16px); --pared: 12px;
-    --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --ry: 0deg; --rx: -5deg; --luz: -.2;
-    position: relative; width: max-content; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--prof) / -2); transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform .4s cubic-bezier(.2, .7, .3, 1); animation: llega .7s cubic-bezier(.2, .8, .2, 1) backwards; }
-  @keyframes llega { from { transform: translateY(40px) rotateX(var(--rx)) rotateY(var(--ry)); } }
-  .est-piso { position: absolute; left: -30%; right: -30%; bottom: -2px; height: calc(var(--prof) * 2.4); transform-origin: 50% 100%; transform: translateZ(calc(var(--prof) * .7)) rotateX(90deg); background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .55), transparent 68%); pointer-events: none; }
-  /* El cartel de arriba: una tabla amarilla parada sobre el techo, con su canto y su parte de arriba. */
-  .est-cartel { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 9px 10px 6px; background: var(--mostaza); color: var(--azul); line-height: 1; transform-style: preserve-3d; transform: translateZ(calc(var(--prof) * -.42)); }
-  .est-cartel::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; transform-origin: 0 50%; transform: translateZ(-12px) rotateY(-90deg); background: linear-gradient(90deg, #a87c00, #d9a600); }
-  .est-cartel::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; transform-origin: 50% 0; transform: rotateX(-90deg); background: #ffe36b; }
-  .est-placa { align-self: stretch; text-align: center; white-space: nowrap; background: var(--azul); color: var(--mostaza); padding: 5px 10px 2px; font-size: calc(var(--alto) * .28); letter-spacing: .02em; outline: 3px solid var(--azul); outline-offset: 3px; margin: 6px 6px 4px; text-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
-  .est-cartel small { font: 12px/1.25 var(--mono); text-transform: lowercase; letter-spacing: 0; white-space: nowrap; }
+  .est-escena { justify-self: center; perspective: 1500px; perspective-origin: 50% 40%; padding: 10px 14px; }
+  .abanico { --alto: clamp(90px, min(9.4vw, 16.5vh), 200px); --tapa: calc(var(--alto) * .6); --canto: calc(var(--alto) * .13); --hueco: calc(var(--alto) * .07); --prof: calc(var(--alto) * .36); --pared: 12px; --tabla: 22px;
+    --mueble: #1b4be0; --mueble-luz: #3b6cff; --mueble-sombra: #0d2c9c; --rx: -5deg; --luz: -.2;
+    position: relative; width: max-content; transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--prof) / -2); transform: rotateX(var(--rx));
+    animation: llega .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  @keyframes llega { from { transform: translateY(40px) rotateX(var(--rx)); } }
+  .est-piso { position: absolute; left: -12%; right: -12%; bottom: -2px; height: calc(var(--prof) * 2.4); transform-origin: 50% 100%; transform: translateZ(calc(var(--prof) * .7)) rotateX(90deg); background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .55), transparent 68%); pointer-events: none; }
   /* El cuerpo: los bordes son el frente de los laterales y del techo; las demás caras van aparte. */
-  .est-cuerpo { position: relative; border: solid var(--mueble); border-width: var(--pared) var(--pared) 16px; transform-style: preserve-3d; }
+  .est-cuerpo { position: relative; border: solid var(--mueble); border-width: var(--pared) var(--pared) 6px; transform-style: preserve-3d; }
   .est-fondo { position: absolute; inset: 0; transform: translateZ(calc(var(--prof) * -1)); background: linear-gradient(180deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .15)), var(--estante-fondo); }
-  .est-lado { position: absolute; top: calc(var(--pared) * -1); bottom: -16px; width: var(--prof); }
+  .est-lado { position: absolute; top: calc(var(--pared) * -1); bottom: -6px; width: var(--prof); }
   .est-lado.a { right: calc(100% + var(--pared)); transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(90deg, #0a2484, var(--mueble-sombra) 55%, #1239bd); }
   .est-lado.b { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); background: #0a2484; }
   .est-lado.c { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(270deg, #1239bd, #0a2484); }
   .est-lado.d { left: calc(100% + var(--pared)); transform-origin: 0 50%; transform: rotateY(90deg); background: var(--mueble-sombra); }
   .est-techo { position: absolute; left: calc(var(--pared) * -1); right: calc(var(--pared) * -1); top: calc(var(--pared) * -1); height: var(--prof); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, var(--mueble-luz), #2a59ee); }
-  /* Cada estante: las cajas apoyadas en una tabla amarilla. */
-  .repisa { position: relative; display: flex; align-items: flex-end; gap: var(--hueco); padding: 16px calc(var(--lomo) * .7) 0; border-bottom: 9px solid #e0b100; transform-style: preserve-3d; }
+  /* Cada estante: las cajas paradas sobre una tabla amarilla. El canto de la tabla es el borde de abajo. */
+  .repisa { position: relative; display: flex; align-items: flex-end; gap: var(--hueco); padding: 14px calc(var(--alto) * .08) 0; border-bottom: var(--tabla) solid var(--mostaza); transform-style: preserve-3d; }
   .repisa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--prof); transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(0deg, #ffd83a, #b98e00); }
-  .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; transform: translateZ(-3px); background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent); pointer-events: none; }
-  /* El enlace se queda quieto en su lugar (así el clic nunca se escapa); lo que sale del estante es la caja de adentro. */
+  .repisa::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; transform: translateZ(-14px); background: linear-gradient(180deg, rgba(0, 0, 0, .55), transparent); pointer-events: none; }
+  /* El rótulo va impreso en el canto de la tabla, como las etiquetas de góndola: qué estante es y de dónde salen. */
+  .rep-rotulo { position: absolute; left: 0; right: 0; top: 100%; height: var(--tabla); margin: 0; display: flex; align-items: center; gap: .8em; padding: 1px calc(var(--alto) * .08) 0; overflow: hidden; white-space: nowrap; transform: translateZ(.5px);
+    font: 12px/1 var(--mono); text-transform: lowercase; color: #3b2f00; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -3px 0 rgba(0, 0, 0, .16); }
+  .rep-rotulo b { color: var(--azul); text-transform: uppercase; letter-spacing: .04em; }
+  /* El enlace se queda quieto en su lugar (así el clic nunca se escapa); lo que se adelanta es la caja de adentro. */
   /* Va 3 px adelante del estante: si queda en el mismo plano que el mueble, el navegador a veces no sabe cuál de los dos está bajo el mouse. */
-  .carta { position: relative; display: block; flex: none; width: var(--lomo); height: var(--alto); text-decoration: none; transform-style: preserve-3d; transform: translateZ(3px); }
-  /* Sale derecho y recién afuera gira; al volver, primero se endereza y después entra. */
-  .c3d { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; translate: 0 0 var(--z, -5px); rotate: y 0deg; scale: 1 1 1;
-    animation: guarda .5s cubic-bezier(.2, .8, .3, 1) calc(.75s + var(--n) * 40ms) backwards;
-    transition: rotate .2s ease-in, scale .2s ease-in, translate .24s ease-in-out .1s, transform .26s ease-out .22s; }
-  /* La recostada: gira sobre su esquina de abajo hasta tocar a la vecina (--cae dice para qué lado). El enlace no se inclina, así el mouse no la pierde. */
-  .carta.cae { --tumbo: translate(calc(var(--lomo) * .5 * var(--cae)), calc(var(--alto) * .5)) rotate(calc(15deg * var(--cae))) translate(calc(var(--lomo) * -.5 * var(--cae)), calc(var(--alto) * -.5)); }
-  .carta.cae .c3d { transform: var(--tumbo); }
-  .carta.cae::after { content: ""; position: absolute; inset: 0; transform: translateZ(1px) var(--tumbo); }   /* para que el mouse también la agarre donde se la ve */
-  @keyframes guarda { from { translate: 0 0 calc(var(--fondo) * 1.5); } }
-  /* Afuera queda de frente a vos, sin deformarse: gira lo que le falta al mueble para llegar a 90° (--ry) y deshace su inclinación (--rx).
-     Se corre lo justo para que la tapa quede centrada debajo del mouse: lo que ves es lo que abrís al hacer clic. */
-  .carta.afuera .c3d, .carta:focus-visible .c3d { --sale: calc(var(--fondo) + 54px);
-    translate: calc(var(--fondo) * 1.28 / (2 * cos(var(--ry))) - var(--sale) * tan(var(--ry))) calc(var(--alto) * -.04) var(--sale); rotate: y calc(90deg - var(--ry)); scale: 1.28 1.28 1.28; transform: rotateZ(calc(var(--rx) * -1));   /* los tres ejes: con uno solo la profundidad no crece y la tapa sale angosta */
-    transition: translate .24s cubic-bezier(.2, .8, .3, 1), rotate .34s cubic-bezier(.3, 1.25, .5, 1) .07s, scale .34s ease-out .07s, transform .14s ease-out; }
-  /* Los lugares vacíos y el cartelito que queda en uno de ellos. */
-  .vacio { position: relative; flex: none; width: var(--lomo); height: var(--alto); transform-style: preserve-3d; }
-  .alquilada b { position: absolute; left: 50%; bottom: 0; translate: -50% 0; padding: calc(var(--alto) * .05) calc(var(--alto) * .035) calc(var(--alto) * .04); background: #fffbea; color: #d4202a; border: 2px solid #d4202a;
-    font: 700 calc(var(--alto) * .062)/1 var(--mono); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; transform-origin: 50% 100%; transform: translateZ(calc(var(--fondo) * -.45)) rotateX(-14deg) rotateY(-10deg) rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
-  /* Mientras está afuera, la tapa agarra el mouse: podés moverte por arriba sin que salte otra, y el clic abre esa. */
-  .carta.afuera .c-tapa { pointer-events: auto; cursor: pointer; }
-  /* Las cajas tienen las medidas de un VHS de verdad (alto 1, tapa .6, lomo .14) y vienen en tres estuches:
-     plástico blanco, plástico negro y cartón (el lomo lleva una franja del póster). */
-  .carta { --plastico: #f2eee1; --letra: #14141c; }
-  .carta.negra { --plastico: #17171d; --letra: #f2eee1; }
-  .carta.carton { --plastico: color-mix(in srgb, var(--color) 55%, #0b0b12); --letra: #fff; }
-  /* El lomo: lo que se ve en el estante. De arriba abajo: la marquita, la etiqueta con el título y el género, el código de barras y el año. */
-  .c-lomo { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--plastico); color: var(--letra); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4), inset 2px 0 0 rgba(255, 255, 255, .25), inset -2px 0 2px rgba(0, 0, 0, .18); }
-  .carta.carton .c-lomo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .25) 45%, rgba(0, 0, 0, .65)), var(--franja, none) center / auto 100% no-repeat; }
-  .l-marca { position: relative; flex: none; padding: calc(var(--lomo) * .2) 0 calc(var(--lomo) * .14); text-align: center; background: var(--color); color: var(--tinta); font: italic 700 calc(var(--lomo) * .34)/1 Arial, Helvetica, sans-serif; letter-spacing: -.06em; }
-  .l-papel { position: relative; flex: 1; min-height: 0; margin: calc(var(--lomo) * .14) calc(var(--lomo) * .09); padding: calc(var(--lomo) * .2) 0; writing-mode: vertical-rl; background: var(--papel-l, #fffdf4); color: #14141c; box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
-  .l-papel b, .l-papel em { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .l-papel b { font: 400 calc(var(--lomo) * .5)/calc(var(--lomo) * .56) var(--cartel); text-transform: uppercase; letter-spacing: .04em; }
-  .l-papel em { font: 700 calc(var(--lomo) * .2)/calc(var(--lomo) * .26) var(--mono); font-style: normal; text-transform: uppercase; opacity: .75; }
-  .carta.carton .l-papel { background: none; color: #fff; box-shadow: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .85); }
-  .l-barras { position: relative; flex: none; height: calc(var(--alto) * .075); margin: 0 calc(var(--lomo) * .16) calc(var(--lomo) * .14); border: solid #fffdf4; border-width: 2px 1px; background: repeating-linear-gradient(180deg, #111 0 1px, #fffdf4 1px 3px, #111 3px 5px, #fffdf4 5px 6px, #111 6px 7px, #fffdf4 7px 9px, #111 9px 10px, #fffdf4 10px 11px); }
-  .c-lomo i { position: relative; flex: none; padding: 3px 0 2px; text-align: center; background: var(--color); color: var(--tinta); font: 700 calc(var(--lomo) * .36)/1 var(--mono); font-style: normal; letter-spacing: -.08em; }
-  /* La tapa va en el costado izquierdo de la caja: el póster entero dentro del estuche y, abajo, la faja de alquiler. */
-  .c-tapa { position: absolute; left: 0; top: 0; width: var(--fondo); height: 100%; display: flex; flex-direction: column; padding: calc(var(--alto) * .022); gap: calc(var(--alto) * .016); background: var(--plastico); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .16);
-    transform-origin: 0 50%; transform: translateZ(calc(var(--fondo) * -1)) rotateY(-90deg); }
+  /* Las cajas tienen las medidas de un VHS de verdad (alto 1, tapa .6, canto .13) y vienen en tres estuches: plástico blanco, plástico negro y cartón. */
+  .carta { --plastico: #f2eee1; position: relative; display: block; flex: none; width: var(--tapa); height: var(--alto); text-decoration: none; transform-style: preserve-3d; transform: translateZ(3px); }
+  .carta.negra { --plastico: #17171d; }
+  .carta.carton { --plastico: color-mix(in srgb, var(--color) 55%, #0b0b12); }
+  .c3d { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; transform-origin: 50% 100%; translate: 0 0 var(--z, -4px); scale: 1 1 1;
+    animation: guarda .5s cubic-bezier(.2, .8, .3, 1) calc(.45s + var(--n) * 35ms) backwards;
+    transition: translate .2s ease-out, scale .2s ease-out; }
+  @keyframes guarda { from { translate: 0 0 calc(var(--alto) * .9); } }
+  .carta:hover .c3d, .carta:focus-visible .c3d { translate: 0 calc(var(--alto) * -.03) calc(var(--alto) * .3); scale: 1.12 1.12 1.12;
+    transition: translate .22s cubic-bezier(.2, .8, .3, 1.2), scale .22s cubic-bezier(.2, .8, .3, 1.2); }
+  /* La tapa: el póster entero dentro del estuche y, abajo, la faja de alquiler. */
+  .c-tapa { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--alto) * .022); gap: calc(var(--alto) * .016); background: var(--plastico); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .16); }
   .c-tapa .poster { flex: none; width: 100%; border-radius: 2px; }
-  .t-faja { flex: 1; min-height: 0; display: flex; align-items: center; gap: 5%; padding: 0 5%; overflow: hidden; background: #fffdf4; color: #14141c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+  .t-faja { flex: 1; min-height: 0; display: flex; align-items: center; gap: 6%; padding: 0 5%; overflow: hidden; background: #fffdf4; color: #14141c; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
   .t-faja b { flex: none; padding: .1em .3em .05em; background: #14141c; color: #fffdf4; font: italic 700 calc(var(--alto) * .05)/1 Arial, Helvetica, sans-serif; letter-spacing: -.04em; }
-  .t-faja small { flex: 1; min-width: 0; font: 700 calc(var(--alto) * .03)/1.15 var(--mono); text-transform: uppercase; letter-spacing: -.03em; }
-  .t-barras { flex: none; width: 24%; height: 62%; background: repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 3px, #111 3px 5px, transparent 5px 6px, #111 6px 7px, transparent 7px 9px, #111 9px 10px, transparent 10px 11px); }
-  /* La pegatina del videoclub, que no todas tienen. */
-  .t-pegatina { position: absolute; right: 5%; top: 3.5%; width: calc(var(--alto) * .17); height: calc(var(--alto) * .17); display: grid; place-items: center; padding: 6%; border-radius: 50%; rotate: 12deg; background: var(--mostaza); color: var(--azul); border: 1px dashed var(--azul); outline: 2px solid var(--mostaza);
-    font: 700 calc(var(--alto) * .029)/1 var(--mono); font-style: normal; text-align: center; text-transform: uppercase; letter-spacing: -.05em; box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
+  .t-barras { flex: 1; height: 62%; background: repeating-linear-gradient(90deg, #111 0 1px, transparent 1px 3px, #111 3px 5px, transparent 5px 6px, #111 6px 7px, transparent 7px 9px, #111 9px 10px, transparent 10px 11px); }
+  /* La pegatina redonda, que llevan solo algunas: desde cuándo espera en tu lista, o que es un estreno. */
+  .t-pegatina { position: absolute; right: 5%; top: 3.5%; width: calc(var(--alto) * .23); height: calc(var(--alto) * .23); display: grid; place-items: center; place-content: center; gap: calc(var(--alto) * .008); border-radius: 50%; rotate: 12deg; background: var(--mostaza); color: var(--azul); border: 1px dashed var(--azul); outline: 2px solid var(--mostaza);
+    font: 700 calc(var(--alto) * .031)/1 var(--mono); text-align: center; text-transform: uppercase; box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
   .t-pegatina.roja { background: #e8242e; color: #fff; border-color: #fff; outline-color: #e8242e; }
-  /* La de "espera desde": más grande y con el año bien legible. */
-  .t-pegatina.desde { width: calc(var(--alto) * .23); height: calc(var(--alto) * .23); padding: 0; place-content: center; gap: calc(var(--alto) * .008); font-size: calc(var(--alto) * .031); letter-spacing: 0; }
-  .t-pegatina.desde b { display: block; font: 400 calc(var(--alto) * .082)/.9 var(--cartel); letter-spacing: .01em; }
-  .c-der { position: absolute; left: 100%; top: 0; width: var(--fondo); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .45)), var(--plastico); }
-  .c-arr { position: absolute; left: 0; top: 0; width: 100%; height: var(--fondo); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), var(--plastico); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
-  /* El casete, guardado adentro: cuando la caja ya salió y giró, asoma por arriba. Dos rollos, la ventanita y la etiqueta con el título. */
-  .c-cinta { position: absolute; left: 10%; top: 4%; width: calc(var(--fondo) * .86); height: 92%; transform-style: preserve-3d; transform-origin: 0 50%; transform: translateZ(calc(var(--fondo) * -.93)) rotateY(-90deg); translate: 0 0; transition: translate .16s ease-in; border-radius: 2px;
-    background: linear-gradient(#6d6d7b, #4b4b57) 50% 50% / 68% 88% no-repeat, linear-gradient(90deg, #1d1d24, #121217); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
-  /* Los dos rollos: la cinta enrollada, el carretel blanco y los dientes del medio. Son círculos de verdad. */
-  .k-rollo { position: absolute; left: 50%; top: 21%; width: calc(var(--alto) * .23); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .5);
-    background: radial-gradient(circle closest-side, #17171d 0 9%, transparent 10% 21%, #f6f6f8 22% 50%, #b4b4c0 51% 54%, #f6f6f8 55% 60%, #2a1f1a 61% 100%), repeating-conic-gradient(#17171d 0 30deg, #f6f6f8 30deg 60deg); }
-  .k-rollo.b { top: 79%; }
-  .c-cinta::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--lomo) * .8); transform-origin: 50% 0; transform: rotateX(-90deg); background: #2a2a33; }
-  .c-cinta::after { content: attr(data-t); position: absolute; left: 14%; right: 14%; top: 36%; bottom: 36%; padding: 6% 0; overflow: hidden; writing-mode: vertical-rl; text-align: center; white-space: nowrap; text-overflow: ellipsis; background: var(--color); color: var(--tinta); border: 2px solid var(--mostaza); outline: 2px solid #fffdf4;
-    font: 400 calc(var(--alto) * .05)/calc(var(--fondo) * .86 * .68) var(--cartel); text-transform: uppercase; }
-  .k-canto { position: absolute; left: 100%; top: 0; width: calc(var(--lomo) * .8); height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; transform-origin: 0 50%; transform: rotateY(90deg); background: #17171d; }
-  .k-canto b { writing-mode: vertical-rl; padding: calc(var(--alto) * .03) 0; max-height: 78%; overflow: hidden; white-space: nowrap; background: #fffdf4; color: #3a2fc0; font: 700 calc(var(--lomo) * .4)/calc(var(--lomo) * .56) var(--mono); letter-spacing: -.04em; }
-  .carta.afuera .c-cinta, .carta:focus-visible .c-cinta { translate: 0 calc(var(--alto) * -.4); transition: translate .34s cubic-bezier(.2, .8, .3, 1) .3s; }
+  .t-pegatina b { display: block; font: 400 calc(var(--alto) * .082)/.9 var(--cartel); letter-spacing: .01em; }
+  /* El espesor de la caja: la parte de arriba y los dos costados. */
+  .c-arr { position: absolute; left: 0; top: 0; width: 100%; height: var(--canto); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), var(--plastico); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3); }
+  .c-izq, .c-der { position: absolute; left: 0; top: 0; width: var(--canto); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, .45)), var(--plastico); }
+  .c-der { left: 100%; }
   /* ---------- Barra fija */
   .barra { position: sticky; top: 0; z-index: 5; background: var(--sala); border-block: 2px solid var(--linea); }
   .barra .ancho { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
@@ -401,7 +353,6 @@
   .ico { width: 1.15em; height: 1.15em; flex: 0 0 auto; fill: currentColor; shape-rendering: crispEdges; vertical-align: -.2em; margin-right: .45em; }
   .random .ico, .enlace .ico, .wbar .ico { margin-right: 0; }
   .enlace { gap: 8px; }
-  .sticker .ico { width: .8em; height: .8em; vertical-align: -.06em; margin-right: .35em; }
   .pestanas .ico { width: .8em; height: .8em; vertical-align: -.05em; margin-right: .35em; }
   .chip .ico { width: 1em; height: 1em; margin-right: .4em; }
   .rotulo .ico, .donde .ico { margin-right: .4em; }
@@ -419,7 +370,6 @@
   .arriba .logo small { color: var(--gris); font-weight: 400; font-size: 12px; }
   .sys { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
   .sys b { color: var(--menta); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .sys .contador { background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .15em; font-weight: 700; }
   .arriba a:not(.logo), .arriba button { font: inherit; text-transform: inherit; color: var(--cielo); text-decoration-color: currentColor; }
   .arriba a:not(.logo):hover, .arriba button:hover { color: #fff; text-decoration-color: currentColor; }
   /* El buscador de arriba es un botón con cara de campo: te lleva al buscador de la colección y lo deja listo para escribir. */
@@ -437,9 +387,9 @@
   .aj { position: relative; display: inline-flex; }
   .aj-panel { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px; background: #0d0d24; border: 1px solid var(--cielo); box-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
   .aj-panel[hidden] { display: none; }
-  .arriba .aj-panel button { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: none; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .arriba .aj-panel :is(button, a) { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0 10px; border: 0; background: none; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; }
   .arriba .aj-panel button[hidden] { display: none; }
-  .arriba .aj-panel button:hover, .arriba .aj-panel button:focus-visible { background: rgba(255, 255, 255, .12); color: #fff; }
+  .arriba .aj-panel :is(button, a):hover, .arriba .aj-panel :is(button, a):focus-visible { background: rgba(255, 255, 255, .12); color: #fff; }
   /* Con el dedo (tablet), lo de arriba se agranda para que no haya que apuntar. */
   @media (pointer: coarse) and (min-width: 701px) {
     .arriba .sys > button, .arriba .sys .aj > button, .arriba .sys a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; }
@@ -688,10 +638,6 @@
   .logo path { fill: var(--tinta); stroke: var(--mostaza); stroke-width: 6; }
   .logo-n { font: italic 400 60px var(--cartel); fill: var(--mostaza); text-transform: uppercase; }
   .logo-v { font: 700 14px var(--texto); letter-spacing: 4px; fill: #fff; text-transform: uppercase; }
-  .osd { color: #fff; font-weight: 700; white-space: nowrap; }
-  .osd .ico { margin-right: .3em; }
-  .osd b { color: #fff; font-weight: 700; }
-  @media (max-width: 1750px) { .osd { display: none; } }   /* en pantallas medianas le deja el lugar al buscador, así la barra sigue en una fila */
 
   /* El cartel: letras amarillas con volumen, que prenden parpadeando, y una tira de lamparitas abajo */
   h1.wordart { font-style: italic; animation: tracking 40s steps(1) 12s infinite; }
@@ -709,16 +655,6 @@
   @keyframes luces { to { background-position: 22px 0, 0 0; } }
   @keyframes neon { 0%, 92%, 95%, 100% { opacity: 1; } 91% { opacity: .35; } 94% { opacity: .5; } }
 
-  /* Los carteles de pasillo: cuelgan de dos hilos y se hamacan */
-  .otras { gap: 28px 18px; padding-top: 16px; }
-  .sticker { position: relative; border-radius: 4px; rotate: 0deg; transform-origin: 50% -20px; }
-  .sticker:hover, .sticker:focus-visible { animation: hamaca .9s ease-in-out infinite alternate; }
-  .sticker:nth-child(3n) { animation-duration: 3.9s; animation-delay: -2.1s; }
-  .sticker::before, .sticker::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: 20px; background: linear-gradient(transparent, rgba(255, 255, 255, .75)); }
-  .sticker::before { left: 16px; }
-  .sticker::after { right: 16px; }
-  .sticker:hover { animation-play-state: paused; }
-  @keyframes hamaca { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }
 
   /* El toldo amarillo, con las ondas que cuelgan sobre el salón */
   .marquesina { background: var(--mostaza); border-top: 0; color: var(--azul); text-shadow: none; padding: 9px 0 8px; box-shadow: inset 0 3px 0 #fff3b0; }
@@ -864,7 +800,7 @@
   .ct-fuente { margin: 26px 0 0; }
   .ct-fuente a { color: var(--enlace); }
   .tarjeta .poster::after, .carta .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
-  /* En la estantería 3D el brillo de la funda se corre con el giro del mueble */
+  /* En la estantería el brillo de la funda se corre con el mouse */
   .carta .poster::after { background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .34) 50%, transparent 68%) no-repeat; background-size: 260% 100%; background-position-x: calc(50% - var(--luz) * 55%); transition: background-position .4s; }
 
   /* Los pasillos: con el archivo cerrado, cada sección es un cartel numerado */
@@ -926,7 +862,6 @@
   html.noche .est-escena { background: radial-gradient(ellipse at 50% 46%, rgba(255, 241, 160, .16), transparent 66%); }
   html.noche .marquesina { background: #d9ad00; box-shadow: inset 0 3px 0 #f2d766; }
   html.noche .salon::before { background-image: radial-gradient(circle at 14px 0, #d9ad00 12.5px, #a88500 13px 14px, transparent 14.5px); }
-  html.noche .sticker { box-shadow: 4px 4px 0 var(--sombra), 0 0 22px -4px var(--fondo); }
   html.noche .ticket { filter: drop-shadow(7px 7px 0 var(--tomate)) drop-shadow(0 0 16px rgba(255, 204, 0, .35)); }
   html.noche body.archivo-cerrado .pestanas button, html.noche body.archivo-cerrado .pestanas button[aria-selected="true"] { background: #dcd8c8; }
   html.noche .estante .tarjeta::after { border-bottom-color: #cfcbbb; }
@@ -953,7 +888,6 @@
   .adorno { position: absolute; z-index: 3; top: -19px; right: -17px; width: 36px; height: 36px; margin: 0; color: var(--f-tinte); filter: drop-shadow(2px 2px 0 #000); pointer-events: none; }
   :hover > .adorno { animation: menea 1s steps(1) infinite; }
   h1 .adorno { width: .44em; height: .44em; top: -.22em; right: -.2em; }
-  .est-cartel .adorno, .est-cartel .f-gota { translate: 0 0 2px; }
   @keyframes menea { 0% { rotate: -12deg; } 50% { rotate: 12deg; } }
   .f-gota { position: absolute; z-index: 2; left: -3px; right: -3px; top: -10px; height: 18px; pointer-events: none;
     background: radial-gradient(circle at 50% 0, var(--f-gota) 0 68%, transparent 70%) 0 7px / 17px 6px repeat-x,
@@ -1013,7 +947,6 @@
     .ticket-nombre { font-size: 44px; padding: 0 22px 0 26px; }
     .ticket-talon { width: 104px; font-size: 15px; }
     .ticket-talon b { font-size: 24px; }
-    .sticker { height: 50px; font-size: 20px; padding: 0 16px; }
     .salon { padding: 36px 0 24px; }
     .uv { grid-template-columns: 96px minmax(0, 1fr); gap: 14px 16px; align-items: start; padding: 26px 16px 18px; }
     .uv-etiqueta { left: 14px; font-size: 20px; }
@@ -1068,7 +1001,7 @@
     .arriba .sys .tema button + button { border-left: 0; }
     .arriba .sys .tema button[aria-pressed="true"] { background: var(--mostaza); border-color: var(--mostaza); }
     .aj-panel { left: 0; right: auto; }
-    .arriba .aj-panel button { min-height: 44px; border: 0; background: none; }
+    .arriba .aj-panel :is(button, a) { min-height: 44px; border: 0; background: none; }
     .arriba .sys .sys-buscar { flex: 1 1 100%; min-height: 44px; font-size: 13px; border-color: currentColor; }
     .sys-buscar kbd { display: none; }
     #uv-diario, #ver-lista, #uv-anio, .resumen .an-abrir, .resumen-ir, .tambien .salon-ir { padding: 13px 0; margin: -13px 0; }
@@ -1136,7 +1069,6 @@
 
     /* Videoclub en el celu */
     :root { --tira: 18px; }
-    .osd { display: none; }
     .logo svg { height: 50px; }
     .f-tope { font-size: 18px; }
     .f-suelto { display: none; }
@@ -1146,7 +1078,6 @@
     .adorno { width: 28px; height: 28px; top: -15px; right: -12px; }
     h1.wordart::after { height: 10px; background-size: 36px 10px, 18px 10px; background-image: radial-gradient(circle at 9px 5px, #fffbe0 0 3px, var(--mostaza) 3.5px 4px, transparent 4.5px), radial-gradient(circle at 9px 5px, #8a7620 0 3.5px, transparent 4px); }
     @keyframes luces { to { background-position: 18px 0, 0 0; } }
-    .otras { gap: 26px 14px; }
     .salon { padding-top: 52px; }
     .uv { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 30px calc(var(--tira) + 12px) 26px; }
     .uv > .poster { box-shadow: 4px 4px 0 var(--azul); }
@@ -1221,9 +1152,6 @@
       <small>est. on earth</small>
     </a>
     <div class="sys">
-      <span class="osd" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg>play <b id="osd-t">0:00:00</b></span>
-      <span>por ver <b class="contador" id="contador">000000</b></span>
-      <span>bs.as. <b id="reloj">--:--</b></span>
       <button id="ir-buscar" class="sys-buscar" type="button" aria-label="Buscar una película en mi colección"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg>buscar una peli<kbd aria-hidden="true">/</kbd></button>
       <span class="sys-botones">
       <button id="instalar" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>instalar app</button>
@@ -1235,10 +1163,10 @@
           <button id="sonido" type="button"></button>
           <button id="adornos" type="button" hidden></button>
           <button id="recuerdos" type="button" aria-controls="recuerdo" hidden></button>
+          <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
           <button id="abrir-ayuda" type="button"><svg class="ico" aria-hidden="true"><use href="#i-disquete"/></svg>¿cómo actualizo?</button>
         </span>
       </span>
-      <a id="perfil" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-salir"/></svg>mi letterboxd</a>
       </span>
     </div>
   </div>
@@ -1254,13 +1182,7 @@
             <span class="ticket-talon">vale por<b id="talon">1 peli</b></span>
           </span>
         </button>
-        <div class="otras">
-          <button class="sticker" id="sorpresa-fiesta" type="button" hidden></button>
-          <button class="sticker" id="sorpresa-buena" type="button" style="--fondo: var(--cielo); --sombra: var(--mostaza); --giro: 2deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-regalo"/></svg>Sorprendeme<small>con algo de afuera</small></button>
-          <button class="sticker" id="sorpresa-bizarra" type="button" style="--fondo: var(--chicle); --sombra: var(--menta); --giro: -2.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-ovni"/></svg>Algo bizarro<small>terror falopa y afines</small></button>
-          <button class="sticker" id="sorpresa-estrenos" type="button" style="--fondo: var(--menta); --sombra: var(--tomate); --giro: 1.5deg" hidden><svg class="ico" aria-hidden="true"><use href="#i-claqueta"/></svg>Estrenos<small>lo que salió hace poco</small></button>
-          <p class="salon-r tambien" id="tambien" hidden>también en el random: </p>
-        </div>
+        <p class="salon-r tambien" id="tambien" hidden>o probá: </p>
       </div>
       <button class="dato" id="dato" type="button" title="Otro dato" aria-live="polite"></button>
     </div>
@@ -1271,7 +1193,6 @@
     <div class="est-escena" id="escena">
       <div class="abanico" id="abanico">
         <i class="est-piso"></i>
-        <div class="est-cartel cartel"><span class="est-placa" id="est-nombre">Videoclub</span><small>de tu lista · cambian cada vez que entrás</small></div>
         <div class="est-cuerpo" id="est-cuerpo"><i class="est-fondo"></i><i class="est-lado a"></i><i class="est-lado b"></i><i class="est-lado c"></i><i class="est-lado d"></i><i class="est-techo"></i></div>
       </div>
     </div>
