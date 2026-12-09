@@ -246,12 +246,12 @@
     const hace = {
       random: () => $('random-hero').click(),
       noche: () => $(document.documentElement.classList.contains('noche') ? 'tema-dia' : 'tema-noche').click(),
-      bizarro: () => $('sorpresa-bizarra').click(),
+      bizarro: () => preparar('bizarras'),
       arriba: () => scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }),
     };
     for (const b of document.querySelectorAll('.blinkie[data-hace]')) b.addEventListener('click', () => hace[b.dataset.hace]());
   }
-  // Marca de la casa: logo, contador como los de visitas, la hora de Buenos Aires y la marquesina.
+  // Marca de la casa: el logo y la marquesina.
   const apodo = norm(nombre).replace(/[^a-z0-9]+/g, '') || 'nano';
   {
     // El logo lleva tu nombre; si es largo se aprieta para entrar en el ticket.
@@ -306,19 +306,7 @@
       rotularSonido();
     }
   }
-  $('contador').textContent = String(D.watchlist.length).padStart(6, '0');
   {
-    const hora = () => {
-      try { $('reloj').textContent = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }); }
-      catch (e) { $('reloj').textContent = new Date().toTimeString().slice(0, 5); }
-    };
-    hora(); setInterval(hora, 20000);
-    // El contador de la videocasetera: cuánto hace que tenés la página abierta.
-    const arranque = Date.now();
-    setInterval(() => {
-      const s = Math.floor((Date.now() - arranque) / 1000);
-      $('osd-t').textContent = Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-    }, 1000);
     const frases = ['pasen al videoclub de ' + nombre.toLowerCase(), nf.format(D.watchlist.length) + ' pelis esperando turno', 'ningún póster fue maltratado',
       'se ve mejor a oscuras', 'no hace falta rebobinar', 'prohibido spoilear', 'puede causar exceso de pochoclo', 'una sucursal de nano\'s internet',
       'buenos aires → tu sillón', 'best viewed at 1024×768 (mentira, en el celu también anda)'];
@@ -351,12 +339,7 @@
       b.addEventListener('click', () => { abrirArchivo(cual); barra.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' }); });
       return b;
     };
-    r.append(irA('watchlist', 'Abrir las que tenés por ver', porVer, ' esperando turno'), ' · ', irA('vistas', 'Abrir las que ya viste', vistas, ' ya vistas'));
-    const conNota = D.vistas.filter(p => p.r);
-    if (D.export && conNota.length) {
-      const prom = conNota.reduce((a, p) => a + p.r, 0) / conNota.length;
-      r.append(' · les ponés ', el('b', '', '★ ' + prom.toFixed(1).replace('.', ',')), ' en promedio');
-    }
+    r.append(irA('watchlist', 'Abrir las que tenés por ver', porVer, ' por ver'), ' · ', irA('vistas', 'Abrir las que ya viste', vistas, ' vistas'));
     // Los números suben contando.
     const contar = (nodo, hasta) => {
       if (quieto) { nodo.textContent = nf.format(hasta); return; }
@@ -426,141 +409,120 @@
     };
     $('dato').addEventListener('click', otroDato);
     otroDato();
+  }
 
-    // Estantería: un exhibidor de videoclub con unas doce de la lista guardadas de lomo, distintas cada vez.
-    // Cada estante tiene siete lugares bien separados y se ocupan entre tres y cinco, al azar: quedan huecos,
-    // como en un videoclub de verdad. El póster va en el costado de cada caja: se ve cuando la sacás.
-    const LUGARES = 7;
-    // Si marcaste tus plataformas, en la estantería van solo las que podés ver ahí (si alcanzan para llenarla).
-    const todasConPoster = VISTAS.watchlist.datos.filter(p => p.p || p.tp);
-    const enLasMias = soloMias && MIAS.size ? todasConPoster.filter(esMia) : [];
-    const candidatas = enLasMias.length >= 15 ? enLasMias : todasConPoster;
-    // No salen al azar de toda la lista: salen de las cien que más hace que esperan (la lista viene de la más nueva a la más vieja).
+  // ---------- la estantería de la portada
+  // Un exhibidor de videoclub con tres estantes llenos, seis cajas en cada uno, con la tapa de frente y distintas
+  // cada vez. Arriba, las de tu lista que más esperan; en el medio, recomendadas de afuera de la lista (con algún
+  // estreno); abajo, el especial de la fiesta que toca o, si no hay ninguna cerca, las que más te gustaron.
+  // Se arma más abajo, cuando ya se sabe si hay una fiesta cerca.
+  function armarEstanteria() {
+    const POR_ESTANTE = 6;
+    const usadas = new Set();   // ninguna sale en dos estantes
+    const sacar = (pozo, n) => {
+      const quedan = pozo.filter(p => posterInfo(p)), salen = [];
+      while (salen.length < n && quedan.length) {
+        const p = quedan.splice(azar(quedan.length), 1)[0], k = clave(p.t, p.y);
+        if (!usadas.has(k)) { usadas.add(k); salen.push(p); }
+      }
+      return salen;
+    };
+    // Cada caja: la peli, qué dice el lector de pantalla, qué dice la faja en el celu y, si lleva, la pegatina.
+    const estantes = [];
+    const poner = (rotulo, detalle, cajas) => { if (cajas.length >= 3) estantes.push({ rotulo, detalle, cajas }); };
+
+    // Si marcaste tus plataformas, de tu lista van solo las que podés ver ahí (si alcanzan para elegir).
+    const enLista = VISTAS.watchlist.datos, enLasMias = soloMias && MIAS.size ? enLista.filter(esMia) : [];
+    const candidatas = enLasMias.length >= 15 ? enLasMias : enLista;
+    // No salen al azar de toda la lista: salen de las cien que más hace que esperan.
     const conFecha = candidatas.filter(p => /^\d{4}-/.test(p.a || '')).sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : b.i - a.i);
     const esperan = conFecha.length >= 15;
-    const conPoster = esperan ? conFecha.slice(0, 100) : candidatas;
-    document.querySelector('.est-cartel small').textContent = (esperan ? 'las que más esperan' : 'de tu lista') +
-      (candidatas === enLasMias ? ', en tus plataformas' : ' · cambian cada vez que entrás');
-    const estantes = [0, 1, 2].map(() => {
-      const lleno = Array(LUGARES).fill(false);
-      for (let faltan = 3 + azar(3); faltan;) { const i = azar(LUGARES); if (!lleno[i]) { lleno[i] = true; faltan--; } }
-      return lleno;
-    });
-    const elegidas = [];
-    while (elegidas.length < Math.min(estantes.flat().filter(Boolean).length, conPoster.length)) {
-      const p = conPoster[azar(conPoster.length)];
-      if (!elegidas.includes(p)) elegidas.push(p);
+    poner('de tu lista', (esperan ? 'las que más esperan' : 'cambian cada vez que entrás') + (candidatas === enLasMias ? ' · en tus plataformas' : ''),
+      sacar(esperan ? conFecha.slice(0, 100) : candidatas, POR_ESTANTE).map(p => esperan
+        ? { p, dice: 'en tu lista desde ' + p.a.slice(0, 4), corto: 'desde ' + p.a.slice(0, 4), sello: ['espera desde', p.a.slice(0, 4)] }
+        : { p, dice: 'de tu lista', corto: 'de tu lista' }));
+
+    const estrenos = sacar(SORPRESAS.estrenos || [], 2).map(p => ({ p, dice: 'estreno', corto: 'estreno',
+      sello: ['estreno', /^\d{4}-\d\d/.test(p.f || '') ? p.f.slice(5, 7) + '/' + p.f.slice(2, 4) : String(p.y ?? '★')] }));
+    const deAfuera = sacar(SORPRESAS.buenas || [], POR_ESTANTE - estrenos.length).map(p => ({ p, dice: 'recomendada', corto: 'recomendada' }));
+    for (const c of estrenos) deAfuera.splice(azar(deAfuera.length + 1), 0, c);
+    poner('recomendadas', 'no las tenés anotadas', deAfuera);
+
+    if (FIESTA) {
+      const fiesta = FIESTA.nombre.toLowerCase();
+      poner('especial ' + fiesta, cuentaFiesta().toLowerCase(), sacar(POZO_FIESTA, POR_ESTANTE).map(p => ({ p, dice: 'del especial de ' + FIESTA.nombre, corto: fiesta })));
     }
-    $('est-nombre').textContent = apodo + '’s videoclub';
-    const libres = [];   // los huecos, para dejar en uno el cartelito de "alquilada"
+    if (estantes.length < 3) {
+      const cincos = D.vistas.filter(p => p.r === 5), mejores = cincos.length >= POR_ESTANTE * 2 ? cincos : D.vistas.filter(p => p.r >= 4);
+      poner('para volver a ver', mejores === cincos ? 'les pusiste 5 estrellas' : 'las que más te gustaron',
+        sacar(mejores, POR_ESTANTE).map(p => ({ p, dice: 'ya la viste', corto: mejores === cincos ? '5 estrellas' : 'te gustó' })));
+    }
+
+    const cuerpo = $('est-cuerpo');
     let puestas = 0;
-    estantes.forEach(lleno => {
-      const repisa = el('div', 'repisa');
-      $('est-cuerpo').append(repisa);
-      let caida = false;
-      lleno.forEach((hay, i) => {
-        const p = hay ? elegidas[puestas] : null;
-        if (!p) { const v = el('i', 'vacio'); v.setAttribute('aria-hidden', 'true'); repisa.append(v); libres.push(v); return; }
-        const a = armarCaja(p, puestas++);
-        // Alguna queda recostada contra la de al lado, si del otro costado tiene un hueco.
-        const izq = !!lleno[i - 1], der = !!lleno[i + 1];
-        if (!caida && izq !== der && azar(5) < 2) { caida = true; a.classList.add('cae'); a.style.setProperty('--cae', izq ? -1 : 1); }
-        repisa.append(a);
-      });
-    });
-    if (libres.length && elegidas.length) { const v = libres[azar(libres.length)]; v.classList.add('alquilada'); v.append(el('b', '', 'alquilada')); }
-    function armarCaja(p, n) {
-      const a = el('a', 'carta');
+    for (const e of estantes) {
+      const repisa = el('div', 'repisa'), rotulo = el('p', 'rep-rotulo');
+      rotulo.append(el('b', '', e.rotulo), el('span', '', e.detalle));
+      repisa.append(rotulo, ...e.cajas.map(c => armarCaja(c, puestas++)));
+      cuerpo.append(repisa);
+    }
+    if (!estantes.length) $('escena').hidden = true;
+    function armarCaja(c, n) {
+      const p = c.p, a = el('a', 'carta'), info = posterInfo(p), s = semilla(p.t);
       a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
-      const desde = esperan && /^\d{4}-/.test(p.a || '') ? p.a.slice(0, 4) : '';
-      a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + (desde ? ', en tu lista desde ' + desde : ''));   // sin cartelito del navegador: tapaba la tapa
+      a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + ', ' + c.dice);   // sin cartelito del navegador: tapaba la tapa
       a.style.setProperty('--n', n);
-      a.style.setProperty('--z', (2 - azar(15)) + 'px');   // no todas quedan igual de metidas
-      const info = posterInfo(p), s = semilla(p.t);
+      a.style.setProperty('--z', -azar(9) + 'px');   // no todas quedan igual de metidas
       // El estuche: de plástico blanco, de plástico negro o de cartón, para que no sean todas iguales.
-      const estuche = ['blanca', 'blanca', 'blanca', 'negra', 'negra', 'carton'][(s >>> 3) % 6];
-      a.classList.add(estuche);
-      // La tapa: el póster entero en el costado de la caja, con la faja de alquiler abajo y, a veces, una pegatina.
-      const tapa = el('span', 'c-tapa'), caja = el('div', 'poster');
+      a.classList.add(['blanca', 'blanca', 'blanca', 'negra', 'negra', 'carton'][(s >>> 3) % 6]);
+      // La tapa: el póster entero, con la faja de alquiler abajo y, si lleva, la pegatina.
+      const tapa = el('span', 'c-tapa'), caja = el('div', 'poster'), faja = el('span', 't-faja');
       ponerTapa(caja, p);
       if (info) {
         const img = new Image();
+        img.loading = 'lazy';   // en el celu el mueble no se muestra: así no se bajan sus pósters
         img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.alt = '';
         img.onerror = () => img.remove();
         img.src = posterUrl(info, 230, 345);
         caja.append(img);
       }
-      const faja = el('span', 't-faja');
-      faja.append(el('b', '', 'VHS'), el('small', '', 'alquiler 48 hs nº ' + (1000 + s % 9000)), el('span', 't-barras'));
+      faja.append(el('b', '', 'VHS'), el('span', 't-barras'));
       tapa.append(caja, faja);
-      // La pegatina dice desde cuándo espera en tu lista; si no se sabe, alguna lleva una de videoclub.
-      if (desde) {
-        const pegatina = el('span', 't-pegatina desde' + ((s >>> 11) % 2 ? ' roja' : ''), 'espera desde');
-        pegatina.append(el('b', '', desde));
+      if (c.sello) {
+        const pegatina = el('span', 't-pegatina' + ((s >>> 11) % 2 ? ' roja' : ''), c.sello[0]);
+        pegatina.append(el('b', '', c.sello[1]));
         tapa.append(pegatina);
-      } else if ((s >>> 7) % 5 < 2) tapa.append(el('span', 't-pegatina' + ((s >>> 11) % 2 ? ' roja' : ''), ['sea amable, rebobine', 'devolver rebobinada', 'alquiler 3 días'][(s >>> 9) % 3]));
+      }
       a.style.setProperty('--color', caja.style.getPropertyValue('--color'));
-      // El lomo: la marquita, la etiqueta con el título y el género, el código de barras y el año.
-      const lomo = el('span', 'c-lomo'), papel = el('span', 'l-papel');
-      const genero = (D.generos || {})[(p.g || [])[0]];
-      papel.append(el('b', '', p.t), el('em', '', (genero ? genero + ' · ' : '') + 'alquiler vhs'));
-      lomo.append(el('span', 'l-marca', 'VHS'), papel, el('span', 'l-barras'), el('i', '', p.y ?? '★'));
-      a.style.setProperty('--papel-l', ['#fffdf4', '#fffdf4', '#fff3a8', '#d7f0ff', '#ffd9e6'][(s >>> 5) % 5]);
-      if (estuche === 'carton' && info) lomo.style.setProperty('--franja', 'url("' + posterUrl(info, 70, 105) + '")');
-      // El casete que va adentro: asoma cuando la caja ya está afuera.
-      const cinta = el('span', 'c-cinta'), canto = el('span', 'k-canto');
-      cinta.dataset.t = p.t;
-      canto.append(el('b', '', 'sea amable, rebobine'));
-      cinta.append(el('i', 'k-rollo'), el('i', 'k-rollo b'), canto);
-      const caras = [tapa, el('span', 'c-der'), el('span', 'c-arr'), cinta];
-      for (const c of caras) c.setAttribute('aria-hidden', 'true');
+      const caras = [tapa, el('span', 'c-arr'), el('span', 'c-izq'), el('span', 'c-der')];
+      for (const cara of caras) cara.setAttribute('aria-hidden', 'true');
       const bulto = el('span', 'c3d');   // lo que se mueve; el enlace se queda en su lugar para que el clic no se escape
-      bulto.append(lomo, ...caras);
+      bulto.append(...caras);
       a.append(bulto);
       return a;
     }
-    if (!elegidas.length) $('escena').hidden = true;
-    // En celu y tablet el mueble no entra: en su lugar va una fila de cintas de frente, que se desliza con el dedo.
+    // En celu y tablet el mueble no entra: en su lugar va una fila de cajas que se desliza con el dedo,
+    // con un poco de cada estante.
     {
-      const unas = elegidas.slice(0, 6);
-      if (esperan) unas.sort((a, b) => a.a < b.a ? -1 : a.a > b.a ? 1 : 0);
-      for (const p of unas) {
-        const a = el('a', 'cs-caja');
+      const unas = [];
+      for (let i = 0; i < 4; i++) for (const e of estantes) if (e.cajas[i]) unas.push(e.cajas[i]);
+      for (const c of unas) {
+        const p = c.p, a = el('a', 'cs-caja');
         a.href = enlace(p); a.target = '_blank'; a.rel = 'noopener';
-        const desde = esperan && /^\d{4}-/.test(p.a || '') ? p.a.slice(0, 4) : '';
-        a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + (desde ? ', en tu lista desde ' + desde : ''));
+        a.setAttribute('aria-label', p.t + (p.y ? ' (' + p.y + ')' : '') + ', ' + c.dice);
         a.style.setProperty('--giro', ((semilla(p.t) % 5) - 2) * 0.6 + 'deg');
         const caja = el('div', 'poster'), faja = el('span', 'cs-faja');
         llenarPoster(caja, p, 140, 210);
-        faja.append(el('b', '', 'VHS'), el('span', '', desde ? 'desde ' + desde : 'alquiler'));
+        faja.append(el('b', '', 'VHS'), el('span', '', c.corto));
         faja.setAttribute('aria-hidden', 'true');
         a.append(caja, faja);
         $('cintas-fila').append(a);
       }
-      $('cintas-cab').textContent = (esperan ? 'las que más esperan en tu lista' : 'de tu lista') + ' →';
+      $('cintas-cab').textContent = estantes.slice(0, 2).map(e => e.rotulo).join(', ') + (estantes.length > 2 ? ' y más' : '') + ' →';
       $('cintas').hidden = !unas.length;
     }
-    // Qué caja está afuera: sale en el acto al tocar su lomo y queda afuera mientras sigas sobre el lomo
-    // o sobre su tapa. Al pasar a un hueco o salir del mueble, se guarda.
-    {
-      const cuerpo = $('est-cuerpo');
-      let afuera = null, guardar = 0;
-      const sacar = a => {
-        if (afuera === a) return;
-        if (afuera) afuera.classList.remove('afuera');
-        afuera = a;
-        if (a) a.classList.add('afuera');
-      };
-      cuerpo.addEventListener('pointerover', e => {
-        const a = e.target.closest('.carta');
-        clearTimeout(guardar);
-        if (a) sacar(a);
-        else guardar = setTimeout(() => sacar(null), 90);   // un respiro mínimo, solo para guardar: cruzar de una caja a otra no la hace parpadear
-      });
-      cuerpo.addEventListener('pointerleave', () => { clearTimeout(guardar); sacar(null); });
-    }
     // El mueble queda quieto, de frente; con el mouse solo se corre el brillo de las tapas.
-    if (elegidas.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (estantes.length && !quieto && matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const mueble = $('abanico'), escena = $('escena'), hero = document.querySelector('.hero');
       let pendiente = 0;
       hero.addEventListener('pointermove', e => {
@@ -917,6 +879,7 @@
   const cuentaFiesta = () => FIESTA.faltan === 0 ? FIESTA.hoy : FIESTA.faltan === 1 ? FIESTA.vispera || 'Es mañana' : 'Faltan ' + FIESTA.faltan + ' días';
   let fiestaDe = '';   // de dónde salen: '' (de todos lados), 'lista', 'vista' o 'afuera'
   if (FIESTA) FRASES.fiesta = FIESTA.frases;
+  armarEstanteria();
   // De a dos: tira uno, tira el otro y al final se quedan con una (o decide la suerte).
   const duo = { activo: !!guardado.leer('duo', false), nombres: guardado.leer('nombres', null), turno: 0, finalistas: [], fase: 'tiros', trabada: false, sorteo: null };
   const nom = i => (duo.nombres && duo.nombres[i]) || '';
@@ -948,15 +911,12 @@
   const hueco = i => huecos[((i % NCELDAS) + NCELDAS) % NCELDAS];
   const limitar = (x, a, b) => Math.max(a, Math.min(b, x));
 
-  // En la portada van dos stickers fuertes: el especial del momento (si hay uno) y Sorprendeme. Los otros modos
-  // quedan en un renglón tranquilo debajo: siguen a un clic, pero no le pelean al Random.
+  // En la portada manda el ticket del Random. Los otros modos van en un renglón tranquilo debajo: siguen a un clic,
+  // pero no le pelean. Si hay una fiesta cerca, su especial se suma primero (más abajo).
   {
-    const fuertes = FIESTA ? ['sorpresa-buena'] : ['sorpresa-buena', 'sorpresa-bizarra'], tambien = $('tambien');
-    for (const [id, m, nombre] of [['sorpresa-buena', 'buenas', 'sorprendeme'], ['sorpresa-bizarra', 'bizarras', 'algo bizarro'], ['sorpresa-estrenos', 'estrenos', 'estrenos']]) {
-      const hay = (SORPRESAS[m] || []).length > 0, fuerte = fuertes.includes(id);
-      $(id).hidden = !hay || !fuerte;
-      $(id).addEventListener('click', () => preparar(m));
-      if (!hay || fuerte) continue;
+    const tambien = $('tambien');
+    for (const [m, nombre] of [['buenas', 'sorprendeme'], ['bizarras', 'algo bizarro'], ['estrenos', 'estrenos']]) {
+      if (!(SORPRESAS[m] || []).length) continue;
       const b = el('button', 'salon-ir', nombre);
       b.type = 'button';
       b.addEventListener('click', () => { son('ticket'); preparar(m); });
@@ -1383,12 +1343,14 @@
   }
   if (FIESTA) {
     dlg.style.setProperty('--f-fondo', FIESTA.fondo);
-    const st = $('sorpresa-fiesta');
-    st.style.cssText = '--fondo:' + FIESTA.fondo + ';--sombra:' + FIESTA.sombra + ';--giro:-1.5deg';
-    st.replaceChildren(ico(FIESTA.icono), 'Especial ' + FIESTA.nombre, el('small', '', cuentaFiesta().toLowerCase() + ' · ' + nf.format(POZO_FIESTA.length) + ' pelis'));
-    st.hidden = false;
-    st.addEventListener('click', abrirFiesta);
-    // El especial no se abre solo: tapaba la portada todos los días. Se entra por el sticker o la banda de arriba.
+    const tambien = $('tambien'), b = el('button', 'salon-ir');
+    b.type = 'button';
+    b.title = cuentaFiesta() + ' · ' + nf.format(POZO_FIESTA.length) + ' pelis';
+    b.append(ico(FIESTA.icono), 'especial ' + FIESTA.nombre.toLowerCase());
+    b.addEventListener('click', () => { son('ticket'); abrirFiesta(); });
+    tambien.firstChild.after(...(tambien.hidden ? [b] : [b, ' · ']));
+    tambien.hidden = false;
+    // El especial no se abre solo: tapaba la portada todos los días. Se entra por el renglón de la portada o la banda de arriba.
     // Con ?fiesta=<id> en la dirección sí se abre de entrada, para probarlo.
     if (PEDIDA) setTimeout(() => { if (!document.querySelector('dialog[open]')) abrirFiesta(); }, 950);
   }
@@ -1446,8 +1408,8 @@
       // 2. El aviso de la fiesta va en el mismo renglón del saludo: "Buen día, Nano. Faltan 17 días para Navidad."
       $('saludo').replaceChildren($('saludo').dataset.base + ' ', el('span', 'f-saludo', anuncio + (/[.!?]$/.test(anuncio) ? '' : '.')));
       // 3. Un ícono pegado en cada cartel y, si la fiesta chorrea algo (nieve, sangre, baba), el chorreado.
-      for (const n of document.querySelectorAll('h1 .hoy, #random-hero, .uv-etiqueta, .estante-cab h2, .est-cartel')) { fijar(n); n.append(mudo(figura('adorno', 0))); }
-      if (A.gota) for (const n of document.querySelectorAll('h1 .hoy, .uv-etiqueta, .estante-cab h2, .est-cartel, .pestanas button')) { fijar(n); n.append(mudo(el('i', 'f-gota'))); }
+      for (const n of document.querySelectorAll('h1 .hoy, #random-hero, .uv-etiqueta, .estante-cab h2')) { fijar(n); n.append(mudo(figura('adorno', 0))); }
+      if (A.gota) for (const n of document.querySelectorAll('h1 .hoy, .uv-etiqueta, .estante-cab h2, .pestanas button')) { fijar(n); n.append(mudo(el('i', 'f-gota'))); }
       // 4. Uno grande que baila al lado de "Recién anotadas", guardas que desfilan y tres blinkies más.
       const bailarin = mudo(figura('f-figura', 0));
       bailarin.addEventListener('click', () => son('fiesta', FIESTA.id));   // tocalo y canta
@@ -2249,7 +2211,7 @@
   // en Flash) y la guirnalda se toca como un xilofón. Las cajas de la estantería salen calladas.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.addEventListener('pointerover', e => {
-      const n = e.target.closest ? e.target.closest('.sticker, #random-hero, .pestanas button, .f-luces i') : null;
+      const n = e.target.closest ? e.target.closest('#random-hero, .pestanas button, .f-luces i') : null;
       if (!n || (e.relatedTarget && n.contains(e.relatedTarget))) return;
       if (n.matches('.f-luces i')) son('luz', [...n.parentNode.children].indexOf(n), FIESTA ? FIESTA.id : '');
       else son('roce');
