@@ -2414,9 +2414,12 @@
     };
     if (semanas.length) {
       const [una, otra] = semanas;
-      $('ct-titulo').textContent = una.jueves === hoy ? 'Hoy se estrena' : una.jueves < hoy ? 'Se estrenó el jueves' : 'Se estrena el jueves';
+      // De viernes a domingo el jueves ya pasó: son los estrenos que hay para ver ese finde (no "la semana pasada").
+      const yaEsta = una.jueves < hoy;
+      $('ct-titulo').textContent = una.jueves === hoy ? 'Hoy se estrena' : yaEsta ? 'En cines este finde' : 'Se estrena el jueves';
       $('ct-dia').replaceChildren(el('b', '', String(+una.jueves.slice(8))), MESES[+una.jueves.slice(5, 7) - 1].slice(0, 3));
-      $('ct-nota').textContent = 'en los cines de argentina · jueves ' + largo(una.jueves);
+      $('ct-nota').textContent = yaEsta ? 'los estrenos de esta semana en argentina · entraron el jueves ' + largo(una.jueves)
+        : 'en los cines de argentina · jueves ' + largo(una.jueves);
       $('ct-fila').replaceChildren(...una.pelis.map((p, n) => cartel(p, n, una.jueves)));
       $('ct-fila').style.setProperty('--n', una.pelis.length);   // el mueble se achica a las películas que hay
       if (otra) {
