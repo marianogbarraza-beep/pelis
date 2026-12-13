@@ -143,6 +143,7 @@
   // dicho de quién es: una reseña en castellano de TMDB cuando hay, o la frase del afiche. Y cuánto le
   // puso el público. Nunca palabras tuyas sobre otra película: parecían comentarios que no hiciste.
   const CITAS = D.citas || {};
+  const CURIOSOS = (D.curiosos && D.curiosos.p) || {};   // {clave: [frases]}: los datos curiosos de las últimas que cargaste
   function loQueSeDijo(p, dijo, de) {
     const c = CITAS[clave(p.t, p.y)] || {};
     const ajena = c.r && c.r.x && /^https:\/\/www\.themoviedb\.org\/review\/[0-9a-f]+$/.test(c.r.u || '') ? c.r : null;
@@ -1756,6 +1757,15 @@
       const anio = (f.d || '').slice(0, 4);
       const delAnio = anio && D.diario.filter(x => (x.d || '').slice(0, 4) === anio && x.d <= f.d).length;
       if (delAnio > 1) quedan.append(el('br'), 'Es la nº ' + delAnio + ' de ' + anio + '.');
+      // Datos curiosos: primero lo tuyo (en qué otros años la viste, según el diario) y después lo que trajo
+      // actualizar.py de TMDB y Wikidata. Hasta cinco, para que el cartel no se haga eterno.
+      const datos = [];
+      const otros = [...new Set(D.diario.filter(x => clave(x.t, x.y) === k && /^\d{4}-/.test(x.d || '') && x.d !== f.d).map(x => x.d.slice(0, 4)))].sort();
+      if (otros.length) datos.push('Ya la habías visto en ' + (otros.length > 1 ? otros.slice(0, -1).join(', ') + ' y ' + otros[otros.length - 1] : otros[0]) + '.');
+      const deAfuera = (CURIOSOS[k] || []).filter(x => typeof x === 'string' && x).slice(0, 5 - datos.length);
+      $('f-datos').replaceChildren(...datos.concat(deAfuera).map(x => el('li', '', x)));
+      $('f-fuente').hidden = !deAfuera.length;
+      $('f-curiosos').hidden = !(datos.length + deAfuera.length);
       $('f-link').href = enlace(f);
       rotular($('f-ok'), n < cola.length - 1 ? 'play' : 'tilde', n < cola.length - 1 ? 'Siguiente' : 'Buenísimo');
     }
