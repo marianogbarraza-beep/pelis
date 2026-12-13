@@ -556,6 +556,14 @@
   .f-veredicto { margin-top: 10px; }
   .f-quedan { margin: 18px 0 0; font: 13px/1.7 var(--mono); color: var(--gris); }
   .f-quedan b { color: var(--menta); font-weight: 700; background: #000; border: 2px inset #555; padding: 1px 6px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+  /* Datos curiosos de la película festejada: cuándo más la viste (sale del diario) y lo que trae actualizar.py
+     de TMDB y Wikidata (rodaje, premios, plata, y el elenco cruzado con lo que ya viste). */
+  .f-curiosos { margin: 0 30px; padding: 18px 0 4px; border-top: 2px dashed var(--linea); }
+  .f-curiosos h3 { display: inline-block; margin: 0 0 12px; padding: 6px 10px 4px; background: var(--mostaza); color: var(--azul); font: 400 20px/1 var(--cartel); text-transform: uppercase; letter-spacing: .02em; rotate: -1deg; box-shadow: 3px 3px 0 var(--tomate); }
+  .f-curiosos ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .f-curiosos li { position: relative; padding-left: 22px; font: 13px/1.5 var(--texto); color: var(--papel); overflow-wrap: anywhere; }
+  .f-curiosos li::before { content: "★"; position: absolute; left: 0; top: 0; color: var(--mostaza); }
+  .f-fuente { margin: 10px 0 0; font: 12px var(--mono); color: var(--gris); }
   .f-acciones { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 30px 22px; }
   .f-acciones .random { height: 50px; font-size: 24px; }
   .f-acciones .enlace { height: 50px; font-size: 14px; padding: 0 16px; }
@@ -954,6 +962,7 @@
     .f-nota { margin-top: 8px; }
     .f-nota b { font-size: 30px; letter-spacing: 2px; }
     .f-quedan { font-size: 12px; margin-top: 12px; }
+    .f-curiosos { margin: 0 16px; padding: 14px 0 2px; }
     .f-acciones { padding: 10px 16px 18px; gap: 8px; }
     .f-acciones .random { flex: 1 1 100%; justify-content: center; }
     .f-acciones .enlace { flex: 1 1 0; justify-content: center; white-space: nowrap; font-size: 13px; padding: 0 8px; }
@@ -1409,6 +1418,11 @@
         <p class="f-quedan" id="f-quedan"></p>
       </div>
     </div>
+    <section class="f-curiosos" id="f-curiosos" aria-labelledby="f-curiosos-t" hidden>
+      <h3 id="f-curiosos-t">Datos curiosos</h3>
+      <ul id="f-datos"></ul>
+      <p class="f-fuente" id="f-fuente">datos de tmdb y wikidata</p>
+    </section>
     <div class="f-acciones">
       <button class="random" id="f-ok" type="button">Buenísimo</button>
       <button class="enlace" id="f-random" type="button"><svg class="ico" aria-hidden="true"><use href="#i-ticket"/></svg>Elegir la próxima</button>
