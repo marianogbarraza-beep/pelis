@@ -819,6 +819,7 @@
   .ct-marca.re { left: auto; right: 6px; top: auto; bottom: 7px; background: var(--chicle); color: var(--tinta); rotate: 3deg; }
   .cartelera .tarjeta .original { margin-top: 1px; font-size: 12px; color: var(--gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cartelera .tarjeta .meta { flex-wrap: wrap; gap: 2px 8px; }
+  .cartelera .meta .ct-estreno { color: var(--realce); font-weight: 700; }
   .ct-fuente { margin: 26px 0 0; }
   .ct-fuente a { color: var(--enlace); }
   .tarjeta .poster::after, .carta .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 6%, transparent 6.5%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
@@ -1278,10 +1279,7 @@
         <span class="salon-r" id="ct-nota"></span>
       </div>
       <div class="grilla" id="ct-fila"></div>
-      <div class="ct-luego" id="ct-luego" hidden>
-        <div class="salon-r" id="ct-luego-t"></div>
-        <div class="grilla" id="ct-fila-2"></div>
-      </div>
+      <div id="ct-proximas"></div>
       <p class="salon-r ct-fuente" id="ct-fuente"></p>
     </div>
   </div>
