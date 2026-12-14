@@ -2335,9 +2335,9 @@
   addEventListener('resize', () => { clearTimeout(esperaEstante); esperaEstante = setTimeout(pintarEstante, 150); });
   pintarEstante();
 
-  // ---------- cartelera: lo que se estrena el jueves en los cines de Argentina
-  // De jueves a domingo manda la semana que arrancó ese jueves (es lo que hay para ver el finde);
-  // de lunes a miércoles, el jueves que viene. Abajo va siempre el jueves siguiente.
+  // ---------- cartelera: arriba, lo que hay hoy en los cines de Capital; abajo, lo que se estrena los dos jueves que vienen.
+  // Si falta el dato de hoy (los cines no respondieron), queda como era antes: de jueves a domingo manda la semana
+  // que arrancó ese jueves; de lunes a miércoles, el jueves que viene; y abajo el jueves siguiente.
   {
     const C = D.cartelera || {}, iso = x => x.toLocaleDateString('sv'), hoy = iso(HOY);
     const viejo = !/^\d{4}-\d{2}-\d{2}$/.test(C.actualizado || '') || (HOY - new Date(C.actualizado + 'T12:00:00')) / 864e5 > 21;
@@ -2400,7 +2400,8 @@
       caja.addEventListener('click', e => { if (e.target.closest('a')) cerrar(); });
       return [b, caja];
     };
-    const cartel = (p, n, jueves) => {
+    // jueves: el de su semana (si la película arranca otro día, lo dice); sin jueves es una de "hoy en cartelera".
+    const cartel = (p, n, jueves, estreno) => {
       const mia = fichas.get(clave(p.t, p.y)) || (p.re ? porTitulo.get(p.t.toLowerCase()) : null);
       const a = tarjeta({ id: p.id, tp: p.tp, t: p.tl || p.t, m: p.m }, n);
       const caja = a.querySelector('.poster'), meta = a.querySelector('.meta');
@@ -2411,7 +2412,8 @@
       if (p.tl) a.querySelector('.titulo').after(el('div', 'original', p.t));
       const genero = (D.generos || {})[(p.g || [])[0]];
       if (genero) meta.prepend(el('span', '', genero));
-      if (p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
+      if (estreno) meta.prepend(el('span', 'ct-estreno', 'estreno'));
+      if (jueves && p.f && p.f !== jueves) meta.append(el('span', '', 'desde el ' + DIAS[new Date(p.f + 'T12:00:00').getDay()].slice(0, 3) + ' ' + +p.f.slice(8)));
       // Abajo de cada una: las entradas (si algún cine de Capital ya la tiene en su página) y el tráiler.
       const celda = el('div', p.re ? 'ct-celda re' : 'ct-celda'), botones = el('div', 'ct-botones');
       const cines = cinesDe(p);
@@ -2426,7 +2428,45 @@
       celda.append(a, botones);
       return celda;
     };
-    if (semanas.length) {
+    // Una semana que viene: su renglón ("el jueves 17 de diciembre llegan") y su mueble.
+    const proxima = (s, primera) => {
+      const caja = el('div', 'ct-luego'), t = el('div', 'salon-r'), fila = el('div', 'grilla');
+      t.append(primera ? 'el jueves ' : 'y el jueves ', el('b', '', largo(s.jueves)), ' llega' + (s.pelis.length > 1 ? 'n' : ''));
+      fila.append(...s.pelis.map((p, n) => cartel(p, n, s.jueves)));
+      fila.style.setProperty('--n', s.pelis.length);
+      caja.append(t, fila);
+      return caja;
+    };
+    // Lo que hay hoy en los cines de Capital (lo arma actualizar.py con lo que publican los cines). Vale mientras el
+    // dato sea de estos días. Se le suman los estrenos de la semana de cine en curso, que van primero.
+    const todas = viejo ? [] : (C.semanas || []).filter(s => s && /^\d{4}-\d{2}-\d{2}$/.test(s.jueves || '') && (s.pelis || []).length);
+    // Fresco: de hace pocos días y de esta semana de cine (o de la víspera del jueves: los jueves cambia la cartelera).
+    const vispera = new Date(esteJueves); vispera.setDate(vispera.getDate() - 1);
+    const fresco = !viejo && (HOY - new Date(C.actualizado + 'T12:00:00')) / 864e5 < 4 && C.actualizado >= iso(vispera);
+    const estrenos = (todas.find(s => s.jueves === iso(esteJueves)) || { pelis: [] }).pelis;
+    const deEstreno = new Set(estrenos.map(p => p.id));
+    let enCines = fresco ? (C.hoy || []).filter(p => p && p.id && p.t && p.tp && (!p.d || p.d <= hoy)) : [];
+    if (enCines.length >= 4) {
+      enCines = enCines.concat(estrenos.filter(p => !enCines.some(x => x.id === p.id)));
+      const lugar = p => (cinesDe(p).length ? (deEstreno.has(p.id) ? 0 : 1) : 2);   // primero los estrenos que ya tienen cine; al fondo, lo que no está en ninguno
+      enCines = enCines.map((p, n) => [lugar(p), n, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+    }
+    const pie = () => {
+      const fuente = el('a', '', 'Cines Argentinos');
+      fuente.href = 'https://www.cinesargentinos.com.ar/proximos/'; fuente.target = '_blank'; fuente.rel = 'noopener';
+      $('ct-fuente').replaceChildren(...(enCines.length >= 4 ? ['lo de hoy sale de las páginas de los cines de capital · '] : []),
+        'fechas de TMDB', ...(C.ca ? [' y ', fuente] : []), ' · actualizado el ' + largo(C.actualizado) + ' · pueden cambiar a último momento');
+      $('cartelera').hidden = false;
+    };
+    if (enCines.length >= 4) {
+      $('ct-titulo').textContent = 'Hoy en cartelera';
+      $('ct-dia').replaceChildren(el('b', '', String(HOY.getDate())), MESES[HOY.getMonth()].slice(0, 3));
+      $('ct-nota').textContent = 'en los cines de capital · ' + enCines.filter(p => cinesDe(p).length).length + ' películas con entradas';
+      $('ct-fila').replaceChildren(...enCines.map((p, n) => cartel(p, n, null, deEstreno.has(p.id))));
+      $('ct-fila').style.setProperty('--n', enCines.length);   // el mueble se achica a las películas que hay
+      $('ct-proximas').replaceChildren(...todas.filter(s => s.jueves > hoy).slice(0, 2).map((s, n) => proxima(s, !n)));
+      pie();
+    } else if (semanas.length) {   // sin el dato de hoy: los estrenos de la semana, como antes
       const [una, otra] = semanas;
       // De viernes a domingo el jueves ya pasó: son los estrenos que hay para ver ese finde (no "la semana pasada").
       const yaEsta = una.jueves < hoy;
@@ -2436,16 +2476,8 @@
         : 'en los cines de argentina · jueves ' + largo(una.jueves);
       $('ct-fila').replaceChildren(...una.pelis.map((p, n) => cartel(p, n, una.jueves)));
       $('ct-fila').style.setProperty('--n', una.pelis.length);   // el mueble se achica a las películas que hay
-      if (otra) {
-        $('ct-luego-t').replaceChildren('y el jueves ', el('b', '', largo(otra.jueves)), ' llega' + (otra.pelis.length > 1 ? 'n' : ''));
-        $('ct-fila-2').replaceChildren(...otra.pelis.map((p, n) => cartel(p, n, otra.jueves)));
-        $('ct-fila-2').style.setProperty('--n', otra.pelis.length);
-        $('ct-luego').hidden = false;
-      }
-      const fuente = el('a', '', 'Cines Argentinos');
-      fuente.href = 'https://www.cinesargentinos.com.ar/proximos/'; fuente.target = '_blank'; fuente.rel = 'noopener';
-      $('ct-fuente').replaceChildren('fechas de TMDB', ...(C.ca ? [' y ', fuente] : []), ' · actualizado el ' + largo(C.actualizado) + ' · pueden cambiar a último momento');
-      $('cartelera').hidden = false;
+      $('ct-proximas').replaceChildren(...(otra ? [proxima(otra, false)] : []));
+      pie();
     }
   }
   for (const [nodo, id] of [[buscar, 'lupa'], [genero, 'pelicula'], [duracion, 'reloj'], [plataforma, 'tv'], [decada, 'calendario'], [nota, 'estrella'], [orden, 'orden']]) fondoIcono(nodo, id);
