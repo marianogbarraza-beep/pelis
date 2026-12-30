@@ -801,7 +801,12 @@
   // La película que sale es la que queda bajo el puntero cuando la cinta se detiene:
   // depende de cómo quedó mezclada y de la fuerza con que la tiraste.
   const dlg = $('dlg-random'), caja = $('r-caja'), cinta = $('r-cinta'), puntero = $('r-puntero');
-  const SORPRESAS = D.sorpresas || {};
+  // Las sorpresas son de afuera: lo que ya viste o ya anotaste no entra. actualizar.py ya las filtra; acá se repasa
+  // por si cargaste algo después (mismo título sin signos ni tildes, y el año con uno de margen).
+  const pelado = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+  const MIAS_YA = new Set([...D.vistas, ...D.watchlist].flatMap(p => p.y ? [-1, 0, 1].map(d => pelado(p.t) + '|' + (p.y + d)) : [pelado(p.t) + '|']));
+  const SORPRESAS = Object.fromEntries(Object.entries(D.sorpresas || {}).map(([k, bolsa]) =>
+    [k, (Array.isArray(bolsa) ? bolsa : []).filter(p => p && p.t && !MIAS_YA.has(pelado(p.t) + '|' + (p.y || '')))]));
   // Las de afuera de la lista no se repiten: lo que ya salió queda anotado en este aparato
   // y no vuelve a la cinta hasta que se agota la bolsa. Ahí se olvida y arranca de nuevo.
   const YA_SALIO = new Set(guardado.leer('yasalio', []));
@@ -1112,7 +1117,7 @@
       modo === 'fiesta' ? (p.de === 'lista' ? 'Está en tu lista' + (/^\d{4}/.test(p.a || '') ? ' desde ' + p.a.slice(0, 4) : '') + '.'
         : p.de === 'vista' ? (FAVORITAS.has(clave(p.t, p.y)) ? 'Es una de tus favoritas. ' : 'Ya la viste' + (p.r ? ' y le pusiste ' + estrellas(p.r) : '') + '. ') + FIESTA.repetir
         : 'No está en tu lista ni la viste.')
-      : modo === 'buenas' ? 'No está en tu lista ni la viste. Al público le gustó.'
+      : modo === 'buenas' ? 'No está en tu lista ni la viste. ' + (p.por ? 'Te la recomiendo porque le pusiste ' + (estrellas(p.pr) || 'buena nota') + ' a ' + p.por + '.' : 'Al público le gustó.')
       : modo === 'bizarras' ? 'No está en tu lista ni la viste. ' + (DATOS_DE_NANO.length && !azar(3) ? 'Como dijiste de Killer Sofa: véanla con amigos después de comer galletas.' : 'Rara es seguro. Buena, no prometo nada.')
       : modo === 'estrenos' ? salio + 'No está en tu lista ni la viste.'
       : pozoTotal === total ? 'Frenó ahí, entre las ' + nf.format(total) + ' que tenés pendientes.'
